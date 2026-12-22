@@ -94,7 +94,8 @@ export function CliqProvider({ children }: { children: ReactNode }) {
   const [fallbackMode, setFallbackMode] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
   const [mediaUnconfigured, setMediaUnconfigured] = useState(false);
-  const [tab, setTab] = useState<TabKey>("videos");
+  // Home, not Reels: this is what a refresh (or a new session) should land on.
+  const [tab, setTab] = useState<TabKey>("chatposts");
   const [createOpen, setCreateOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -261,7 +262,7 @@ export function CliqProvider({ children }: { children: ReactNode }) {
       /* logging out locally is enough */
     }
     setUser(null);
-    setTab("videos");
+    setTab("chatposts");
     setSavedIds([]);
     window.localStorage.removeItem("cliq:saved");
   }, []);
