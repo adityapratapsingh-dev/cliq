@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePageBack } from "@/lib/use-page-back";
 import { ArrowLeft, Check, Heart, Image as ImageIcon, Plus, Search, Users } from "lucide-react";
 import { useCliq } from "@/components/CliqProvider";
 import { Avatar, EmptyState, Modal, Skeleton, Spinner } from "@/components/ui/Primitives";
@@ -60,7 +61,7 @@ export function GroupChats({ onOpenProfile }: { onOpenProfile: (id: string) => v
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 p-4">
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
@@ -124,7 +125,7 @@ export function GroupChats({ onOpenProfile }: { onOpenProfile: (id: string) => v
                 <p className="truncate text-xs text-zinc-500">{group.description || "Group chat"}</p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="text-xs text-zinc-400">{group.memberCount} members</p>
+                <p className="text-xs text-zinc-400">{group.memberCount} {group.memberCount === 1 ? "member" : "members"}</p>
                 {group.lastMessageAt ? <p className="text-[10px] text-zinc-600">{timeAgo(group.lastMessageAt)}</p> : null}
               </div>
             </button>
@@ -258,6 +259,7 @@ function GroupRoom({
   onChanged: () => void;
 }) {
   const { user, apiError } = useCliq();
+  const closeRoom = usePageBack(true, onBack);
   const [messages, setMessages] = useState<GroupMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState("");
@@ -338,10 +340,16 @@ function GroupRoom({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <header className="flex h-[60px] items-center gap-3 border-b border-[#262626] px-4">
-        <button type="button" onClick={onBack} aria-label="Back" className="text-zinc-300 transition hover:text-white">
-          <ArrowLeft size={20} strokeWidth={1.75} />
+    /* On phones a lounge is a pushed page, exactly like a DM. */
+    <div className="cliq-page flex h-full min-h-0 flex-col max-md:fixed max-md:inset-0 max-md:z-50 max-md:h-dvh max-md:bg-[#09090b]">
+      <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-[#262626] px-4">
+        <button
+          type="button"
+          onClick={closeRoom}
+          aria-label="Back"
+          className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-200 transition active:scale-90"
+        >
+          <ArrowLeft size={22} strokeWidth={1.75} />
         </button>
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#121216] text-zinc-300">
           <Users size={20} strokeWidth={1.75} />
@@ -349,7 +357,7 @@ function GroupRoom({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">{group.name}</p>
           <p className="truncate text-xs text-zinc-500">
-            {group.memberCount} members · {group.isPublic ? "Public lounge" : "Private group"}
+            {group.memberCount} {group.memberCount === 1 ? "member" : "members"} · {group.isPublic ? "Public lounge" : "Private group"}
           </p>
         </div>
       </header>

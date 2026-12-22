@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePageBack } from "@/lib/use-page-back";
+import { useNotificationCenter } from "@/components/notifications/useNotificationCenter";
 import {
   ArrowLeft,
+  Bell,
   Check,
   CheckCheck,
   CornerUpLeft,
@@ -40,14 +43,17 @@ export function FriendsTab({
   search,
   onDataChanged,
   onOpenProfile,
+  onOpenNotifications,
 }: {
   search: string;
   onDataChanged: () => void;
   onOpenProfile: (id: string) => void;
+  onOpenNotifications: () => void;
 }) {
   const [mode, setMode] = useState<Mode>("chats");
   const [openPartner, setOpenPartner] = useState<PublicUser | null>(null);
   const { counts, chatTarget, clearChatTarget } = useCliq();
+  const { unreadCount } = useNotificationCenter();
 
   // A "jump to DM" from the notes bar or the right rail opens Chats directly.
   useEffect(() => {
@@ -65,18 +71,48 @@ export function FriendsTab({
      * Desktop (md+): a fixed-height 2-pane split, where the panes scroll
      * independently because the page does not.
      */
-    <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col md:h-dvh md:min-h-0">
+    <div className="flex min-h-[calc(100dvh-4.25rem)] flex-col md:h-dvh md:min-h-0">
+      {/* Mobile page header — one title for the whole screen. */}
+      <div className={cx("flex items-center justify-between px-4 pb-1 pt-3 md:hidden", openPartner && "hidden")}>
+        <h1 className="text-[22px] font-bold leading-tight text-white">
+          {mode === "chats" ? "Messages" : mode === "discover" ? "Discover People" : "Groups"}
+        </h1>
+        <div className="flex items-center">
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            aria-label="Notifications"
+            className="relative grid h-9 w-9 place-items-center rounded-full text-zinc-300 transition active:scale-90"
+          >
+            <Bell size={21} strokeWidth={1.75} />
+            {unreadCount > 0 ? (
+              <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#ff3040] ring-2 ring-black" />
+            ) : null}
+          </button>
+          {mode === "chats" ? (
+            <button
+              type="button"
+              onClick={() => setMode("discover")}
+              aria-label="Find people to message"
+              className="grid h-9 w-9 place-items-center rounded-full text-zinc-300 transition active:scale-90"
+            >
+              <UserPlus size={21} strokeWidth={1.75} />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
       {/* Mode switcher: Messages / Discover / Groups */}
       <div
         className={cx(
-          "flex shrink-0 items-center gap-1 border-b border-[#262626] px-3 py-2",
+          "no-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[#262626] px-3 py-2",
           openPartner && "hidden md:flex",
         )}
       >
         {(
           [
-            { key: "chats", label: "Messages", badge: counts.messages },
-            { key: "discover", label: "Discover People", badge: counts.pendingRequests },
+            { key: "chats", label: "Chats", badge: counts.messages },
+            { key: "discover", label: "People", badge: counts.pendingRequests },
             { key: "groups", label: "Groups", badge: 0 },
           ] as const
         ).map(({ key, label, badge }) => (
@@ -102,7 +138,9 @@ export function FriendsTab({
         ))}
       </div>
 
-      <div className={cx("min-h-0 flex-1 md:overflow-hidden", openPartner && "hidden md:flex")}>
+      {/* Never `display:none` this wrapper while a conversation is open — the
+          pushed chat page lives inside it and would vanish with it. */}
+      <div className="min-h-0 flex-1 md:overflow-hidden">
         {mode === "discover" ? (
           <Discover
             search={search}
@@ -114,7 +152,7 @@ export function FriendsTab({
             onOpenProfile={onOpenProfile}
           />
         ) : mode === "groups" ? (
-          <div className="cliq-scroll p-4 md:h-full md:overflow-y-auto">
+          <div className="min-h-0 flex-1 md:h-full md:overflow-y-auto">
             <GroupChats onOpenProfile={onOpenProfile} />
           </div>
         ) : (
@@ -351,6 +389,7 @@ function Chats({
   });
 
   const activePartner = openPartner ?? null;
+  const closeChat = usePageBack(Boolean(openPartner), () => setOpenPartner(null));
 
   return (
     <div className="flex h-full min-h-0">
@@ -362,7 +401,7 @@ function Chats({
           openPartner && "hidden md:flex",
         )}
       >
-        <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-[#262626] px-5">
+        <div className="hidden h-[60px] shrink-0 items-center justify-between border-b border-[#262626] px-5 md:flex">
           <span className="text-base font-bold text-white">Messages</span>
           <button
             type="button"
@@ -455,13 +494,22 @@ function Chats({
         </div>
       </aside>
 
-      {/* Active chat pane — full height so media never squishes. */}
-      <div className={cx("flex min-w-0 flex-1 flex-col", !openPartner && "hidden md:flex")}>
+      {/* Active chat pane. On phones it is pushed as its own page (fixed to the
+          viewport) — as a flex child of a document-flow column it collapsed to
+          zero height and the conversation rendered blank. */}
+      <div
+        className={cx(
+          "flex min-w-0 flex-1 flex-col",
+          openPartner
+            ? "cliq-page fixed inset-0 z-50 h-dvh bg-[#09090b] md:static md:z-auto md:h-auto md:bg-transparent"
+            : "hidden md:flex",
+        )}
+      >
         {activePartner ? (
           <ChatWindow
             key={activePartner.id}
             partner={activePartner}
-            onBack={() => setOpenPartner(null)}
+            onBack={closeChat}
             onOpenProfile={onOpenProfile}
             onChanged={() => {
               void loadConversations(true);
@@ -665,9 +713,9 @@ function ChatWindow({
           type="button"
           onClick={onBack}
           aria-label="Back to conversations"
-          className="text-zinc-300 transition hover:text-white md:hidden"
+          className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-200 transition active:scale-90 md:hidden"
         >
-          <ArrowLeft size={20} strokeWidth={1.75} />
+          <ArrowLeft size={22} strokeWidth={1.75} />
         </button>
         <button
           type="button"
@@ -704,42 +752,50 @@ function ChatWindow({
         </button>
       </header>
 
-      <div data-testid="message-feed" ref={feedRef} className="cliq-scroll min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-5 md:px-6">
+      <div
+        data-testid="message-feed"
+        ref={feedRef}
+        className="cliq-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-5 md:px-6"
+      >
         {loading ? (
           <div className="flex items-center justify-center py-10 text-xs text-zinc-500">
             <Spinner /> <span className="ml-2">Loading messages...</span>
           </div>
         ) : messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
             <p className="text-sm text-zinc-500">
               Say hi to {partner.displayName.split(" ")[0]} — this is the start of your chat.
             </p>
           </div>
         ) : (
-          messages.map((msg) => (
-            <MessageBubble
-              key={msg.id}
-              message={msg}
-              partner={partner}
-              onReply={() => setReplyTo(msg)}
-              onReact={setReactFor}
-              reactFor={reactFor}
-              onPickReaction={(emoji) => void react(msg.id, emoji)}
-              onUnsend={() => void unsend(msg.id)}
-              toxicFilter={settings.toxicFilter}
-              onViewPost={(postId) => setSharedPostId(postId)}
-              onViewMedia={(url) => setLightboxUrl(url)}
-            />
-          ))
-        )}
-        {partnerTyping ? (
-          <div className="flex items-center gap-2">
-            <Avatar user={partner} size={26} />
-            <span className="rounded-[20px] bg-white/10 px-4 py-2.5 text-zinc-400">
-              <TypingDots />
-            </span>
+          /* `mt-auto` keeps a short thread sitting on the composer instead of
+             floating at the top of an empty screen. */
+          <div className="mt-auto flex flex-col gap-2">
+            {messages.map((msg) => (
+              <MessageBubble
+                key={msg.id}
+                message={msg}
+                partner={partner}
+                onReply={() => setReplyTo(msg)}
+                onReact={setReactFor}
+                reactFor={reactFor}
+                onPickReaction={(emoji) => void react(msg.id, emoji)}
+                onUnsend={() => void unsend(msg.id)}
+                toxicFilter={settings.toxicFilter}
+                onViewPost={(postId) => setSharedPostId(postId)}
+                onViewMedia={(url) => setLightboxUrl(url)}
+              />
+            ))}
+            {partnerTyping ? (
+              <div className="flex items-center gap-2">
+                <Avatar user={partner} size={26} />
+                <span className="rounded-[20px] bg-white/10 px-4 py-2.5 text-zinc-400">
+                  <TypingDots />
+                </span>
+              </div>
+            ) : null}
           </div>
-        ) : null}
+        )}
       </div>
 
       {replyTo ? (

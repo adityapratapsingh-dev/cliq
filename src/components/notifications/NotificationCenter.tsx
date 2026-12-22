@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowLeft,
   Bell,
   BellRing,
   Heart,
@@ -17,6 +18,7 @@ import { useNotificationCenter } from "@/components/notifications/useNotificatio
 import { enableBrowserNotifications, browserNotificationsEnabled } from "@/lib/browser-notify";
 import type { CliqNotification, NotificationKind, TabKey } from "@/types/cliq";
 import { cx, relativeTime } from "@/lib/utils";
+import { usePageBack } from "@/lib/use-page-back";
 
 type Filter = "all" | "likes" | "comments" | "cliqs";
 
@@ -72,7 +74,8 @@ export function NotificationCenter({
   onClose: () => void;
   onNavigate: (tab: TabKey) => void;
 }) {
-  const { setTab, apiError, toast } = useCliq();
+  const { setTab, openChat, apiError, toast } = useCliq();
+  const closePage = usePageBack(true, onClose);
   const { notifications, counts, isLoading, markRead, refresh } = useNotificationCenter();
   const [filter, setFilter] = useState<Filter>("all");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -87,10 +90,29 @@ export function NotificationCenter({
   }, [onClose]);
 
   const now = Date.now();
-  const filtered = useMemo(() => notifications.filter((n) => matchesFilter(n, filter)), [notifications, filter]);
+  /*
+   * Consecutive messages from the same person collapse into one row ("sent you
+   * 3 messages") — a chatty friend used to bury every other notification.
+   */
+  const filtered = useMemo(() => {
+    const rows: (CliqNotification & { count?: number })[] = [];
+    for (const n of notifications.filter((item) => matchesFilter(item, filter))) {
+      const last = rows[rows.length - 1];
+      if (n.kind === "message" && last?.kind === "message" && last.actor?.id === n.actor?.id) {
+        last.count = (last.count ?? 1) + 1;
+        continue;
+      }
+      rows.push({ ...n });
+    }
+    return rows;
+  }, [notifications, filter]);
 
   const groups = useMemo(() => {
-    const buckets: Record<"new" | "today" | "earlier", CliqNotification[]> = { new: [], today: [], earlier: [] };
+    const buckets: Record<"new" | "today" | "earlier", (CliqNotification & { count?: number })[]> = {
+      new: [],
+      today: [],
+      earlier: [],
+    };
     for (const n of filtered) buckets[bucketOf(n, now)].push(n);
     return buckets;
   }, [filtered, now]);
@@ -99,7 +121,11 @@ export function NotificationCenter({
     setBusyId(n.id);
     void markRead(n.id);
     try {
-      if (n.kind === "message") setTab("friends");
+      if (n.kind === "message") {
+        // A message notification should land in that conversation, not the inbox.
+        if (n.actor) openChat(n.actor);
+        else setTab("friends");
+      }
       else if (n.post?.type === "video") setTab("videos");
       else if (n.post?.type === "photo") setTab("photos");
       else if (n.post?.type === "chat") setTab("chatposts");
@@ -156,12 +182,18 @@ export function NotificationCenter({
         role="dialog"
         aria-label="Notifications"
         onClick={(e) => e.stopPropagation()}
-        className="cliq-notif pb-safe absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border-t border-[#262626] bg-[#121212] md:inset-x-auto md:bottom-auto md:left-[calc(var(--rail-w,68px)+10px)] md:top-3 md:max-h-[min(640px,calc(100dvh-24px))] md:w-[380px] md:rounded-2xl md:border md:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)]"
+        className="cliq-notif pb-safe absolute inset-0 flex h-dvh flex-col overflow-hidden bg-[#09090b] md:inset-auto md:left-[calc(var(--rail-w,68px)+10px)] md:top-3 md:h-auto md:max-h-[min(640px,calc(100dvh-24px))] md:w-[380px] md:rounded-2xl md:border md:border-[#262626] md:bg-[#121212] md:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)]"
       >
-        <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-white/15 md:hidden" />
-
         <div className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[#262626] px-4">
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={closePage}
+              aria-label="Back"
+              className="-ml-2 grid h-9 w-9 place-items-center rounded-full text-zinc-300 transition active:scale-90 md:hidden"
+            >
+              <ArrowLeft size={20} strokeWidth={1.75} />
+            </button>
             <p className="text-[15px] font-semibold text-white">Notifications</p>
             {counts.notifications > 0 ? (
               <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[11px] font-bold text-white">
@@ -192,9 +224,9 @@ export function NotificationCenter({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={closePage}
               aria-label="Close"
-              className="grid h-8 w-8 place-items-center rounded-full text-zinc-500 transition hover:bg-white/5 hover:text-zinc-200"
+              className="hidden h-8 w-8 place-items-center rounded-full text-zinc-500 transition hover:bg-white/5 hover:text-zinc-200 md:grid"
             >
               <X size={18} />
             </button>
@@ -266,7 +298,7 @@ export function NotificationCenter({
                         <button type="button" onClick={() => void openNotification(n)} className="min-w-0 flex-1 text-left">
                           <span className="line-clamp-2 block text-sm leading-snug text-zinc-200">
                             <span className="font-semibold text-white">@{n.actor?.username ?? "someone"}</span>{" "}
-                            {n.text}
+                            {n.count && n.count > 1 ? `sent you ${n.count} messages` : n.text}
                           </span>
                           <span className="mt-0.5 block text-xs text-zinc-500">{relativeTime(n.createdAt)}</span>
                         </button>

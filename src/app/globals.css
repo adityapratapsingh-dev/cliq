@@ -525,10 +525,25 @@ html {
   }
 }
 
-/* Notifications: a bottom sheet on phones, a floating panel beside the rail
-   on desktop. */
+/* Pushed pages (conversation, notifications) slide in like a native push. */
+@keyframes cliqPageIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.cliq-page {
+  animation: cliqPageIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Notifications: a full page on phones, a floating panel beside the rail on
+   desktop. */
 .cliq-notif {
-  animation: cliqSheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: cliqPageIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (min-width: 48rem) {
   .cliq-notif {
@@ -536,7 +551,8 @@ html {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cliq-notif {
+  .cliq-notif,
+  .cliq-page {
     animation-duration: 0.01s;
   }
 }
