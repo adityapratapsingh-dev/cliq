@@ -60,3 +60,11 @@ export function postTypeLabel(type: PostType): string {
 export const POST_TYPES: PostType[] = ["video", "photo", "chat"];
 
 export const REACTIONS: ReactionType[] = ["like", "dislike", "upgrade", "downgrade"];
+
+/**
+ * Largest avatar payload the API accepts, in characters.
+ *
+ * Avatars are stored as inline data URLs (no upload service), so the client
+ * downscales to a small square first and the API enforces the same ceiling.
+ */
+export const AVATAR_MAX_CHARS = 40_000;

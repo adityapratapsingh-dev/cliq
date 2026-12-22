@@ -5,6 +5,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE, createSessionToken } from "@/lib/sessi
 import { getStore } from "@/lib/store";
 import { toPublicUser } from "@/lib/store/types";
 import { fail, ok, optionalString, readJson, requireString } from "@/lib/api";
+import { AVATAR_MAX_CHARS } from "@/lib/constants";
 import { getSessionUser } from "@/lib/server-auth";
 
 interface AuthBody {
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
       passwordHash: await hashPassword(password),
       age,
       bio: optionalString(body.bio, "Bio", 300) ?? "",
-      avatarUrl: optionalString(body.avatarUrl, "Avatar URL", 2000),
+      avatarUrl: optionalString(body.avatarUrl, "Avatar URL", AVATAR_MAX_CHARS),
       bannerUrl: optionalString(body.bannerUrl, "Banner URL", 2000),
       interests,
       settings,
