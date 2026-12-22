@@ -109,9 +109,13 @@ export function CliqApp() {
         onOpenSearch={() => setSearchOpen(true)}
         onOpenNotifications={() => setBellOpen(true)}
       />
-      <MobileTopBar onOpenSearch={() => setSearchOpen(true)} onOpenNotifications={() => setBellOpen(true)} />
+      {tab !== "friends" ? (
+        /* The Chats screen ships its own phone header (title + bell + find people),
+           so the global logo bar would only eat 56px of the list. */
+        <MobileTopBar onOpenSearch={() => setSearchOpen(true)} onOpenNotifications={() => setBellOpen(true)} />
+      ) : null}
 
-      <div className="cliq-shell flex min-h-dvh w-full justify-center">
+      <div className="cliq-shell flex w-full justify-center md:min-h-dvh">
         <main
           className={cx(
             "cliq-scroll min-w-0 w-full flex-1 pb-[68px] md:pb-0",
@@ -126,7 +130,12 @@ export function CliqApp() {
           ) : tab === "chatposts" ? (
             <ChatPostsTab search={search} onOpenProfile={openProfile} />
           ) : tab === "friends" ? (
-            <FriendsTab search={search} onDataChanged={bump} onOpenProfile={openProfile} />
+            <FriendsTab
+              search={search}
+              onDataChanged={bump}
+              onOpenProfile={openProfile}
+              onOpenNotifications={() => setBellOpen(true)}
+            />
           ) : (
             <ProfileTab />
           )}
