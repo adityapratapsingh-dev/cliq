@@ -392,6 +392,110 @@ html {
   animation: cliqSheetFade 0.2s ease-out;
 }
 
+/* ---------- Auth / onboarding ---------- */
+
+/* Step transitions: forward slides in from the right, back from the left. */
+@keyframes cliqStepForward {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes cliqStepBack {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.cliq-step-forward {
+  animation: cliqStepForward 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cliq-step-back {
+  animation: cliqStepBack 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Rejected submit: short side-to-side nudge on the error banner. */
+@keyframes cliqShake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-4px);
+  }
+  40%,
+  60% {
+    transform: translateX(4px);
+  }
+}
+.cliq-shake {
+  animation: cliqShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Brand-panel preview cards. `--tilt` keeps the card's rotation while it bobs. */
+@keyframes cliqFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(var(--tilt, 0deg));
+  }
+}
+.cliq-float {
+  animation: cliqFloat 8s ease-in-out infinite;
+}
+
+@keyframes cliqLetterIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.cliq-letter {
+  display: inline-block;
+  animation: cliqLetterIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Faint grid behind the brand panel, faded out with a mask. */
+.cliq-auth-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(70% 60% at 30% 20%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(70% 60% at 30% 20%, #000 0%, transparent 78%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cliq-step-forward,
+  .cliq-step-back,
+  .cliq-shake,
+  .cliq-float,
+  .cliq-letter {
+    animation-duration: 0.01s;
+    animation-iteration-count: 1;
+  }
+}
+
 .snap-y-mandatory {
   scroll-snap-type: y mandatory;
 }
