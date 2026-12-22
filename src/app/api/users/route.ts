@@ -1,5 +1,6 @@
 import { ApiError, DEFAULT_SETTINGS, type Settings } from "@/types/cliq";
 import { fail, ok, optionalString, readJson } from "@/lib/api";
+import { AVATAR_MAX_CHARS } from "@/lib/constants";
 import { requireSessionUser } from "@/lib/server-auth";
 import { getStore } from "@/lib/store";
 import { toPublicUser } from "@/lib/store/types";
@@ -75,7 +76,7 @@ export async function PATCH(request: Request) {
     if (body.displayName !== undefined) patch.displayName = optionalString(body.displayName, "Display name", 60) ?? me.displayName;
     if (body.bio !== undefined) patch.bio = optionalString(body.bio, "Bio", 300) ?? "";
     if (body.age !== undefined) patch.age = age ?? null;
-    if (body.avatarUrl !== undefined) patch.avatarUrl = optionalString(body.avatarUrl, "Avatar URL", 2000);
+    if (body.avatarUrl !== undefined) patch.avatarUrl = optionalString(body.avatarUrl, "Avatar URL", AVATAR_MAX_CHARS);
     if (body.bannerUrl !== undefined) patch.bannerUrl = optionalString(body.bannerUrl, "Banner URL", 2000);
     if (interests !== undefined) patch.interests = interests;
     if (settings !== undefined) patch.settings = settings;
