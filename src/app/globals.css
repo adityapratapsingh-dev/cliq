@@ -511,3 +511,32 @@ html {
     animation-duration: 0.01s;
   }
 }
+
+/* Signed-in shell ---------------------------------------------------------
+   The content offset is driven by the same --rail-w variable that sizes the
+   navigation rail, so the two can never disagree (a fixed breakpoint pair
+   used to leave the feed tucked under an expanded rail). */
+.cliq-shell {
+  padding-left: 0;
+}
+@media (min-width: 48rem) {
+  .cliq-shell {
+    padding-left: var(--rail-w, 68px);
+  }
+}
+
+/* Notifications: a bottom sheet on phones, a floating panel beside the rail
+   on desktop. */
+.cliq-notif {
+  animation: cliqSheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 48rem) {
+  .cliq-notif {
+    animation: cliqPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cliq-notif {
+    animation-duration: 0.01s;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useCliq } from "@/components/CliqProvider";
 import { AuthScreen } from "@/components/AuthScreen";
 import { BottomNav, LeftRail, MobileTopBar } from "@/components/Shell";
@@ -39,6 +39,9 @@ export function CliqApp() {
     useCliq();
   const [searchOpen, setSearchOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
+  // Rail starts collapsed so the server and first client paint agree; the
+  // effect then restores the saved choice (or picks one from the width).
+  const [railOpen, setRailOpen] = useState(false);
   // Which user's public profile is open, if any.
   const [profileUserId, setProfileUserId] = useState<string | null>(null);
   const openProfile = (id: string) => setProfileUserId(id);
@@ -46,6 +49,27 @@ export function CliqApp() {
   useEffect(() => {
     markTabSeen(tab);
   }, [tab, markTabSeen]);
+
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem("cliq.rail");
+    } catch {
+      saved = null;
+    }
+    setRailOpen(saved ? saved === "open" : window.innerWidth >= 1280);
+  }, []);
+
+  function toggleRail() {
+    setRailOpen((open) => {
+      try {
+        window.localStorage.setItem("cliq.rail", open ? "closed" : "open");
+      } catch {
+        // Private mode — the toggle still works for this session.
+      }
+      return !open;
+    });
+  }
 
   if (loading) {
     return (
@@ -75,14 +99,22 @@ export function CliqApp() {
   const centerWidth = CENTER_WIDTH[tab] ?? "md:max-w-[600px]";
 
   return (
-    <div style={accentVars(settings.accent)} className="min-h-dvh bg-[#09090b] text-zinc-100">
-      <LeftRail onOpenSearch={() => setSearchOpen(true)} onOpenNotifications={() => setBellOpen(true)} />
+    <div
+      style={{ ...accentVars(settings.accent), "--rail-w": railOpen ? "240px" : "68px" } as CSSProperties}
+      className="min-h-dvh bg-[#09090b] text-zinc-100"
+    >
+      <LeftRail
+        collapsed={!railOpen}
+        onToggle={toggleRail}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenNotifications={() => setBellOpen(true)}
+      />
       <MobileTopBar onOpenSearch={() => setSearchOpen(true)} onOpenNotifications={() => setBellOpen(true)} />
 
-      <div className="flex w-full justify-center md:pl-[68px] min-[1150px]:pl-[240px]">
+      <div className="cliq-shell flex min-h-dvh w-full justify-center">
         <main
           className={cx(
-            "cliq-scroll min-w-0 w-full pb-[68px] md:pb-0",
+            "cliq-scroll min-w-0 w-full flex-1 pb-[68px] md:pb-0",
             tab !== "friends" && "md:py-4",
             centerWidth,
           )}

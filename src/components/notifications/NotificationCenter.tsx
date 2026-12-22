@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
   Bell,
   BellRing,
   Heart,
@@ -79,6 +78,14 @@ export function NotificationCenter({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [pushOn, setPushOn] = useState(() => browserNotificationsEnabled());
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const now = Date.now();
   const filtered = useMemo(() => notifications.filter((n) => matchesFilter(n, filter)), [notifications, filter]);
 
@@ -140,30 +147,29 @@ export function NotificationCenter({
   ];
 
   return (
-    <div className="fixed inset-0 z-[85] flex justify-end bg-black/60" onClick={onClose}>
+    <div className="fixed inset-0 z-[85]" onClick={onClose}>
+      {/* Dim the page on phones; on desktop the panel floats beside the rail
+          with no scrim, the way an activity fly-out should feel. */}
+      <div className="absolute inset-0 bg-black/50 md:hidden" />
       <div
         data-testid="notification-center"
+        role="dialog"
+        aria-label="Notifications"
         onClick={(e) => e.stopPropagation()}
-        className="cliq-drawer flex h-dvh w-full flex-col border-[#262626] bg-[#121212] md:max-w-[400px] md:border-l"
+        className="cliq-notif pb-safe absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border-t border-[#262626] bg-[#121212] md:inset-x-auto md:bottom-auto md:left-[calc(var(--rail-w,68px)+10px)] md:top-3 md:max-h-[min(640px,calc(100dvh-24px))] md:w-[380px] md:rounded-2xl md:border md:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)]"
       >
-        <div className="flex h-[53px] shrink-0 items-center justify-between border-b border-[#262626] px-4">
+        <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-white/15 md:hidden" />
+
+        <div className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[#262626] px-4">
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Back"
-              className="text-zinc-400 transition hover:text-white md:hidden"
-            >
-              <ArrowLeft size={20} strokeWidth={1.75} />
-            </button>
-            <p className="text-base font-semibold text-white">Notifications</p>
+            <p className="text-[15px] font-semibold text-white">Notifications</p>
             {counts.notifications > 0 ? (
               <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[11px] font-bold text-white">
                 {counts.notifications > 9 ? "9+" : counts.notifications}
               </span>
             ) : null}
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-0.5">
             <button
               type="button"
               onClick={() => void enablePush()}
@@ -180,11 +186,16 @@ export function NotificationCenter({
               type="button"
               onClick={() => void markRead()}
               disabled={counts.notifications === 0}
-              className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-[#4f46e5] transition hover:text-white disabled:opacity-40"
+              className="rounded-lg px-2 py-1 text-[11px] font-semibold text-[#4f46e5] transition hover:text-white disabled:opacity-40"
             >
               Mark all read
             </button>
-            <button type="button" onClick={onClose} aria-label="Close" className="text-zinc-500 hover:text-zinc-200">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="grid h-8 w-8 place-items-center rounded-full text-zinc-500 transition hover:bg-white/5 hover:text-zinc-200"
+            >
               <X size={18} />
             </button>
           </div>

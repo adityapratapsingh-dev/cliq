@@ -7,6 +7,7 @@ import {
   Home,
   LogOut,
   MessageSquare,
+  PanelLeftClose,
   Plus,
   PlusSquare,
   Search,
@@ -41,76 +42,95 @@ interface ShellHandlers {
 /**
  * Fixed left navigation rail.
  *
- * Icon-only (68px) from `md` up so it never eats horizontal space on tablets and
- * landscape phones; expands to a labelled 240px rail once there is room
- * (`1150px+`). Each collapsed item carries a native tooltip for hover/tap
- * discovery.
+ * Collapsible: the labelled 240px rail folds down to a 68px icon rail, and the
+ * choice is remembered. The width comes from `--rail-w`, which the app shell
+ * also uses for its content offset, so the feed can never slide underneath it.
  */
-export function LeftRail({ onOpenSearch, onOpenNotifications }: ShellHandlers) {
+export function LeftRail({
+  collapsed,
+  onToggle,
+  onOpenSearch,
+  onOpenNotifications,
+}: ShellHandlers & { collapsed: boolean; onToggle: () => void }) {
   const { tab, setTab, user, logOut, setCreateOpen } = useCliq();
   const badges = useNavBadges();
   const { unreadCount } = useNotificationCenter();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden h-dvh w-[68px] flex-col border-r border-[#262626] bg-[#09090b] px-3 py-5 md:flex min-[1150px]:w-[240px]">
-      <div className="mb-6 flex h-8 items-center justify-center px-2 min-[1150px]:justify-start">
-        <span className="text-xl font-bold tracking-tight text-white min-[1150px]:hidden">C</span>
-        <span className="hidden min-[1150px]:inline">
-          <CliqLogo />
-        </span>
+    <aside className="fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--rail-w)] flex-col border-r border-[#262626] bg-[#09090b] px-2.5 py-3 transition-[width] duration-200 ease-out md:flex">
+      <div className={cx("mb-3 flex h-11 items-center", collapsed ? "justify-center" : "justify-between pl-2")}>
+        {collapsed ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label="Expand menu"
+            title="Expand menu"
+            className="grid h-9 w-9 place-items-center rounded-xl text-xl font-bold text-white transition hover:bg-white/[0.06]"
+          >
+            C
+          </button>
+        ) : (
+          <>
+            <CliqLogo />
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-label="Collapse menu"
+              title="Collapse menu"
+              className="grid h-9 w-9 place-items-center rounded-xl text-zinc-500 transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <PanelLeftClose size={19} strokeWidth={1.75} />
+            </button>
+          </>
+        )}
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1">
+      <nav className="flex flex-1 flex-col gap-0.5">
         {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
           const active = tab === key;
           const badge = badges[key];
           return (
-            <button
+            <RailItem
               key={key}
-              type="button"
-              title={label}
+              label={label}
+              collapsed={collapsed}
+              active={active}
               onClick={() => setTab(key)}
-              className={cx(
-                "group relative flex items-center gap-4 rounded-xl px-3 py-3 text-[15px] transition",
-                active ? "font-semibold text-white" : "font-normal text-zinc-300 hover:bg-white/5",
-              )}
-            >
-              {active ? (
-                <span className="absolute -left-3 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-[var(--accent)]" />
-              ) : null}
-              <span className="relative mx-auto shrink-0 min-[1150px]:mx-0">
-                {key === "profile" && user ? (
-                  <span className={cx("block rounded-full", active && "ring-1 ring-white")}>
+              icon={
+                key === "profile" && user ? (
+                  <span className={cx("block rounded-full", active && "ring-2 ring-white")}>
                     <Avatar user={user} size={26} />
                   </span>
                 ) : (
                   <Icon size={24} strokeWidth={active ? 2.4 : 1.75} />
-                )}
-                {badge?.count ? (
-                  <span className="absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
-                    {badge.count > 9 ? "9+" : badge.count}
-                  </span>
-                ) : badge?.dot ? (
-                  <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#ff3040]" />
-                ) : null}
-              </span>
-              <span className="hidden min-[1150px]:inline">{label}</span>
-            </button>
+                )
+              }
+              badge={badge?.count ?? (badge?.dot ? -1 : 0)}
+            />
           );
         })}
 
-        <RailAction icon={<Search size={24} strokeWidth={1.75} />} label="Search" onClick={onOpenSearch} />
-        <RailAction
-          icon={<Bell size={24} strokeWidth={1.75} />}
+        <div className="my-1.5 h-px bg-white/[0.06]" />
+
+        <RailItem
+          label="Search"
+          collapsed={collapsed}
+          onClick={onOpenSearch}
+          icon={<Search size={24} strokeWidth={1.75} />}
+        />
+        <RailItem
           label="Notifications"
+          collapsed={collapsed}
           onClick={onOpenNotifications}
+          icon={<Bell size={24} strokeWidth={1.75} />}
           badge={unreadCount}
         />
-        <RailAction
-          icon={<PlusSquare size={24} strokeWidth={1.75} />}
+        <RailItem
           label="Create"
+          collapsed={collapsed}
           onClick={() => setCreateOpen(true)}
+          icon={<PlusSquare size={24} strokeWidth={1.75} />}
         />
       </nav>
 
@@ -120,16 +140,21 @@ export function LeftRail({ onOpenSearch, onOpenNotifications }: ShellHandlers) {
           onClick={() => setMenuOpen((v) => !v)}
           aria-label="Account menu"
           title={user?.username}
-          className="flex w-full items-center gap-3 rounded-full p-1.5 transition hover:bg-white/5 min-[1150px]:pr-3"
+          className={cx(
+            "flex w-full items-center rounded-xl p-1.5 transition hover:bg-white/[0.06]",
+            collapsed ? "justify-center" : "gap-3",
+          )}
         >
-          <span className="mx-auto min-[1150px]:mx-0">
-            {user ? <Avatar user={user} size={32} /> : <span className="block h-8 w-8 rounded-full bg-zinc-800" />}
-          </span>
-          <span className="hidden min-w-0 flex-1 text-left min-[1150px]:block">
-            <span className="block truncate text-sm font-semibold text-zinc-100">{user?.username}</span>
-            <span className="block truncate text-[11px] text-zinc-500">View profile</span>
-          </span>
-          <Settings size={16} strokeWidth={1.75} className="hidden text-zinc-500 min-[1150px]:block" />
+          {user ? <Avatar user={user} size={32} /> : <span className="block h-8 w-8 rounded-full bg-zinc-800" />}
+          {collapsed ? null : (
+            <>
+              <span className="min-w-0 flex-1 text-left">
+                <span className="block truncate text-sm font-semibold text-zinc-100">{user?.username}</span>
+                <span className="block truncate text-[11px] text-zinc-500">View profile</span>
+              </span>
+              <Settings size={16} strokeWidth={1.75} className="text-zinc-500" />
+            </>
+          )}
         </button>
 
         {menuOpen ? (
@@ -169,15 +194,20 @@ export function LeftRail({ onOpenSearch, onOpenNotifications }: ShellHandlers) {
   );
 }
 
-function RailAction({
+/** One row of the rail. `badge` -1 renders a dot instead of a count. */
+function RailItem({
   icon,
   label,
   onClick,
+  collapsed,
+  active,
   badge,
 }: {
   icon: ReactNode;
   label: string;
   onClick: () => void;
+  collapsed: boolean;
+  active?: boolean;
   badge?: number;
 }) {
   return (
@@ -185,17 +215,29 @@ function RailAction({
       type="button"
       onClick={onClick}
       title={label}
-      className="group relative flex items-center gap-4 rounded-xl px-3 py-3 text-[15px] text-zinc-300 transition hover:bg-white/5"
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      className={cx(
+        "flex h-11 w-full items-center rounded-xl text-[15px] transition-colors",
+        collapsed ? "justify-center" : "gap-4 px-3",
+        active
+          ? "bg-white/[0.08] font-semibold text-white"
+          : "font-normal text-zinc-300 hover:bg-white/[0.05] hover:text-white",
+      )}
     >
-      <span className="relative mx-auto shrink-0 min-[1150px]:mx-0">
+      <span className="relative shrink-0">
         {icon}
         {badge ? (
-          <span className="absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
-            {badge > 9 ? "9+" : badge}
-          </span>
+          badge > 0 ? (
+            <span className="absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
+              {badge > 9 ? "9+" : badge}
+            </span>
+          ) : (
+            <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[#ff3040]" />
+          )
         ) : null}
       </span>
-      <span className="hidden min-[1150px]:inline">{label}</span>
+      {collapsed ? null : <span className="truncate">{label}</span>}
     </button>
   );
 }
