@@ -3,13 +3,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Film, Volume2, VolumeX } from "lucide-react";
 import { useCliq } from "@/components/CliqProvider";
-import { EmptyState, SkeletonCard } from "@/components/ui/Primitives";
+import { EmptyState } from "@/components/ui/Primitives";
 import { matchesSearch, useFeed } from "@/components/tabs/useFeed";
 import { Reel } from "@/components/reels/Reel";
 import type { Post } from "@/types/cliq";
 import { cx } from "@/lib/utils";
 
 type FeedMode = "forYou" | "following";
+
+/**
+ * Phones: full-bleed, edge to edge, height = viewport minus the 56px top bar and
+ * the 68px bottom-nav gutter that `main` reserves. Desktop: a centred 9:16 card.
+ */
+const SHELL =
+  "h-[calc(100dvh-7.75rem)] w-full md:aspect-[9/16] md:h-[calc(100dvh-7.5rem)] md:max-h-[860px] md:w-auto md:rounded-2xl md:border md:border-[#262626]";
 
 /**
  * Vertical 9:16 Reels player.
@@ -45,15 +52,15 @@ export function VideosTab({ search, onOpenProfile }: { search: string; onOpenPro
 
   if (loading) {
     return (
-      <div className="mx-auto w-full max-w-[620px] py-6">
-        <SkeletonCard />
+      <div className="flex w-full justify-center md:py-4">
+        <div className={cx(SHELL, "cliq-skeleton")} />
       </div>
     );
   }
 
   if (visible.length === 0) {
     return (
-      <div className="mx-auto w-full max-w-[620px]">
+      <div className="mx-auto flex w-full max-w-[620px] items-center justify-center px-4 min-h-[calc(100dvh-7.75rem)] md:min-h-[520px]">
         <EmptyState
           icon={<Film size={26} strokeWidth={1.75} />}
           title={
@@ -74,11 +81,13 @@ export function VideosTab({ search, onOpenProfile }: { search: string; onOpenPro
   }
 
   return (
-    <div className="flex w-full justify-center py-4">
-      <div className="relative aspect-[9/16] h-[calc(100dvh-9.5rem)] max-h-[840px] w-auto overflow-hidden rounded-xl border border-[#262626] bg-[#0d0d10] md:h-[calc(100dvh-6rem)]">
-        {/* Top overlay */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between p-3">
-          <div className="pointer-events-auto flex gap-4">
+    <div className="flex w-full justify-center md:py-4">
+      <div className={cx(SHELL, "relative overflow-hidden bg-black")}>
+        {/* Scrim keeps the switcher and mute readable over bright footage. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-black/45 to-transparent" />
+        {/* Feed switcher floats centred over the video, mute sits beside it. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-center p-3">
+          <div className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-black/40 p-1 backdrop-blur-md">
             {(
               [
                 { key: "forYou", label: "For You" },
@@ -93,24 +102,24 @@ export function VideosTab({ search, onOpenProfile }: { search: string; onOpenPro
                   scrollerRef.current?.scrollTo({ top: 0 });
                 }}
                 className={cx(
-                  "text-sm transition",
-                  mode === key ? "font-semibold text-white" : "font-normal text-white/60 hover:text-white",
+                  "rounded-full px-3.5 py-1.5 text-[13px] transition",
+                  mode === key ? "bg-white font-semibold text-black shadow" : "font-medium text-white/75 hover:text-white",
                 )}
               >
                 {label}
               </button>
             ))}
           </div>
-
-          <button
-            type="button"
-            aria-label={muted ? "Unmute" : "Mute"}
-            onClick={() => setMuted((m) => !m)}
-            className="pointer-events-auto grid h-9 w-9 place-items-center rounded-full bg-black/60 text-white transition hover:bg-black"
-          >
-            {muted ? <VolumeX size={17} strokeWidth={1.75} /> : <Volume2 size={17} strokeWidth={1.75} />}
-          </button>
         </div>
+
+        <button
+          type="button"
+          aria-label={muted ? "Unmute" : "Mute"}
+          onClick={() => setMuted((m) => !m)}
+          className="absolute right-3 top-3 z-30 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md transition active:scale-90"
+        >
+          {muted ? <VolumeX size={18} strokeWidth={1.75} /> : <Volume2 size={18} strokeWidth={1.75} />}
+        </button>
 
         <div
           ref={scrollerRef}
