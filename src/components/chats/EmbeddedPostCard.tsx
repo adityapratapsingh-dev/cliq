@@ -33,7 +33,7 @@ export function EmbeddedPostCard({
 
   if (isLoading) {
     return (
-      <span className="flex items-center gap-2 rounded-2xl border border-hairline bg-black/20 px-3 py-3 text-[11px] text-white/70">
+      <span className="flex items-center gap-2 rounded-2xl border border-hairline bg-surface-2 px-3 py-3 text-[11px] text-ink/70">
         <Spinner className="h-3 w-3" /> Loading shared post...
       </span>
     );
@@ -41,7 +41,7 @@ export function EmbeddedPostCard({
 
   if (error || !post) {
     return (
-      <span className="block rounded-2xl border border-hairline bg-black/20 px-3 py-2.5 text-[11px] text-white/60">
+      <span className="block rounded-2xl border border-hairline bg-surface-2 px-3 py-2.5 text-[11px] text-ink/60">
         This post is no longer available.
       </span>
     );
@@ -55,18 +55,18 @@ export function EmbeddedPostCard({
       data-testid="embedded-post-card"
       onClick={() => onView?.(post.id)}
       className={cx(
-        "block w-full max-w-[280px] overflow-hidden rounded-2xl border border-hairline text-left shadow-lg transition hover:border-white/25",
-        mine ? "bg-black/25" : "bg-black/40",
+        "block w-full max-w-[280px] overflow-hidden rounded-2xl border border-hairline text-left shadow-lg transition hover:border-ink/25",
+        mine ? "bg-surface-2" : "bg-fill-2",
       )}
     >
       {/* Author row */}
       <span className="flex items-center gap-2 px-3 py-2">
         {post.author ? <Avatar user={post.author} size={24} /> : null}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[11px] font-bold text-white">
+          <span className="block truncate text-[11px] font-bold text-ink">
             @{post.author?.username ?? "unknown"}
           </span>
-          <span className="block text-[9px] font-semibold uppercase tracking-wider text-white/50">{label}</span>
+          <span className="block text-[9px] font-semibold uppercase tracking-wider text-ink/50">{label}</span>
         </span>
       </span>
 
@@ -88,8 +88,8 @@ export function EmbeddedPostCard({
           )}
         </span>
       ) : (
-        <span className="block border-y border-hairline bg-black/20 px-3 py-3">
-          <span className="line-clamp-3 text-[11px] leading-relaxed text-white/80">
+        <span className="block border-y border-hairline bg-surface-2 px-3 py-3">
+          <span className="line-clamp-3 text-[11px] leading-relaxed text-ink/80">
             {post.content || "No caption"}
           </span>
         </span>
@@ -98,12 +98,12 @@ export function EmbeddedPostCard({
       {/* Caption + engagement */}
       {post.mediaUrl && post.content ? (
         <span className="block px-3 pt-2">
-          <span className="line-clamp-2 text-[11px] leading-snug text-white/80">{post.content}</span>
+          <span className="line-clamp-2 text-[11px] leading-snug text-ink/80">{post.content}</span>
         </span>
       ) : null}
 
       <span className="flex items-center justify-between px-3 py-2">
-        <span className="flex items-center gap-3 text-[10px] font-semibold text-white/60">
+        <span className="flex items-center gap-3 text-[10px] font-semibold text-ink/60">
           <span className="inline-flex items-center gap-1">
             <Heart size={11} /> {formatCount(post.likesCount)}
           </span>
@@ -111,7 +111,7 @@ export function EmbeddedPostCard({
             <MessageCircle size={11} /> {formatCount(post.commentCount)}
           </span>
         </span>
-        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold text-white">View Post</span>
+        <span className="rounded-full bg-ink/15 px-2 py-0.5 text-[9px] font-bold text-ink">View Post</span>
       </span>
     </button>
   );

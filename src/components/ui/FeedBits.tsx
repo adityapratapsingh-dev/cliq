@@ -70,7 +70,7 @@ export function CommentThread({
         {comment.author ? (
           <Avatar user={comment.author} size={depth > 0 ? 26 : 30} />
         ) : (
-          <span className="h-7 w-7 rounded-full bg-white/10" />
+          <span className="h-7 w-7 rounded-full bg-ink/10" />
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 text-xs">
@@ -107,7 +107,7 @@ export function CommentThread({
                 type="button"
                 onClick={() => void submitReply(comment.id)}
                 disabled={sending || !replyText.trim()}
-                className="rounded-lg bg-[var(--accent)] p-1.5 text-white disabled:opacity-40"
+                className="rounded-lg bg-[var(--accent)] p-1.5 text-[var(--on-accent)] disabled:opacity-40"
                 aria-label="Send reply"
               >
                 {sending ? <Spinner /> : <Send size={13} />}
@@ -140,7 +140,7 @@ export function VoteBar({
   size?: "sm" | "md";
 }) {
   return (
-    <div className="inline-flex items-center rounded-full border border-hairline">
+    <div className="inline-flex items-center rounded-full border border-hairline max-md:-ml-1.5 max-md:border-0">
       <button
         type="button"
         onClick={onUp}
@@ -203,7 +203,7 @@ export function LikePair({
         icon={<Heart size={22} className={liked ? "fill-current" : ""} />}
         count={formatCount(likes)}
         active={liked}
-        activeColor="#ff3040"
+        activeColor="var(--like)"
         onClick={onLike}
         disabled={disabled}
         title="Like"
@@ -212,7 +212,7 @@ export function LikePair({
         icon={<ThumbsDown size={22} className={disliked ? "fill-current" : ""} />}
         count={hideDislikes ? "—" : formatCount(dislikes)}
         active={disliked}
-        activeColor="#f59e0b"
+        activeColor="var(--down)"
         onClick={onDislike}
         disabled={disabled}
         title="Dislike"

@@ -192,7 +192,7 @@ export function CreateModal() {
             onClick={() => setType(key)}
             className={cx(
               "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition",
-              type === key ? "bg-[var(--accent-grad)] text-white" : "text-muted hover:text-ink",
+              type === key ? "bg-[var(--accent-grad)] text-[var(--on-accent)]" : "text-muted hover:text-ink",
             )}
           >
             <Icon size={14} /> {label}
@@ -232,7 +232,7 @@ export function CreateModal() {
                       </span>
                       <span className="tabular-nums">{upload?.progress ?? 0}%</span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-ink/10">
                       <div
                         className="h-full rounded-full bg-[var(--accent-grad)] transition-[width] duration-200"
                         style={{ width: `${upload?.progress ?? 0}%` }}
@@ -252,13 +252,13 @@ export function CreateModal() {
                     });
                   }}
                   aria-label="Remove media"
-                  className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-surface-2 text-ink/90 transition hover:text-white"
+                  className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-surface-2 text-ink/90 transition hover:text-ink"
                 >
                   <X size={14} />
                 </button>
 
                 {upload?.phase === "done" && upload.compressedBytes && upload.compressedBytes < upload.originalBytes ? (
-                  <span className="absolute left-2 top-2 rounded-full bg-emerald-500/90 px-2.5 py-1 text-[10px] font-bold text-white">
+                  <span className="absolute left-2 top-2 rounded-full bg-[var(--up)]/90 px-2.5 py-1 text-[10px] font-bold text-ink">
                     {formatBytes(upload.originalBytes)} → {formatBytes(upload.compressedBytes)}
                   </span>
                 ) : null}
@@ -284,7 +284,7 @@ export function CreateModal() {
                 "flex w-full flex-col items-center justify-center gap-2 rounded-2xl border px-6 py-8 text-center transition-colors duration-150",
                 dragging
                   ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                  : "border-hairline bg-white/[0.02] hover:border-hairline-strong hover:bg-white/[0.04]",
+                  : "border-hairline bg-ink/[0.02] hover:border-hairline-strong hover:bg-ink/[0.04]",
               )}
             >
               <span className="grid h-12 w-12 place-items-center rounded-full border border-hairline text-ink/70">
@@ -455,7 +455,7 @@ export function CreateModal() {
           type="button"
           onClick={() => void publish()}
           disabled={!canPublish || busy}
-          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-40"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-sm font-semibold text-[var(--on-accent)] transition-transform duration-150 active:scale-[0.98] disabled:opacity-40"
         >
           {uploading ? (
             <span>

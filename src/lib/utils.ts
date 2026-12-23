@@ -99,13 +99,21 @@ export function avatarGradient(seed: string): [string, string] {
  * an empty black box. Kept dark and low-saturation so it reads as a tasteful
  * cover rather than a neon blob.
  */
-export function meshGradient(seed: string): string {
+export function meshGradient(seed: string, theme: "dark" | "light" = "dark"): string {
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
   const rot = hash % 40;
   const hue = 245 + rot;
   const hue2 = (hue + 55) % 360;
   const hue3 = (hue + 190) % 360;
+  if (theme === "light") {
+    return [
+      `radial-gradient(at 18% 18%, hsl(${hue} 70% 88% / 0.9) 0px, transparent 62%)`,
+      `radial-gradient(at 84% 12%, hsl(${hue2} 65% 90% / 0.8) 0px, transparent 55%)`,
+      `radial-gradient(at 74% 88%, hsl(${hue3} 55% 92% / 0.7) 0px, transparent 60%)`,
+      "linear-gradient(135deg, #f7f7fa 0%, #ededf2 100%)",
+    ].join(", ");
+  }
   return [
     `radial-gradient(at 18% 18%, hsl(${hue} 34% 20% / 0.75) 0px, transparent 62%)`,
     `radial-gradient(at 84% 12%, hsl(${hue2} 26% 16% / 0.6) 0px, transparent 55%)`,

@@ -69,13 +69,13 @@ export function GroupChats({ onOpenProfile }: { onOpenProfile: (id: string) => v
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search groups"
-            className="h-10 w-full rounded-lg border border-hairline bg-surface pl-9 pr-3 text-sm text-white outline-none focus:border-hairline-strong"
+            className="h-10 w-full rounded-lg border border-hairline bg-surface pl-9 pr-3 text-sm text-ink outline-none focus:border-hairline-strong"
           />
         </div>
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-white px-4 text-xs font-semibold text-black transition hover:bg-zinc-200"
+          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-white px-4 text-xs font-semibold text-black transition hover:bg-ink"
         >
           <Plus size={15} strokeWidth={2} /> New
         </button>
@@ -115,7 +115,7 @@ export function GroupChats({ onOpenProfile }: { onOpenProfile: (id: string) => v
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-semibold text-white">{group.name}</span>
+                  <span className="truncate text-sm font-semibold text-ink">{group.name}</span>
                   {group.isPublic ? (
                     <span className="rounded bg-surface px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-muted">
                       Lounge
@@ -182,7 +182,7 @@ function CreateGroupModal({
   }
 
   const inputClass =
-    "w-full rounded-lg border border-hairline bg-surface px-3 text-sm text-white outline-none focus:border-hairline-strong";
+    "w-full rounded-lg border border-hairline bg-surface px-3 text-sm text-ink outline-none focus:border-hairline-strong";
 
   return (
     <Modal open onClose={onClose} title="New group">
@@ -238,7 +238,7 @@ function CreateGroupModal({
           type="button"
           onClick={() => void create()}
           disabled={!name.trim() || busy}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:opacity-40"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-ink disabled:opacity-40"
         >
           {busy ? "Creating..." : "Create group"}
         </button>
@@ -355,7 +355,7 @@ function GroupRoom({
           <Users size={20} strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">{group.name}</p>
+          <p className="truncate text-sm font-semibold text-ink">{group.name}</p>
           <p className="truncate text-xs text-muted">
             {group.memberCount} {group.memberCount === 1 ? "member" : "members"} · {group.isPublic ? "Public lounge" : "Private group"}
           </p>
@@ -369,7 +369,7 @@ function GroupRoom({
           </div>
         ) : messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-            <Users size={28} strokeWidth={1.5} className="text-zinc-700" />
+            <Users size={28} strokeWidth={1.5} className="text-faint" />
             <p className="text-sm text-muted">Be the first to say something in {group.name}.</p>
           </div>
         ) : (
@@ -389,7 +389,7 @@ function GroupRoom({
                   <div
                     className={cx(
                       "group relative rounded-[20px] px-4 py-2.5 text-sm",
-                      mine ? "bg-[var(--accent)] text-white" : "bg-white/10 text-[#f5f5f5]",
+                      mine ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-ink/10 text-[var(--ink)]",
                     )}
                   >
                     {msg.mediaUrl ? (
@@ -397,7 +397,7 @@ function GroupRoom({
                       <img src={msg.mediaUrl} alt="" className="mb-1.5 max-h-56 rounded-xl object-cover"  loading="lazy" decoding="async" />
                     ) : null}
                     {msg.content ? <p className="whitespace-pre-wrap break-words">{msg.content}</p> : null}
-                    <span className={cx("mt-0.5 block text-[9px]", mine ? "text-white/60" : "text-muted")}>
+                    <span className={cx("mt-0.5 block text-[9px]", mine ? "text-ink/60" : "text-muted")}>
                       {clockTime(msg.createdAt)}
                     </span>
 
@@ -422,7 +422,7 @@ function GroupRoom({
                             key={emoji}
                             type="button"
                             onClick={() => void react(msg.id, emoji)}
-                            className="grid h-7 w-7 place-items-center rounded-full text-sm transition hover:bg-white/10"
+                            className="grid h-7 w-7 place-items-center rounded-full text-sm transition hover:bg-ink/10"
                           >
                             {emoji}
                           </button>
@@ -440,7 +440,7 @@ function GroupRoom({
                           onClick={() => void react(msg.id, r.emoji)}
                           className={cx(
                             "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium transition",
-                            r.mine ? "bg-[var(--like)]/15 text-[var(--like)]" : "bg-white/10 text-muted",
+                            r.mine ? "bg-[var(--like)]/15 text-[var(--like)]" : "bg-ink/10 text-muted",
                           )}
                         >
                           {r.emoji} {r.count}
@@ -472,7 +472,7 @@ function GroupRoom({
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
           aria-label="Attach photo"
-          className="shrink-0 text-muted transition hover:text-white disabled:opacity-40"
+          className="shrink-0 text-muted transition hover:text-ink disabled:opacity-40"
         >
           {uploading ? <Spinner className="h-4 w-4" /> : <ImageIcon size={20} strokeWidth={1.75} />}
         </button>
@@ -487,7 +487,7 @@ function GroupRoom({
               }
             }}
             placeholder={`Message ${group.name}...`}
-            className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-muted"
+            className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
           />
           {draft.trim() ? (
             <button
@@ -495,7 +495,7 @@ function GroupRoom({
               onClick={() => void send()}
               disabled={sending}
               aria-label="Send"
-              className="text-sm font-semibold text-[var(--accent)] transition hover:text-white disabled:opacity-40"
+              className="text-sm font-semibold text-[var(--accent)] transition hover:text-ink disabled:opacity-40"
             >
               Send
             </button>

@@ -97,7 +97,7 @@ export function CliqNotes({
           <span className="relative">
             <Avatar user={user} size={54} />
             {!myNote ? (
-              <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-canvas bg-[var(--accent)] text-white">
+              <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-canvas bg-[var(--accent)] text-[var(--on-accent)]">
                 <Plus size={11} strokeWidth={3} />
               </span>
             ) : (
@@ -124,7 +124,7 @@ export function CliqNotes({
               <span className="absolute -top-2 left-1/2 z-10 max-w-[92px] -translate-x-1/2 whitespace-nowrap rounded-xl border border-hairline-strong/70 bg-surface-2 px-2 py-1 text-[9px] font-medium text-ink">
                 {person.note?.emoji} {person.note?.text}
               </span>
-              <span className="mt-5 block rounded-full ring-1 ring-white/20 ring-offset-2 ring-offset-black">
+              <span className="mt-5 block rounded-full ring-1 ring-ink/20 ring-offset-2 ring-offset-black">
                 <Avatar user={person} size={50} />
               </span>
             </span>
@@ -156,7 +156,7 @@ export function CliqNotes({
                 onClick={() => setEmoji(e)}
                 className={cx(
                   "grid h-9 w-9 place-items-center rounded-xl text-lg transition",
-                  emoji === e ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]" : "hover:bg-white/[0.06]",
+                  emoji === e ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]" : "hover:bg-ink/[0.06]",
                 )}
               >
                 {e}
@@ -182,7 +182,7 @@ export function CliqNotes({
               type="button"
               onClick={() => void saveNote()}
               disabled={!text.trim() || busy}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-40"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--on-accent)] transition-transform duration-150 active:scale-[0.98] disabled:opacity-40"
             >
               {busy ? "Saving..." : "Share Note"}
             </button>
@@ -231,7 +231,7 @@ export function CliqNotes({
                   apiError(error);
                 }
               }}
-              className="inline-flex flex-1 items-center justify-center rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--accent-2)] disabled:opacity-40"
+              className="inline-flex flex-1 items-center justify-center rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--accent-2)] disabled:opacity-40"
             >
               Send Reply
             </button>

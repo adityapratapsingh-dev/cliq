@@ -31,13 +31,13 @@ const TOTAL_STEPS = 4;
 
 /* 16px on phones: iOS zooms the page when a focused field is smaller. */
 const FIELD =
-  "w-full rounded-xl border border-hairline bg-white/[0.03] px-3.5 py-3 text-[16px] text-white outline-none transition placeholder:text-faint hover:border-white/15 focus:border-[var(--accent-2)] focus:bg-white/[0.05] focus:shadow-[0_0_0_3px_var(--accent-soft)] lg:text-[15px]";
+  "w-full rounded-xl border border-hairline bg-ink/[0.03] px-3.5 py-3 text-[16px] text-ink outline-none transition placeholder:text-faint hover:border-ink/15 focus:border-[var(--accent-2)] focus:bg-ink/[0.05] focus:shadow-[0_0_0_3px_var(--accent-soft)] lg:text-[15px]";
 
 const RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 const STRENGTH_LABELS = ["Too short", "Weak", "Okay", "Good", "Strong"];
-const STRENGTH_TONES = ["#ff3040", "#ff3040", "#f59e0b", "#10b981", "#10b981"];
+const STRENGTH_TONES = ["var(--like)", "var(--like)", "var(--down)", "var(--up)", "var(--up)"];
 
 export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void }) {
   const [screen, setScreen] = useState<Screen>("welcome");
@@ -224,7 +224,7 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
           >
             {screen === "welcome" ? <MobileHero /> : null}
 
-            <div className="rounded-[26px] sm:border sm:border-white/[0.07] sm:bg-surface/90 sm:p-7 sm:shadow-[0_28px_70px_-40px_rgba(0,0,0,0.9)] sm:backdrop-blur-xl [@media(max-height:520px)]:p-5">
+            <div className="rounded-[26px] sm:border sm:border-ink/[0.07] sm:bg-surface/90 sm:p-7 sm:shadow-[0_28px_70px_-40px_rgba(0,0,0,0.9)] sm:backdrop-blur-xl [@media(max-height:520px)]:p-5">
               {screen === "welcome" ? (
                 <header className="hidden items-center justify-between gap-3 sm:flex">
                   <Wordmark className="text-xl" />
@@ -242,7 +242,7 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
 
               {screen === "signup" ? (
                 <div
-                  className="mt-4 h-[3px] w-full overflow-hidden rounded-full bg-white/10"
+                  className="mt-4 h-[3px] w-full overflow-hidden rounded-full bg-ink/10"
                   role="progressbar"
                   aria-label="Sign-up progress"
                   aria-valuemin={1}
@@ -317,7 +317,7 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
                           type="button"
                           onClick={() => goTo("signup", 0, 1)}
                           className={cx(
-                            "rounded font-semibold text-[var(--accent-3)] transition hover:text-white",
+                            "rounded font-semibold text-[var(--accent-3)] transition hover:text-ink",
                             RING,
                           )}
                         >
@@ -342,7 +342,7 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
                                 className="peer sr-only"
                                 onChange={pickAvatar}
                               />
-                              <span className="relative block rounded-full ring-1 ring-hairline ring-offset-2 ring-offset-canvas transition peer-focus-visible:ring-2 peer-focus-visible:ring-white/60">
+                              <span className="relative block rounded-full ring-1 ring-hairline ring-offset-2 ring-offset-canvas transition peer-focus-visible:ring-2 peer-focus-visible:ring-ink/60">
                                 <Avatar user={preview} size={88} />
                                 <span className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full border-2 border-canvas bg-surface-2 text-ink/90 transition-transform duration-150 active:scale-90">
                                   {avatarBusy ? (
@@ -529,7 +529,7 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
                                       RING,
                                       active
                                         ? "bg-ink text-canvas"
-                                        : "bg-white/[0.04] text-muted hover:bg-white/[0.08] hover:text-ink/90",
+                                        : "bg-ink/[0.04] text-muted hover:bg-ink/[0.08] hover:text-ink/90",
                                     )}
                                   >
                                     {active ? <Check size={12} strokeWidth={3} /> : null}
@@ -596,7 +596,7 @@ function sanitizeUsername(value: string) {
 
 function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cx("inline-flex items-baseline font-semibold tracking-tight text-white", className)}>
+    <span className={cx("inline-flex items-baseline font-semibold tracking-tight text-ink", className)}>
       {"Cliq".split("").map((letter, i) => (
         <span key={i} className="cliq-letter" style={{ animationDelay: `${i * 55}ms` }}>
           {letter}
@@ -616,7 +616,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       className={cx(
-        "-ml-2 inline-flex h-9 items-center gap-1.5 rounded-full pl-2 pr-3 text-xs font-medium text-muted transition hover:bg-white/[0.06] hover:text-white",
+        "-ml-2 inline-flex h-9 items-center gap-1.5 rounded-full pl-2 pr-3 text-xs font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink",
         RING,
       )}
     >
@@ -628,7 +628,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
 function StepHeading({ title, body }: { title: string; body: string }) {
   return (
     <div>
-      <h1 className="text-[22px] font-semibold tracking-tight text-white">{title}</h1>
+      <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
       <p className="mt-1 text-sm text-muted">{body}</p>
     </div>
   );
@@ -650,7 +650,7 @@ function RevealButton({ shown, onToggle }: { shown: boolean; onToggle: () => voi
       onClick={onToggle}
       aria-label={shown ? "Hide password" : "Show password"}
       className={cx(
-        "absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:bg-white/[0.06] hover:text-ink/90",
+        "absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:bg-ink/[0.06] hover:text-ink/90",
         RING,
       )}
     >
@@ -672,7 +672,7 @@ function AuthButton({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        "group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[var(--accent-2)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[var(--accent)] disabled:active:scale-100",
+        "group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-sm font-semibold text-[var(--on-accent)] transition-[background-color,transform] duration-150 hover:bg-[var(--accent-2)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[var(--accent)] disabled:active:scale-100",
         RING,
         className,
       )}
@@ -687,7 +687,7 @@ function MobileHero() {
   return (
     <div className="mb-8 sm:hidden">
       <Wordmark className="text-2xl" />
-      <h1 className="mt-7 text-[31px] font-semibold leading-[1.12] tracking-tight text-white">
+      <h1 className="mt-7 text-[31px] font-semibold leading-[1.12] tracking-tight text-ink">
         Find your Cliq.
         <br />
         <span className="text-muted">Share your vibe.</span>
@@ -719,7 +719,7 @@ function MobileHero() {
 
 function BrandPanel() {
   return (
-    <aside className="relative hidden shrink-0 overflow-hidden border-r border-white/[0.06] lg:flex lg:w-[46%] lg:max-w-[620px] lg:flex-col lg:justify-between lg:px-12 lg:py-12">
+    <aside className="relative hidden shrink-0 overflow-hidden border-r border-ink/[0.06] lg:flex lg:w-[46%] lg:max-w-[620px] lg:flex-col lg:justify-between lg:px-12 lg:py-12">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="cliq-auth-grid absolute inset-0" />
         <div className="absolute -left-24 top-1/4 h-[340px] w-[340px] rounded-full bg-[var(--accent)] opacity-20 blur-[110px]" />
@@ -728,7 +728,7 @@ function BrandPanel() {
 
       <div className="relative">
         <Wordmark className="text-3xl" />
-        <h2 className="mt-10 text-[34px] font-semibold leading-[1.1] tracking-tight text-white">
+        <h2 className="mt-10 text-[34px] font-semibold leading-[1.1] tracking-tight text-ink">
           Find your Cliq.
           <br />
           <span className="text-muted">Share your vibe.</span>
@@ -763,7 +763,7 @@ function BrandPanel() {
 function Feature({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-hairline bg-white/[0.03] text-[var(--accent-3)]">
+      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-hairline bg-ink/[0.03] text-[var(--accent-3)]">
         {icon}
       </span>
       <span>
@@ -778,43 +778,43 @@ function PreviewCards() {
   return (
     <div aria-hidden className="relative mt-8 hidden h-[240px] w-full min-[1200px]:block">
       <div
-        className="cliq-float absolute left-0 top-2 w-[250px] rounded-2xl border border-white/[0.08] bg-surface/95 p-4 shadow-[0_30px_60px_-30px_rgba(0,0,0,1)]"
+        className="cliq-float absolute left-0 top-2 w-[250px] rounded-2xl border border-ink/[0.08] bg-surface/95 p-4 shadow-[0_30px_60px_-30px_rgba(0,0,0,1)]"
         style={{ "--tilt": "-4deg", animationDelay: "0.2s" } as CSSProperties}
       >
         <div className="flex items-center gap-2.5">
           <span className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--accent-3)] to-[var(--accent)]" />
           <div className="flex-1">
-            <div className="h-2 w-24 rounded-full bg-white/25" />
-            <div className="mt-1.5 h-1.5 w-14 rounded-full bg-white/10" />
+            <div className="h-2 w-24 rounded-full bg-ink/25" />
+            <div className="mt-1.5 h-1.5 w-14 rounded-full bg-ink/10" />
           </div>
         </div>
         <div className="mt-3.5 space-y-2">
-          <div className="h-2 w-full rounded-full bg-white/10" />
-          <div className="h-2 w-[85%] rounded-full bg-white/10" />
-          <div className="h-2 w-[60%] rounded-full bg-white/10" />
+          <div className="h-2 w-full rounded-full bg-ink/10" />
+          <div className="h-2 w-[85%] rounded-full bg-ink/10" />
+          <div className="h-2 w-[60%] rounded-full bg-ink/10" />
         </div>
         <div className="mt-4 flex gap-1.5">
-          <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-medium text-muted">
+          <span className="rounded-full bg-ink/[0.07] px-2 py-0.5 text-[10px] font-medium text-muted">
             #Gaming
           </span>
-          <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-medium text-muted">
+          <span className="rounded-full bg-ink/[0.07] px-2 py-0.5 text-[10px] font-medium text-muted">
             #LateNight
           </span>
         </div>
       </div>
 
       <div
-        className="cliq-float absolute right-0 top-28 w-[200px] rounded-2xl border border-white/[0.08] bg-surface/95 p-3.5 shadow-[0_30px_60px_-30px_rgba(0,0,0,1)]"
+        className="cliq-float absolute right-0 top-28 w-[200px] rounded-2xl border border-ink/[0.08] bg-surface/95 p-3.5 shadow-[0_30px_60px_-30px_rgba(0,0,0,1)]"
         style={{ "--tilt": "5deg", animationDelay: "1.4s" } as CSSProperties}
       >
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink">
           <Flame size={13} strokeWidth={2} className="text-[var(--accent-3)]" /> 7-day streak
         </div>
         <div className="mt-2.5 flex gap-1">
           {Array.from({ length: 7 }).map((_, i) => (
             <span
               key={i}
-              className={cx("h-1.5 flex-1 rounded-full", i < 6 ? "bg-[var(--accent)]" : "bg-white/10")}
+              className={cx("h-1.5 flex-1 rounded-full", i < 6 ? "bg-[var(--accent)]" : "bg-ink/10")}
             />
           ))}
         </div>
@@ -828,7 +828,7 @@ function Welcome({ onCreate, onLogin }: { onCreate: () => void; onLogin: () => v
   return (
     <div>
       <div className="hidden sm:block">
-        <h1 className="text-[26px] font-semibold tracking-tight text-white">Get started</h1>
+        <h1 className="text-[26px] font-semibold tracking-tight text-ink">Get started</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted [@media(max-height:520px)]:hidden">
           A calmer place to post photos, videos and thoughts — and to find people who match your vibe.
         </p>
@@ -845,7 +845,7 @@ function Welcome({ onCreate, onLogin }: { onCreate: () => void; onLogin: () => v
         <button
           type="button"
           onClick={onLogin}
-          className={cx("rounded font-semibold text-ink transition-colors hover:text-white", RING)}
+          className={cx("rounded font-semibold text-ink transition-colors hover:text-ink", RING)}
         >
           Log in
         </button>

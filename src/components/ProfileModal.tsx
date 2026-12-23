@@ -7,6 +7,7 @@ import { useCliq } from "@/components/CliqProvider";
 import { api, swrFetcher } from "@/lib/api-client";
 import { Avatar, Modal, Spinner } from "@/components/ui/Primitives";
 import type { Post, ProfileStats, PublicUser } from "@/types/cliq";
+import { useTheme } from "@/components/ThemeProvider";
 import { cx, formatCount, meshGradient } from "@/lib/utils";
 
 /**
@@ -23,6 +24,7 @@ export function ProfileModal({
   onMessage?: (user: PublicUser) => void;
 }) {
   const { user: me, toast, apiError, followingIds, toggleFollow } = useCliq();
+  const { theme } = useTheme();
   const [busy, setBusy] = useState(false);
 
   const { data, isLoading } = useSWR<{ user: PublicUser; stats: ProfileStats }>(
@@ -76,7 +78,7 @@ export function ProfileModal({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={profile.bannerUrl} alt="" className="h-full w-full object-cover"  loading="lazy" decoding="async" />
             ) : (
-              <div className="h-full w-full" style={{ backgroundImage: meshGradient(profile.username || profile.id) }} />
+              <div className="h-full w-full" style={{ backgroundImage: meshGradient(profile.username || profile.id, theme) }} />
             )}
           </div>
 
@@ -85,7 +87,7 @@ export function ProfileModal({
               <Avatar user={profile} size={80} />
             </span>
             <div className="min-w-0 flex-1 pb-1">
-              <p className="truncate text-base font-semibold text-white">{profile.username}</p>
+              <p className="truncate text-base font-semibold text-ink">{profile.username}</p>
               <p className="truncate text-xs text-muted">{profile.displayName}</p>
             </div>
           </div>
@@ -103,7 +105,7 @@ export function ProfileModal({
               { label: "following", value: stats ? `${stats.following}` : "0" },
             ].map(({ label, value }) => (
               <span key={label} className="inline-flex items-center gap-1">
-                <span className="font-semibold text-white">{value}</span>
+                <span className="font-semibold text-ink">{value}</span>
                 <span className="text-muted">{label}</span>
               </span>
             ))}
@@ -117,7 +119,7 @@ export function ProfileModal({
                 disabled={busy || following}
                 className={cx(
                   "flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition disabled:opacity-70",
-                  following ? "bg-white/10 text-muted" : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)]",
+                  following ? "bg-ink/10 text-muted" : "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-2)]",
                 )}
               >
                 {busy ? <Spinner className="h-4 w-4" /> : following ? "Following" : "Follow"}
@@ -129,7 +131,7 @@ export function ProfileModal({
                     onMessage(profile);
                     onClose();
                   }}
-                  className="flex-1 rounded-lg bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/15"
+                  className="flex-1 rounded-lg bg-ink/10 px-3 py-2 text-sm font-semibold text-ink transition hover:bg-ink/15"
                 >
                   Message
                 </button>
@@ -145,14 +147,14 @@ export function ProfileModal({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={post.mediaUrl} alt="" className="h-full w-full object-cover"  loading="lazy" decoding="async" />
                   ) : (
-                    <span className="grid h-full w-full place-items-center text-zinc-700">
+                    <span className="grid h-full w-full place-items-center text-faint">
                       <Send size={18} strokeWidth={1.5} />
                     </span>
                   )}
-                  <span className="absolute bottom-1 left-1 flex items-center gap-1 text-[10px] font-semibold text-white">
+                  <span className="absolute bottom-1 left-1 flex items-center gap-1 text-[10px] font-semibold text-ink">
                     <Heart size={11} className="fill-current" /> {formatCount(post.likesCount)}
                   </span>
-                  <span className="absolute bottom-1 right-1 flex items-center gap-1 text-[10px] font-semibold text-white">
+                  <span className="absolute bottom-1 right-1 flex items-center gap-1 text-[10px] font-semibold text-ink">
                     <MessageCircle size={11} strokeWidth={1.75} /> {formatCount(post.commentCount)}
                   </span>
                 </div>

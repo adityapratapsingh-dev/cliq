@@ -38,6 +38,7 @@ import { computeScore } from "@/lib/cliq-score";
 import { useFeed, useStats } from "@/components/tabs/useFeed";
 import { usePostActions } from "@/components/tabs/usePostActions";
 import type { AccentKey, Post, SessionUser } from "@/types/cliq";
+import { useTheme } from "@/components/ThemeProvider";
 import { cx, formatCount, meshGradient } from "@/lib/utils";
 
 export function ProfileTab() {
@@ -157,7 +158,7 @@ function ProfileTabs({
           onClick={() => onChange(key)}
           className={cx(
             "inline-flex flex-1 items-center justify-center gap-1.5 py-3.5 text-xs font-semibold uppercase tracking-widest transition",
-            active === key ? "text-white" : "text-muted hover:text-ink/70",
+            active === key ? "text-ink" : "text-muted hover:text-ink/70",
           )}
         >
           <Icon size={13} strokeWidth={1.75} /> <span className="hidden sm:inline">{label}</span>
@@ -165,7 +166,7 @@ function ProfileTabs({
       ))}
       <span
         aria-hidden
-        className="cliq-tab-underline absolute bottom-0 left-0 h-0.5 bg-white"
+        className="cliq-tab-underline absolute bottom-0 left-0 h-0.5 bg-ink"
         style={{ width: `${100 / tabs.length}%`, transform: `translateX(${activeIndex * 100}%)` }}
       />
     </div>
@@ -182,7 +183,7 @@ function MediaGrid({ posts }: { posts: Post[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-3 gap-[1.5px] md:gap-1.5">
         {posts.map((post) => (
           <button
             key={post.id}
@@ -198,12 +199,12 @@ function MediaGrid({ posts }: { posts: Post[] }) {
                 <img src={post.mediaUrl} alt={post.content || "media"} className="h-full w-full object-cover"  loading="lazy" decoding="async" />
               )
             ) : (
-              <span className="grid h-full w-full place-items-center text-zinc-700">
+              <span className="grid h-full w-full place-items-center text-faint">
                 {post.type === "video" ? <Film size={22} strokeWidth={1.5} /> : <ImageIcon size={22} strokeWidth={1.5} />}
               </span>
             )}
 
-            <span className="absolute inset-0 flex items-center justify-center gap-3 bg-black/50 text-xs font-semibold text-white opacity-0 transition group-hover:opacity-100">
+            <span className="absolute inset-0 flex items-center justify-center gap-3 bg-black/50 text-xs font-semibold text-ink opacity-0 transition group-hover:opacity-100">
               <span className="inline-flex items-center gap-1">
                 <Heart size={14} className="fill-current" /> {formatCount(post.likesCount)}
               </span>
@@ -212,7 +213,7 @@ function MediaGrid({ posts }: { posts: Post[] }) {
               </span>
             </span>
             {post.type === "video" ? (
-              <span className="pointer-events-none absolute right-1.5 top-1.5 text-white">
+              <span className="pointer-events-none absolute right-1.5 top-1.5 text-ink">
                 <Play size={14} className="fill-current" />
               </span>
             ) : null}
@@ -251,7 +252,7 @@ function MediaModal({ post, onClose }: { post: Post; onClose: () => void }) {
         {post.content ? <p className="text-sm leading-relaxed text-ink/90">{post.content}</p> : null}
         <div className="flex items-center gap-4 text-xs text-muted">
           <span className="inline-flex items-center gap-1">
-            <Heart size={14} className="fill-[#ff3040] text-[var(--like)]" /> {formatCount(post.likesCount)}
+            <Heart size={14} className="fill-[var(--like)] text-[var(--like)]" /> {formatCount(post.likesCount)}
           </span>
           <span className="inline-flex items-center gap-1">
             <MessageCircle size={14} strokeWidth={1.75} /> {formatCount(post.commentCount)}
@@ -287,10 +288,10 @@ function PostList({ posts, emptyKind }: { posts: Post[]; emptyKind: "posts" | "s
           {user ? <Avatar user={user} size={40} /> : null}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-[15px] font-semibold text-white">{user?.displayName ?? "You"}</span>
+              <span className="text-[15px] font-semibold text-ink">{user?.displayName ?? "You"}</span>
               <span className="text-sm text-muted">@{user?.username ?? "you"}</span>
             </div>
-            {post.content ? <p className="mt-1 text-[15px] leading-snug text-[#f5f5f5]">{post.content}</p> : null}
+            {post.content ? <p className="mt-1 text-[15px] leading-snug text-[var(--ink)]">{post.content}</p> : null}
             <div className="mt-3 flex max-w-[420px] items-center gap-5 text-xs text-muted">
               <span className="inline-flex items-center gap-1">
                 <Heart size={15} strokeWidth={1.75} /> {formatCount(post.likesCount)}
@@ -341,6 +342,7 @@ function ProfileHeader({
 }) {
   const [bannerBroken, setBannerBroken] = useState(false);
   const [showAllTags, setShowAllTags] = useState(false);
+  const { theme } = useTheme();
   const banner = user.bannerUrl && !bannerBroken ? user.bannerUrl : null;
 
   const stats = [
@@ -359,10 +361,10 @@ function ProfileHeader({
         ) : (
           <div
             className="cliq-mesh h-full w-full"
-            style={{ backgroundImage: meshGradient(user.username || user.id), backgroundColor: "#0c0c0e" }}
+            style={{ backgroundImage: meshGradient(user.username || user.id, theme), backgroundColor: "var(--surface)" }}
           />
         )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--cover-fade)] to-transparent" />
       </div>
 
       <div className="px-4 md:px-0">
@@ -377,11 +379,11 @@ function ProfileHeader({
         <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-start md:gap-10">
           <div className="flex-1 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-xl font-semibold text-white">{user.username}</h1>
+              <h1 className="text-xl font-semibold text-ink">{user.username}</h1>
               <button
                 type="button"
                 onClick={onEdit}
-                className="h-9 rounded-full border border-hairline px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-white/[0.06] active:scale-95"
+                className="h-9 rounded-full border border-hairline px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-ink/[0.06] active:scale-95"
               >
                 Edit profile
               </button>
@@ -389,7 +391,7 @@ function ProfileHeader({
                 type="button"
                 onClick={onSettings}
                 aria-label="Settings"
-                className="grid h-9 w-9 place-items-center rounded-full border border-hairline text-ink transition-colors duration-150 hover:bg-white/[0.06] active:scale-95"
+                className="grid h-9 w-9 place-items-center rounded-full border border-hairline text-ink transition-colors duration-150 hover:bg-ink/[0.06] active:scale-95"
               >
                 <SettingsIcon size={18} strokeWidth={1.75} />
               </button>
@@ -399,7 +401,7 @@ function ProfileHeader({
             <button
               type="button"
               onClick={onOpenScore}
-              className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 text-xs font-medium text-ink/70 transition-colors duration-150 hover:bg-white/[0.06]"
+              className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 text-xs font-medium text-ink/70 transition-colors duration-150 hover:bg-ink/[0.06]"
             >
               <Sparkles size={12} /> Cliq Score {formatCount(cliqScore)}
             </button>
@@ -409,7 +411,7 @@ function ProfileHeader({
               {stats.map(({ label, value, onClick, glow }) => {
                 const body = (
                   <>
-                    <span className={cx("text-base font-bold", glow ? "text-ink/80" : "text-white")}>
+                    <span className={cx("text-base font-bold", glow ? "text-ink/80" : "text-ink")}>
                       {formatCount(value)}
                     </span>
                     <span className={cx("text-xs", glow ? "text-ink/70" : "text-muted")}>{label}</span>
@@ -433,7 +435,7 @@ function ProfileHeader({
             </div>
 
             <div>
-              <p className="text-sm font-semibold text-white">{user.displayName}</p>
+              <p className="text-sm font-semibold text-ink">{user.displayName}</p>
               {user.bio ? <p className="mt-0.5 whitespace-pre-line text-sm text-ink/90">{user.bio}</p> : null}
               {(user.interests ?? []).length > 0 ? (
                 /* At most three tags unless the user asks for the rest. */
@@ -476,6 +478,7 @@ function EditProfileModal({
   user: SessionUser;
   onError: (error: unknown) => void;
 }) {
+  const { theme } = useTheme();
   const { refreshUser, toast } = useCliq();
   const [displayName, setDisplayName] = useState(user.displayName);
   const [bio, setBio] = useState(user.bio);
@@ -522,7 +525,7 @@ function EditProfileModal({
   }
 
   const inputClass =
-    "w-full rounded-lg border border-hairline bg-surface px-3 py-2.5 text-sm text-white outline-none focus:border-hairline-strong";
+    "w-full rounded-lg border border-hairline bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-hairline-strong";
 
   return (
     <Modal open={open} onClose={onClose} title="Edit profile">
@@ -533,10 +536,10 @@ function EditProfileModal({
             size={52}
           />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white">{displayName || user.displayName}</p>
+            <p className="truncate text-sm font-semibold text-ink">{displayName || user.displayName}</p>
             <p className="truncate text-xs text-muted">@{user.username}</p>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-ink/10 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-ink/15">
             <ImageIcon size={13} strokeWidth={1.75} /> Avatar
             <input
               type="file"
@@ -577,14 +580,14 @@ function EditProfileModal({
         </div>
 
         <div className="flex items-center gap-3 rounded-lg border border-hairline bg-surface p-3">
-          <span className="h-12 w-20 shrink-0 overflow-hidden rounded-md" style={{ backgroundImage: bannerUrl ? undefined : meshGradient(user.username) }}>
+          <span className="h-12 w-20 shrink-0 overflow-hidden rounded-md" style={{ backgroundImage: bannerUrl ? undefined : meshGradient(user.username, theme) }}>
             {bannerUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={bannerUrl} alt="" className="h-full w-full object-cover"  loading="lazy" decoding="async" />
             ) : null}
           </span>
           <span className="min-w-0 flex-1 text-xs text-muted">Cover banner — leave empty for an auto gradient</span>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-ink/10 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-ink/15">
             <UploadCloud size={13} strokeWidth={1.75} /> Banner
             <input
               type="file"
@@ -615,7 +618,7 @@ function EditProfileModal({
                   onClick={() => setInterests((prev) => (active ? prev.filter((i) => i !== interest) : [...prev, interest]))}
                   className={cx(
                     "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition",
-                    active ? "bg-white text-black" : "bg-surface text-muted hover:text-ink/90",
+                    active ? "bg-ink text-canvas" : "bg-surface text-muted hover:text-ink/90",
                   )}
                 >
                   {active ? <Check size={12} strokeWidth={2.5} /> : null}
@@ -630,7 +633,7 @@ function EditProfileModal({
           type="button"
           onClick={() => void save()}
           disabled={busy}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-ink disabled:opacity-50"
         >
           {busy ? "Saving..." : "Save"}
         </button>
@@ -663,48 +666,48 @@ function SettingsPanel({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-ink/10 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-ink/15"
         >
           <ArrowLeft size={14} strokeWidth={1.75} /> Back
         </button>
-        <h2 className="text-base font-semibold text-white">Settings</h2>
+        <h2 className="text-base font-semibold text-ink">Settings</h2>
       </div>
 
       {fallbackMode ? (
-        <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4">
-          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-300" />
-          <div className="text-xs leading-relaxed text-amber-100">
+        <div className="mb-4 flex items-start gap-3 rounded-lg border border-[var(--down)]/40 bg-[var(--down)]/10 p-4">
+          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[var(--down)]" />
+          <div className="text-xs leading-relaxed text-[var(--down)]">
             <p className="font-semibold">Storage is running in fallback mode</p>
-            <p className="mt-1 text-amber-200/80">
+            <p className="mt-1 text-[var(--down)]">
               Cliq is using a temporary in-memory store, so data may disappear when the server restarts. Set{" "}
-              <code className="rounded bg-black/40 px-1">DATABASE_URL</code> and{" "}
-              <code className="rounded bg-black/40 px-1">CLIQ_SESSION_SECRET</code>, then redeploy.
+              <code className="rounded bg-surface-2 px-1">DATABASE_URL</code> and{" "}
+              <code className="rounded bg-surface-2 px-1">CLIQ_SESSION_SECRET</code>, then redeploy.
             </p>
             {dbError ? (
-              <p className="mt-2 break-words rounded-lg bg-black/40 px-2.5 py-2 font-mono text-[11px] text-amber-200/90">{dbError}</p>
+              <p className="mt-2 break-words rounded-lg bg-surface-2 px-2.5 py-2 font-mono text-[11px] text-[var(--down)]">{dbError}</p>
             ) : null}
           </div>
         </div>
       ) : (
-        <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#10b981]/30 bg-[#10b981]/10 px-4 py-3 text-xs font-medium text-[#10b981]">
+        <div className="mb-4 flex items-center gap-2 rounded-lg border border-[var(--up)]/30 bg-[var(--up)]/10 px-4 py-3 text-xs font-medium text-[var(--up)]">
           <Database size={14} strokeWidth={1.75} /> Connected to your database — your data is persisted.
         </div>
       )}
 
       {mediaUnconfigured ? (
-        <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4">
-          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-300" />
-          <div className="text-xs leading-relaxed text-amber-100">
+        <div className="mb-4 flex items-start gap-3 rounded-lg border border-[var(--down)]/40 bg-[var(--down)]/10 p-4">
+          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[var(--down)]" />
+          <div className="text-xs leading-relaxed text-[var(--down)]">
             <p className="font-semibold">Direct media uploads are off</p>
-            <p className="mt-1 text-amber-200/80">
-              Set <code className="rounded bg-black/40 px-1">NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</code> and{" "}
-              <code className="rounded bg-black/40 px-1">NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET</code> in Vercel, then
+            <p className="mt-1 text-[var(--down)]">
+              Set <code className="rounded bg-surface-2 px-1">NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</code> and{" "}
+              <code className="rounded bg-surface-2 px-1">NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET</code> in Vercel, then
               redeploy. Until then you can still paste image and video URLs.
             </p>
           </div>
         </div>
       ) : (
-        <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#10b981]/30 bg-[#10b981]/10 px-4 py-3 text-xs font-medium text-[#10b981]">
+        <div className="mb-4 flex items-center gap-2 rounded-lg border border-[var(--up)]/30 bg-[var(--up)]/10 px-4 py-3 text-xs font-medium text-[var(--up)]">
           <UploadCloud size={14} strokeWidth={1.75} /> Media uploads are enabled.
         </div>
       )}
@@ -742,7 +745,7 @@ function SettingsPanel({
                   }}
                   className={cx(
                     "rounded-full px-3 py-1 text-xs font-medium transition",
-                    settings.whoCanMessage === scope.key ? "bg-white text-black" : "bg-surface text-muted hover:text-ink/90",
+                    settings.whoCanMessage === scope.key ? "bg-ink text-canvas" : "bg-surface text-muted hover:text-ink/90",
                   )}
                 >
                   {scope.label}
@@ -788,7 +791,7 @@ function SettingsPanel({
                 }}
                 className={cx(
                   "rounded-lg border px-3 py-2 text-left transition",
-                  settings.accent === accent.key ? "border-white" : "border-hairline hover:border-hairline-strong",
+                  settings.accent === accent.key ? "border-ink" : "border-hairline hover:border-hairline-strong",
                 )}
               >
                 <span className="block h-2 w-full rounded-full" style={{ background: accent.gradient }} />
@@ -839,7 +842,7 @@ function SettingsPanel({
         <button
           type="button"
           onClick={() => void logOut()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[var(--like)] transition hover:bg-white/15"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-ink/10 px-3.5 py-1.5 text-xs font-semibold text-[var(--like)] transition hover:bg-ink/15"
         >
           <LogOut size={13} strokeWidth={1.75} /> Log out
         </button>
@@ -852,7 +855,7 @@ function SectionTitle({ icon, title }: { icon: React.ReactNode; title: string })
   return (
     <div className="flex items-center gap-2">
       <span className="text-muted">{icon}</span>
-      <h3 className="text-sm font-semibold text-white">{title}</h3>
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
     </div>
   );
 }

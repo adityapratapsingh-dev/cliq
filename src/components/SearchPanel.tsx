@@ -159,7 +159,7 @@ export function SearchPanel({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search posts, #hashtags, vibes..."
-            className="min-w-0 flex-1 bg-transparent text-[15px] text-white placeholder:text-muted focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
           />
           <button type="button" onClick={onClose} aria-label="Close search" className="text-muted hover:text-ink/90">
             <X size={18} />
@@ -178,7 +178,7 @@ export function SearchPanel({
                         key={r}
                         type="button"
                         onClick={() => setQuery(r)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-white/5 px-3 py-1 text-xs text-ink/70 transition hover:bg-white/10"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-ink/5 px-3 py-1 text-xs text-ink/70 transition hover:bg-ink/10"
                       >
                         <Clock size={11} /> {r}
                       </button>
@@ -197,7 +197,7 @@ export function SearchPanel({
                       key={t.label}
                       type="button"
                       onClick={() => goToHashtag(t.label.replace("#", ""))}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline px-3 text-xs font-medium text-ink/80 transition-colors duration-150 hover:bg-white/[0.06] active:scale-95"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline px-3 text-xs font-medium text-ink/80 transition-colors duration-150 hover:bg-ink/[0.06] active:scale-95"
                     >
                       {t.label}
                       <span className="text-[10px] tabular-nums text-faint">{t.count}</span>
@@ -214,7 +214,7 @@ export function SearchPanel({
                   {suggested.map(({ person, shared }) => {
                     const following = followingIds.includes(person.id);
                     return (
-                      <div key={person.id} className="flex items-center gap-3 rounded-lg p-2.5 hover:bg-white/[0.04]">
+                      <div key={person.id} className="flex items-center gap-3 rounded-lg p-2.5 hover:bg-ink/[0.04]">
                         <button
                           type="button"
                           onClick={() => {
@@ -233,7 +233,7 @@ export function SearchPanel({
                           }}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <span className="block truncate text-sm font-semibold text-white">@{person.username}</span>
+                          <span className="block truncate text-sm font-semibold text-ink">@{person.username}</span>
                           <span className="block truncate text-xs text-muted">
                             {shared > 0 ? `${shared} shared interest${shared > 1 ? "s" : ""}` : person.displayName}
                           </span>
@@ -245,7 +245,7 @@ export function SearchPanel({
                             "shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition",
                             following
                               ? "border border-hairline text-muted hover:text-ink/90"
-                              : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)]",
+                              : "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-2)]",
                           )}
                         >
                           {following ? "Following" : "Cliq Up"}
@@ -276,11 +276,11 @@ export function SearchPanel({
                         onOpenProfile(person.id);
                         onClose();
                       }}
-                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-white/[0.04]"
+                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-ink/[0.04]"
                     >
                       <Avatar user={person} size={40} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-white">@{person.username}</span>
+                        <span className="block truncate text-sm font-semibold text-ink">@{person.username}</span>
                         <span className="block truncate text-xs text-muted">{person.displayName}</span>
                       </span>
                       <User size={14} strokeWidth={1.75} className="shrink-0 text-faint" />
@@ -297,12 +297,12 @@ export function SearchPanel({
                       key={tag}
                       type="button"
                       onClick={() => goToHashtag(tag)}
-                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-white/[0.04]"
+                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-ink/[0.04]"
                     >
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-hairline text-muted">
                         <Hash size={16} strokeWidth={1.75} />
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">#{tag}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">#{tag}</span>
                       <span className="shrink-0 text-xs text-muted">{count} posts</span>
                     </button>
                   ))}
@@ -319,7 +319,7 @@ export function SearchPanel({
                       onClick={() =>
                         goToTab(post.type === "video" ? "videos" : post.type === "photo" ? "photos" : "chatposts")
                       }
-                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-white/[0.04]"
+                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-ink/[0.04]"
                     >
                       {post.mediaUrl && post.type !== "chat" ? (
                         // eslint-disable-next-line @next/next/no-img-element

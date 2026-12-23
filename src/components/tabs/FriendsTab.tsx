@@ -74,7 +74,7 @@ export function FriendsTab({
     <div className="flex min-h-[calc(100dvh-4.25rem)] flex-col md:h-dvh md:min-h-0">
       {/* Mobile page header — one title for the whole screen. */}
       <div className={cx("flex items-center justify-between px-4 pb-1 pt-3 md:hidden", openPartner && "hidden")}>
-        <h1 className="text-[22px] font-bold leading-tight text-white">
+        <h1 className="text-[22px] font-bold leading-tight text-ink">
           {mode === "chats" ? "Messages" : mode === "discover" ? "Discover People" : "Groups"}
         </h1>
         <div className="flex items-center">
@@ -86,7 +86,7 @@ export function FriendsTab({
           >
             <Bell size={21} strokeWidth={1.75} />
             {unreadCount > 0 ? (
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-black" />
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-canvas" />
             ) : null}
           </button>
           {mode === "chats" ? (
@@ -125,12 +125,12 @@ export function FriendsTab({
             }}
             className={cx(
               "relative rounded-full px-3.5 py-1.5 text-sm transition",
-              mode === key ? "bg-white font-semibold text-black" : "text-muted hover:text-ink",
+              mode === key ? "bg-ink font-semibold text-canvas" : "text-muted hover:text-ink",
             )}
           >
             {label}
             {badge > 0 ? (
-              <span className="ml-1.5 inline-grid h-4 min-w-4 place-items-center rounded-full bg-[var(--accent)] px-1 text-[9px] font-bold text-white">
+              <span className="ml-1.5 inline-grid h-4 min-w-4 place-items-center rounded-full bg-[var(--accent)] px-1 text-[9px] font-bold text-[var(--on-accent)]">
                 {badge > 9 ? "9+" : badge}
               </span>
             ) : null}
@@ -239,7 +239,7 @@ function Discover({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search people"
-          className="h-10 w-full rounded-lg border border-hairline bg-surface pl-9 pr-3 text-sm text-white outline-none focus:border-hairline-strong"
+          className="h-10 w-full rounded-lg border border-hairline bg-surface pl-9 pr-3 text-sm text-ink outline-none focus:border-hairline-strong"
         />
       </div>
 
@@ -251,7 +251,7 @@ function Discover({
             onClick={() => setFilter(f)}
             className={cx(
               "shrink-0 rounded-full px-3.5 py-1.5 text-xs transition",
-              filter === f ? "bg-white font-semibold text-black" : "bg-surface text-muted hover:text-ink/90",
+              filter === f ? "bg-ink font-semibold text-canvas" : "bg-surface text-muted hover:text-ink/90",
             )}
           >
             {f}
@@ -298,7 +298,7 @@ function Discover({
                   <Avatar user={person} size={48} />
                 </button>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-white">{person.displayName}</p>
+                  <p className="truncate text-sm font-semibold text-ink">{person.displayName}</p>
                   <p className="truncate text-xs text-muted">
                     @{person.username}
                     {shared.length > 0 ? ` · ${shared.length} shared` : ""}
@@ -313,8 +313,8 @@ function Discover({
                     className={cx(
                       "rounded-lg px-3.5 py-1.5 text-xs font-semibold transition",
                       isFriend || requested
-                        ? "bg-white/10 text-muted"
-                        : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)] disabled:opacity-50",
+                        ? "bg-ink/10 text-muted"
+                        : "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-2)] disabled:opacity-50",
                     )}
                   >
                     {busyId === person.id ? <Spinner className="h-3 w-3" /> : isFriend || requested ? "Following" : "Follow"}
@@ -322,7 +322,7 @@ function Discover({
                   <button
                     type="button"
                     onClick={() => onMessage(person)}
-                    className="rounded-lg bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15"
+                    className="rounded-lg bg-ink/10 px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-ink/15"
                   >
                     Message
                   </button>
@@ -402,12 +402,12 @@ function Chats({
         )}
       >
         <div className="hidden h-[60px] shrink-0 items-center justify-between border-b border-hairline px-5 md:flex">
-          <span className="text-base font-bold text-white">Messages</span>
+          <span className="text-base font-bold text-ink">Messages</span>
           <button
             type="button"
             onClick={() => setOpenPartner(null)}
             aria-label="New message"
-            className="text-muted transition hover:text-white"
+            className="text-muted transition hover:text-ink"
           >
             <UserPlus size={20} strokeWidth={1.75} />
           </button>
@@ -420,7 +420,7 @@ function Chats({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search messages"
-              className="h-9 w-full rounded-full border border-hairline bg-surface pl-9 pr-3 text-sm text-white outline-none focus:border-hairline-strong"
+              className="h-9 w-full rounded-full border border-hairline bg-surface pl-9 pr-3 text-sm text-ink outline-none focus:border-hairline-strong"
             />
           </div>
         </div>
@@ -451,7 +451,7 @@ function Chats({
                   type="button"
                   onClick={() => setOpenPartner(c.partner)}
                   className={cx(
-                    "flex w-full items-center gap-3 px-5 py-3 text-left transition",
+                    "flex w-full items-center gap-3 px-3 py-2.5 text-left transition md:px-5 md:py-3",
                     active ? "bg-surface" : "hover:bg-surface",
                   )}
                 >
@@ -471,11 +471,16 @@ function Chats({
                     aria-label={`Open ${c.partner.displayName}'s profile`}
                     className="shrink-0 rounded-full"
                   >
-                    <Avatar user={c.partner} size={52} online />
+                    <span className="md:hidden">
+                      <Avatar user={c.partner} size={44} online />
+                    </span>
+                    <span className="hidden md:inline-flex">
+                      <Avatar user={c.partner} size={52} online />
+                    </span>
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={cx("truncate text-sm", c.unreadCount > 0 ? "font-bold text-white" : "font-medium text-ink/90")}>
+                      <span className={cx("truncate text-sm", c.unreadCount > 0 ? "font-bold text-ink" : "font-medium text-ink/90")}>
                         {c.partner.displayName}
                       </span>
                       {c.lastMessage ? (
@@ -708,7 +713,7 @@ function ChatWindow({
 
   return (
     <section className="flex h-full min-h-0 flex-1 flex-col bg-canvas">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-hairline bg-black/80 px-3 backdrop-blur-xl">
+      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-hairline bg-[var(--chrome)] px-3 backdrop-blur-xl md:h-14">
         <button
           type="button"
           onClick={onBack}
@@ -729,7 +734,7 @@ function ChatWindow({
           <button
             type="button"
             onClick={() => onOpenProfile(partner.id)}
-            className="block max-w-full truncate text-left text-sm font-semibold text-white"
+            className="block max-w-full truncate text-left text-sm font-semibold text-ink"
           >
             {partner.displayName}
           </button>
@@ -746,7 +751,7 @@ function ChatWindow({
           type="button"
           aria-label="Conversation info"
           onClick={() => onOpenProfile(partner.id)}
-          className="text-muted transition hover:text-white"
+          className="text-muted transition hover:text-ink"
         >
           <Info size={20} strokeWidth={1.75} />
         </button>
@@ -804,7 +809,7 @@ function ChatWindow({
             {partnerTyping ? (
               <div className="flex items-center gap-2">
                 <Avatar user={partner} size={26} />
-                <span className="rounded-[20px] bg-white/10 px-4 py-2.5 text-muted">
+                <span className="rounded-[20px] bg-ink/10 px-4 py-2.5 text-muted">
                   <TypingDots />
                 </span>
               </div>
@@ -822,7 +827,7 @@ function ChatWindow({
             </p>
             <p className="truncate text-xs text-muted">{replyTo.content || "Photo"}</p>
           </div>
-          <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply" className="text-muted hover:text-white">
+          <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply" className="text-muted hover:text-ink">
             <X size={14} />
           </button>
         </div>
@@ -835,13 +840,13 @@ function ChatWindow({
             <p className="text-[10px] font-semibold text-muted">Image attached</p>
             <p className="truncate text-xs text-muted">{mediaUrl.slice(0, 60)}</p>
           </div>
-          <button type="button" onClick={() => setMediaUrl(null)} aria-label="Remove image" className="text-muted hover:text-white">
+          <button type="button" onClick={() => setMediaUrl(null)} aria-label="Remove image" className="text-muted hover:text-ink">
             <X size={14} />
           </button>
         </div>
       ) : null}
 
-      <footer className="shrink-0 border-t border-hairline bg-black/80 px-3 py-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] backdrop-blur-xl md:p-4 md:pb-4">
+      <footer className="shrink-0 border-t border-hairline bg-[var(--chrome)] px-3 py-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] backdrop-blur-xl md:p-4 md:pb-4">
         {voice.recording ? (
           <div className="flex items-center gap-2">
             <button
@@ -865,14 +870,14 @@ function ChatWindow({
               type="button"
               aria-label="Send voice note"
               onClick={() => void finishVoiceNote()}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-white transition hover:bg-[var(--accent-2)] active:scale-90"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] transition hover:bg-[var(--accent-2)] active:scale-90"
             >
               <Send size={17} strokeWidth={1.75} />
             </button>
           </div>
         ) : (
           <div className="flex items-center gap-2.5 rounded-full border border-hairline bg-surface px-3.5 py-2">
-            <label className="cursor-pointer text-muted transition hover:text-white" aria-label="Attach media">
+            <label className="cursor-pointer text-muted transition hover:text-ink" aria-label="Attach media">
               <ImageIcon size={20} strokeWidth={1.75} />
               <input
                 type="file"
@@ -910,14 +915,14 @@ function ChatWindow({
                 }
               }}
               placeholder="Message..."
-              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-muted"
+              className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
             />
             <button
               type="button"
               aria-label="Record voice note"
               data-testid="voice-record"
               onClick={() => void voice.start()}
-              className="text-muted transition hover:text-white"
+              className="text-muted transition hover:text-ink"
             >
               <Mic size={20} strokeWidth={1.75} />
             </button>
@@ -927,7 +932,7 @@ function ChatWindow({
                 aria-label="Send message"
                 onClick={() => void send()}
                 disabled={sending}
-                className="text-sm font-semibold text-[var(--accent)] transition hover:text-white disabled:opacity-40"
+                className="text-sm font-semibold text-[var(--accent)] transition hover:text-ink disabled:opacity-40"
               >
                 {sending ? <Spinner className="h-4 w-4" /> : "Send"}
               </button>
@@ -957,14 +962,14 @@ function ChatWindow({
               download
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-[11px] font-bold text-white"
+              className="rounded-full border border-ink/20 bg-surface-2 px-3 py-1.5 text-[11px] font-bold text-ink"
             >
               Download
             </a>
             <button
               type="button"
               onClick={() => setLightboxUrl(null)}
-              className="rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-[11px] font-bold text-white"
+              className="rounded-full border border-ink/20 bg-surface-2 px-3 py-1.5 text-[11px] font-bold text-ink"
             >
               Close
             </button>
@@ -1056,7 +1061,7 @@ function MessageBubble({
         <div
           className={cx(
             "rounded-[20px] px-4 py-2.5 text-[15px]",
-            mine ? "bg-[var(--accent)] text-white" : "bg-white/10 text-[#f5f5f5]",
+            mine ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-ink/10 text-[var(--ink)]",
           )}
         >
           {sharedRef ? (
@@ -1079,7 +1084,7 @@ function MessageBubble({
                   alt="Shared media"
                   className="max-h-64 w-full max-w-xs object-cover sm:max-w-sm"
                  loading="lazy" decoding="async" />
-                <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-white">
+                <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-ink">
                   {clockTime(message.createdAt)}
                 </span>
               </button>
@@ -1100,7 +1105,7 @@ function MessageBubble({
                 key={r.emoji}
                 className={cx(
                   "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
-                  r.mine ? "bg-[var(--like)]/15 text-[var(--like)]" : "bg-white/10 text-ink/70",
+                  r.mine ? "bg-[var(--like)]/15 text-[var(--like)]" : "bg-ink/10 text-ink/70",
                 )}
               >
                 <span className={cx(r.mine && "text-[var(--like)]")}>{r.emoji}</span> {r.count}
@@ -1129,7 +1134,7 @@ function MessageBubble({
                     key={emoji}
                     type="button"
                     onClick={() => onPickReaction(emoji)}
-                    className="grid h-7 w-7 place-items-center rounded-full text-sm transition hover:bg-white/10"
+                    className="grid h-7 w-7 place-items-center rounded-full text-sm transition hover:bg-ink/10"
                   >
                     {emoji}
                   </button>
@@ -1139,7 +1144,7 @@ function MessageBubble({
                 <button
                   type="button"
                   onClick={onReply}
-                  className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-ink/70 hover:bg-white/10"
+                  className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-ink/70 hover:bg-ink/10"
                 >
                   <CornerUpLeft size={13} strokeWidth={1.75} /> Reply
                 </button>
@@ -1147,7 +1152,7 @@ function MessageBubble({
                   <button
                     type="button"
                     onClick={onUnsend}
-                    className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-[var(--like)] hover:bg-white/10"
+                    className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-[var(--like)] hover:bg-ink/10"
                   >
                     <Trash2 size={13} strokeWidth={1.75} /> Unsend
                   </button>
@@ -1214,7 +1219,7 @@ function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
         aria-label={playing ? "Pause voice note" : "Play voice note"}
         className={cx(
           "grid h-8 w-8 shrink-0 place-items-center rounded-full transition active:scale-90",
-          mine ? "bg-white/25 text-white" : "bg-[var(--accent)] text-white",
+          mine ? "bg-ink/25 text-[var(--on-accent)]" : "bg-[var(--accent)] text-[var(--on-accent)]",
         )}
       >
         {playing ? <Pause size={14} className="fill-current" /> : <Play size={14} className="ml-0.5 fill-current" />}
@@ -1228,14 +1233,14 @@ function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
               key={i}
               className={cx(
                 "w-[3px] rounded-full transition-colors",
-                active ? (mine ? "bg-white" : "bg-[var(--accent)]") : mine ? "bg-white/40" : "bg-zinc-600",
+                active ? (mine ? "bg-white" : "bg-[var(--accent)]") : mine ? "bg-ink/40" : "bg-surface-2",
               )}
               style={{ height }}
             />
           );
         })}
       </span>
-      <span className={cx("shrink-0 text-[10px] font-semibold tabular-nums", mine ? "text-white/80" : "text-muted")}>
+      <span className={cx("shrink-0 text-[10px] font-semibold tabular-nums", mine ? "text-ink/80" : "text-muted")}>
         {formatDuration(duration)}
       </span>
       <audio
