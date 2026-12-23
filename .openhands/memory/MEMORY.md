@@ -73,3 +73,14 @@ Log: `2026-12-19.md`.
   `ctx.request.post("/api/auth")` then **log in** in each new context.
 - Check a PR is still open before pushing to its branch. PR #21 was merged
   mid-session; the work moved to `feat/theme-density` → PR #22.
+
+## Auth screen (2026-12-21, rewritten)
+`src/components/AuthScreen.tsx` is a one-question-per-page flow: welcome → name+avatar → handle →
+password → vibe, plus a single login page. Phone = full-bleed top-aligned column (`pt-[7vh]` on
+welcome); `lg:` = the same column as a rounded backdrop-blur card centred vertically. Chrome is
+only a back arrow + 4-segment `StepBar`. Animations: `.cliq-step-forward/back`, `.cliq-rise`
+(`--delay`), `.cliq-aurora-a/b` under `.cliq-auth-glow`, `.cliq-sheen`. Glow must be damped for
+light theme or the page washes blue. Do NOT reintroduce the old brand panel / feature list /
+repeated wordmark. Gotchas: `FIELD` contains `w-full` so later width classes lose (wrap instead);
+Playwright must use `input[aria-label="Password"]` (the show/hide button also matches "Password")
+and `:visible` for nav buttons (the hidden rail copy matches first).

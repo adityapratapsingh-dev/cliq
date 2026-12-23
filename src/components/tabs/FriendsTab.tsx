@@ -471,12 +471,7 @@ function Chats({
                     aria-label={`Open ${c.partner.displayName}'s profile`}
                     className="shrink-0 rounded-full"
                   >
-                    <span className="md:hidden">
-                      <Avatar user={c.partner} size={44} online />
-                    </span>
-                    <span className="hidden md:inline-flex">
-                      <Avatar user={c.partner} size={52} online />
-                    </span>
+                    <Avatar user={c.partner} size={48} online />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
@@ -491,7 +486,9 @@ function Chats({
                       {previewFor(c.lastMessage)}
                     </p>
                   </div>
-                  {c.unreadCount > 0 ? <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]" /> : null}
+                  {c.unreadCount > 0 ? (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--unread)]" aria-label="Unread" />
+                  ) : null}
                 </button>
               );
             })
@@ -1060,8 +1057,10 @@ function MessageBubble({
 
         <div
           className={cx(
-            "rounded-[20px] px-4 py-2.5 text-[15px]",
-            mine ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-ink/10 text-[var(--ink)]",
+            "px-4 py-2.5 text-[15px]",
+            mine
+              ? cx("bg-[var(--accent)] text-[var(--on-accent)]", showMeta ? "rounded-[18px] rounded-br-[6px]" : "rounded-[18px] rounded-r-[6px]")
+              : cx("bg-[var(--input)] text-[var(--ink)]", showMeta ? "rounded-[18px] rounded-bl-[6px]" : "rounded-[18px] rounded-l-[6px]"),
           )}
         >
           {sharedRef ? (

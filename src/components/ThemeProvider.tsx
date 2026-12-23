@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 export type Theme = "dark" | "light";
 
 const STORAGE_KEY = "cliq-theme";
-const THEME_COLOR: Record<Theme, string> = { dark: "#000000", light: "#FFFFFF" };
+const THEME_COLOR: Record<Theme, string> = { dark: "#0B0C0E", light: "#F6F7F9" };
 
 /**
  * Runs before first paint (inlined into <head>) so a saved light theme never

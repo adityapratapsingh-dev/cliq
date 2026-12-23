@@ -7,73 +7,89 @@
  * reads semantic utilities (`bg-canvas`, `text-ink`, `border-hairline`, …) which
  * resolve to these variables, so a theme swap never touches component code.
  */
+/*
+ * Layered two-theme system.
+ *
+ * `dark` is the default and stays charcoal (never pure black, which smears on
+ * OLED during scroll). `light` is a soft off-white: a pure white canvas makes
+ * every hairline read as a hard edge. Components only reference tokens, so the
+ * theme swap never touches component code.
+ */
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Brand accent: Cliq Indigo (overridable from Settings). Reserved for active
-     states, unread dots and the single primary CTA on a screen. */
-  --accent: #5b5bd6;
-  --accent-2: #6d6de8;
-  --accent-3: #8b8bf5;
-  --accent-grad: #5b5bd6;
-  --accent-soft: rgba(91, 91, 214, 0.14);
+  /* Brand accent — Cliq Blue. Active states, links, unread dots, the single
+     primary CTA on a screen. Overridable from Settings. */
+  --accent: #0095f6;
+  --accent-2: #1aa1ff;
+  --accent-3: #4cb5ff;
+  --accent-grad: #0095f6;
+  --accent-soft: rgba(0, 149, 246, 0.14);
 
   /* Surfaces */
-  --canvas: #000000;
-  --surface: #0f0f11;
-  --surface-2: #18181b;
-  --chrome: rgba(0, 0, 0, 0.86);
+  --canvas: #0b0c0e;
+  --surface: #121417;
+  --surface-2: #1d2025;
+  --surface-elevated: #16181c;
+  --input: #1d2025;
+  --media-backdrop: #1a1d22;
+  --chrome: rgba(11, 12, 14, 0.94);
 
   /* Text */
-  --ink: #f5f5f7;
-  --muted: #8e8e93;
-  --faint: #6b6b70;
+  --ink: #f3f4f6;
+  --muted: #9ca3af;
+  --faint: #71767f;
 
   /* Lines and fills */
-  --hairline: rgba(255, 255, 255, 0.1);
-  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --border: #262a30;
+  --hairline: #262a30;
+  --hairline-strong: #3a4048;
   --fill: rgba(255, 255, 255, 0.06);
   --fill-2: rgba(255, 255, 255, 0.1);
   --scrim: rgba(0, 0, 0, 0.6);
-  --cover-fade: rgba(0, 0, 0, 0.5);
+  --cover-fade: rgba(0, 0, 0, 0.55);
   --on-accent: #ffffff;
 
   /* Semantic action colours */
   --like: #ff3040;
   --up: #34d399;
   --down: #f5a524;
-  --unread: #5b5bd6;
+  --unread: #0095f6;
   --online: #34d399;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --canvas: #ffffff;
+  --canvas: #f6f7f9;
   --surface: #ffffff;
-  --surface-2: #f2f2f4;
-  --chrome: rgba(255, 255, 255, 0.88);
+  --surface-2: #efeff2;
+  --surface-elevated: #ffffff;
+  --input: #efeff2;
+  --media-backdrop: #eceef2;
+  --chrome: rgba(246, 247, 249, 0.94);
 
-  --ink: #09090b;
-  --muted: #71717a;
-  --faint: #8b8b93;
+  --ink: #111827;
+  --muted: #6b7280;
+  --faint: #8b9099;
 
-  --hairline: rgba(0, 0, 0, 0.08);
-  --hairline-strong: rgba(0, 0, 0, 0.14);
-  --fill: rgba(0, 0, 0, 0.04);
-  --fill-2: rgba(0, 0, 0, 0.07);
-  --scrim: rgba(0, 0, 0, 0.35);
-  --cover-fade: rgba(255, 255, 255, 0.45);
+  --border: #e4e6eb;
+  --hairline: #e4e6eb;
+  --hairline-strong: #d3d6dc;
+  --fill: rgba(17, 24, 39, 0.04);
+  --fill-2: rgba(17, 24, 39, 0.07);
+  --scrim: rgba(17, 24, 39, 0.35);
+  --cover-fade: rgba(255, 255, 255, 0.5);
   --on-accent: #ffffff;
 
-  --accent-soft: rgba(91, 91, 214, 0.12);
+  --accent-soft: rgba(0, 149, 246, 0.1);
 
-  /* Darker action colours: on white these are also used as text. */
-  --like: #d81b31;
+  /* Slightly deeper action colours: on white these are also used as text. */
+  --like: #e8344a;
   --up: #047857;
   --down: #a15c07;
-  --unread: #4f46e5;
+  --unread: #0095f6;
   --online: #059669;
 }
 
@@ -87,6 +103,9 @@
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-input: var(--input);
+  --color-border: var(--border);
   --color-hairline: var(--hairline);
   --color-hairline-strong: var(--hairline-strong);
   --color-fill: var(--fill);
@@ -225,6 +244,47 @@ html {
 }
 .hairline {
   border-color: var(--hairline);
+}
+
+/* ---------- Instagram-style primitives ---------- */
+
+/*
+ * Story ring: 2px gradient (amber -> rose -> fuchsia) with a 2px gap of canvas
+ * before the avatar, so the ring reads as a ring and not as a thick donut.
+ * Seen stories fall back to a flat hairline (`.cliq-story-seen`).
+ */
+.cliq-story-ring {
+  background-image: linear-gradient(135deg, #fbbf24 0%, #f43f5e 45%, #c026d3 100%);
+  padding: 2px;
+}
+.cliq-story-ring-inner {
+  padding: 2px;
+  background: var(--surface);
+}
+.cliq-story-seen {
+  background-image: none;
+  background-color: var(--hairline-strong);
+}
+
+/* Media wells: a tinted backdrop so a portrait photo never floats on canvas. */
+.cliq-media-well {
+  background: var(--media-backdrop);
+}
+
+/* Two-line clamp used by captions, with a `more` toggle rendered by the card. */
+.cliq-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Subtle press feedback for photo/media surfaces (double-tap heart included). */
+.cliq-tap-scale {
+  transition: transform 0.12s ease;
+}
+.cliq-tap-scale:active {
+  transform: scale(0.985);
 }
 
 /*
@@ -528,6 +588,56 @@ html {
   animation-name: cliqStepBack;
 }
 
+/*
+ * Auth backdrop: three slow-drifting colour pools behind the form. Purely
+ * decorative, and parked under `prefers-reduced-motion` below.
+ */
+@keyframes cliqDriftA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, -8%, 0) scale(1.12); }
+}
+@keyframes cliqDriftB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-8%, 6%, 0) scale(0.95); }
+}
+.cliq-auth-glow { opacity: 0.4; }
+[data-theme="light"] .cliq-auth-glow { opacity: 0.5; }
+.cliq-aurora-a { animation: cliqDriftA 18s ease-in-out infinite; }
+.cliq-aurora-b { animation: cliqDriftB 22s ease-in-out infinite; }
+
+/* Content that settles in after the page slide. `--delay` staggers siblings. */
+@keyframes cliqRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.cliq-rise {
+  animation: cliqRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Primary CTA sheen: a soft highlight that sweeps across once on hover. */
+.cliq-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.cliq-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.22) 48%, transparent 66%);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+}
+.cliq-sheen:hover::after {
+  transform: translateX(120%);
+}
+
 /* Rejected submit: short side-to-side nudge on the error banner. */
 @keyframes cliqShake {
   10%,
@@ -596,7 +706,10 @@ html {
   .cliq-step-back,
   .cliq-shake,
   .cliq-float,
-  .cliq-letter {
+  .cliq-letter,
+  .cliq-rise,
+  .cliq-aurora-a,
+  .cliq-aurora-b {
     animation-duration: 0.01s;
     animation-iteration-count: 1;
   }
@@ -627,7 +740,7 @@ html {
 }
 @media (min-width: 48rem) {
   .cliq-shell {
-    padding-left: var(--rail-w, 68px);
+    padding-left: var(--rail-w, 72px);
   }
 }
 

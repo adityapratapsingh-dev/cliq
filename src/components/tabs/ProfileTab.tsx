@@ -35,16 +35,18 @@ import { INTEREST_OPTIONS, MESSAGE_SCOPES } from "@/lib/constants";
 import { UserListModal } from "@/components/UserListModal";
 import { ScoreBreakdownModal } from "@/components/ScoreBreakdownModal";
 import { computeScore } from "@/lib/cliq-score";
-import { useFeed, useStats } from "@/components/tabs/useFeed";
-import { usePostActions } from "@/components/tabs/usePostActions";
-import type { AccentKey, Post, SessionUser } from "@/types/cliq";
 import { useTheme } from "@/components/ThemeProvider";
+import { useFeed, useStats } from "@/components/tabs/useFeed";
+import type { AccentKey, Post, SessionUser } from "@/types/cliq";
+import { PostCard } from "@/components/feed/PostCard";
 import { cx, formatCount, meshGradient } from "@/lib/utils";
+
+type ProfileSection = "grid" | "reels" | "text" | "saved";
 
 export function ProfileTab() {
   const { user, apiError, fallbackMode, dbError, savedIds, settingsOpen, closeSettings, openSettings } = useCliq();
   const [editOpen, setEditOpen] = useState(false);
-  const [profileTab, setProfileTab] = useState<"posts" | "photos" | "videos" | "saved">("posts");
+  const [profileTab, setProfileTab] = useState<ProfileSection>("grid");
   const [listModal, setListModal] = useState<"followers" | "following" | null>(null);
   const [scoreOpen, setScoreOpen] = useState(false);
   const [connections, setConnections] = useState<{ followers: string[]; following: string[] }>({
@@ -80,7 +82,9 @@ export function ProfileTab() {
   const minePhotos = photoPosts.filter((p) => p.userId === user.id);
   const mineChats = chatPosts.filter((p) => p.userId === user.id);
   const allPosts = [...mineVideos, ...minePhotos, ...mineChats];
-  const saved = [...videoPosts, ...photoPosts, ...chatPosts].filter((p) => savedIds.includes(p.id));
+  const saved = [...videoPosts, ...photoPosts, ...chatPosts]
+    .filter((p) => savedIds.includes(p.id))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Real, explainable score derived from posts + friends + engagement + note.
   const scoreBreakdown = computeScore({
@@ -88,37 +92,47 @@ export function ProfileTab() {
     friends: stats?.friends ?? 0,
     hasNote: Boolean(user.settings.note?.text),
   });
-  const cliqScore = scoreBreakdown.total;
 
   const followers = stats?.friends ?? connections.followers.length;
   const following = stats?.following ?? connections.following.length;
 
   return (
-    <div className="mx-auto w-full max-w-[935px] px-0 py-4 md:px-8 md:py-8">
+    <div className="mx-auto w-full max-w-[935px] px-0 pb-6 md:px-6 md:py-8">
       <ProfileHeader
         user={user}
         postCount={stats?.posts ?? allPosts.length}
         followers={followers}
         following={following}
-        cliqScore={cliqScore}
         onEdit={() => setEditOpen(true)}
         onSettings={openSettings}
         onOpenFollowers={() => setListModal("followers")}
         onOpenFollowing={() => setListModal("following")}
-        onOpenScore={() => setScoreOpen(true)}
       />
+
+      <div className="flex items-center gap-3 px-4 pb-4 pt-1 md:px-6">
+        <button
+          type="button"
+          onClick={() => setScoreOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--input)] px-3 py-1 text-[12px] font-medium text-ink transition active:scale-95"
+        >
+          <Sparkles size={12} /> Cliq Score {formatCount(scoreBreakdown.total)}
+        </button>
+        {(user.interests ?? []).length > 0 ? (
+          <p className="min-w-0 truncate text-[12px] text-muted">{(user.interests ?? []).slice(0, 4).map((i) => `#${i}`).join(" ")}</p>
+        ) : null}
+      </div>
 
       <ScoreBreakdownModal open={scoreOpen} onClose={() => setScoreOpen(false)} breakdown={scoreBreakdown} />
 
       <ProfileTabs active={profileTab} onChange={setProfileTab} />
 
-      <div className="px-4 pt-4 md:px-0">
-        {profileTab === "videos" || profileTab === "photos" ? (
-          <MediaGrid posts={profileTab === "videos" ? mineVideos : minePhotos} />
-        ) : (
-          <PostList posts={profileTab === "posts" ? mineChats : saved} emptyKind={profileTab} />
-        )}
-      </div>
+      {profileTab === "grid" ? (
+        <MediaGrid posts={minePhotos} kind="photos" />
+      ) : profileTab === "reels" ? (
+        <MediaGrid posts={mineVideos} kind="reels" />
+      ) : (
+        <PostList posts={profileTab === "text" ? mineChats : saved} emptyKind={profileTab} />
+      )}
 
       <EditProfileModal open={editOpen} onClose={() => setEditOpen(false)} user={user} onError={apiError} />
 
@@ -133,185 +147,138 @@ export function ProfileTab() {
   );
 }
 
-/** Content tabs with a smooth sliding active underline. */
-function ProfileTabs({
-  active,
-  onChange,
-}: {
-  active: "posts" | "photos" | "videos" | "saved";
-  onChange: (next: "posts" | "photos" | "videos" | "saved") => void;
-}) {
+/** Icon tabs with a sliding indicator, like the profile grid / reels / tagged row. */
+function ProfileTabs({ active, onChange }: { active: ProfileSection; onChange: (next: ProfileSection) => void }) {
   const tabs = [
-    { key: "posts", label: "POSTS", icon: MessageSquare },
-    { key: "photos", label: "PHOTOS", icon: ImageIcon },
-    { key: "videos", label: "VIDEOS", icon: Film },
-    { key: "saved", label: "SAVED", icon: Bookmark },
+    { key: "grid", label: "Grid", icon: ImageIcon },
+    { key: "reels", label: "Reels", icon: Film },
+    { key: "text", label: "Text", icon: MessageSquare },
+    { key: "saved", label: "Saved", icon: Bookmark },
   ] as const;
   const activeIndex = tabs.findIndex((t) => t.key === active);
 
   return (
-    <div className="relative flex border-b border-hairline">
+    <div className="relative flex border-y border-hairline">
       {tabs.map(({ key, label, icon: Icon }) => (
         <button
           key={key}
           type="button"
           onClick={() => onChange(key)}
+          aria-label={label}
+          aria-current={active === key ? "page" : undefined}
           className={cx(
-            "inline-flex flex-1 items-center justify-center gap-1.5 py-3.5 text-xs font-semibold uppercase tracking-widest transition",
-            active === key ? "text-ink" : "text-muted hover:text-ink/70",
+            "flex flex-1 items-center justify-center py-2.5 transition",
+            active === key ? "text-ink" : "text-muted",
           )}
         >
-          <Icon size={13} strokeWidth={1.75} /> <span className="hidden sm:inline">{label}</span>
+          <Icon size={22} strokeWidth={active === key ? 2.1 : 1.7} />
         </button>
       ))}
       <span
         aria-hidden
-        className="cliq-tab-underline absolute bottom-0 left-0 h-0.5 bg-ink"
+        className="cliq-tab-underline absolute inset-x-0 bottom-0 h-[2px] bg-ink"
         style={{ width: `${100 / tabs.length}%`, transform: `translateX(${activeIndex * 100}%)` }}
       />
     </div>
   );
 }
 
-/** A clean 3-column media grid for the Videos and Photos sub-tabs. */
-function MediaGrid({ posts }: { posts: Post[] }) {
+/** Edge-to-edge 3-column grid: square for photos, 9:16 for reels. */
+function MediaGrid({ posts, kind }: { posts: Post[]; kind: "photos" | "reels" }) {
   const [preview, setPreview] = useState<Post | null>(null);
+  const [broken, setBroken] = useState<string[]>([]);
 
   if (posts.length === 0) {
-    return <EmptyState icon={<ImageIcon size={26} strokeWidth={1.75} />} title="Nothing here yet" hint="Your posts show up here." />;
+    return (
+      <EmptyState
+        icon={kind === "reels" ? <Film size={24} strokeWidth={1.75} /> : <ImageIcon size={24} strokeWidth={1.75} />}
+        title={kind === "reels" ? "No reels yet" : "No posts yet"}
+        hint={kind === "reels" ? "Videos you post will appear here." : "Photos you post will appear here."}
+      />
+    );
   }
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-[1.5px] md:gap-1.5">
+      <div className="grid grid-cols-3 gap-[2px] pt-[2px]">
         {posts.map((post) => (
           <button
             key={post.id}
             type="button"
             onClick={() => setPreview(post)}
-            className="group relative aspect-square overflow-hidden bg-surface"
+            aria-label="Open post"
+            className={cx(
+              "group relative overflow-hidden bg-[var(--media-backdrop)]",
+              kind === "reels" ? "aspect-[9/16]" : "aspect-square",
+            )}
           >
-            {post.mediaUrl ? (
-              post.type === "video" ? (
-                <video src={post.mediaUrl} className="h-full w-full object-cover" muted loop playsInline preload="metadata" />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={post.mediaUrl} alt={post.content || "media"} className="h-full w-full object-cover"  loading="lazy" decoding="async" />
-              )
+            {post.mediaUrl && !broken.includes(post.id) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={post.mediaUrl}
+                alt={post.content || "Post"}
+                className="h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+                onError={() => setBroken((prev) => [...prev, post.id])}
+              />
             ) : (
               <span className="grid h-full w-full place-items-center text-faint">
-                {post.type === "video" ? <Film size={22} strokeWidth={1.5} /> : <ImageIcon size={22} strokeWidth={1.5} />}
+                <ImageIcon size={20} strokeWidth={1.5} />
               </span>
             )}
 
-            <span className="absolute inset-0 flex items-center justify-center gap-3 bg-black/50 text-xs font-semibold text-ink opacity-0 transition group-hover:opacity-100">
-              <span className="inline-flex items-center gap-1">
-                <Heart size={14} className="fill-current" /> {formatCount(post.likesCount)}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <MessageCircle size={14} strokeWidth={1.75} /> {formatCount(post.commentCount)}
-              </span>
-            </span>
-            {post.type === "video" ? (
-              <span className="pointer-events-none absolute right-1.5 top-1.5 text-ink">
-                <Play size={14} className="fill-current" />
+            {kind === "reels" ? (
+              <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-white drop-shadow">
+                <Play size={11} className="fill-current" /> {formatCount(post.dislikesCount + post.likesCount)}
               </span>
             ) : null}
           </button>
         ))}
       </div>
-
       {preview ? <MediaModal post={preview} onClose={() => setPreview(null)} /> : null}
     </>
   );
 }
 
 function MediaModal({ post, onClose }: { post: Post; onClose: () => void }) {
-  const { user } = useCliq();
   return (
-    <Modal
-      open
-      onClose={onClose}
-      title={post.type === "video" ? "Video" : "Photo"}
-      subtitle={post.content ? post.content.slice(0, 60) : undefined}
-      maxWidth="max-w-lg"
-    >
-      <div className="space-y-3">
-        <div className="overflow-hidden rounded-lg border border-hairline bg-black">
-          {post.mediaUrl ? (
-            post.type === "video" ? (
-              <video src={post.mediaUrl} className="max-h-[60vh] w-full object-contain" controls playsInline />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={post.mediaUrl} alt={post.content || "media"} className="max-h-[60vh] w-full object-contain"  loading="lazy" decoding="async" />
-            )
-          ) : (
-            <div className="grid h-48 place-items-center text-faint">No media attached</div>
-          )}
-        </div>
-        {post.content ? <p className="text-sm leading-relaxed text-ink/90">{post.content}</p> : null}
-        <div className="flex items-center gap-4 text-xs text-muted">
-          <span className="inline-flex items-center gap-1">
-            <Heart size={14} className="fill-[var(--like)] text-[var(--like)]" /> {formatCount(post.likesCount)}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <MessageCircle size={14} strokeWidth={1.75} /> {formatCount(post.commentCount)}
-          </span>
-          <span className="ml-auto text-faint">@{post.author?.username ?? user?.username}</span>
-        </div>
+    <Modal open onClose={onClose} title="Post" maxWidth="max-w-2xl">
+      <div className="cliq-media-well -mx-5 -mt-4 flex items-center justify-center">
+        {post.mediaUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={post.mediaUrl} alt={post.content || "Post"} className="max-h-[70dvh] w-full object-contain" decoding="async" />
+        ) : null}
+      </div>
+      {post.content ? <p className="mt-3 whitespace-pre-wrap text-[14px] leading-relaxed text-ink">{post.content}</p> : null}
+      <div className="mt-2 flex items-center gap-4 text-[13px] text-muted">
+        <span className="inline-flex items-center gap-1">
+          <Heart size={14} strokeWidth={1.75} /> {formatCount(post.likesCount)}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <MessageCircle size={14} strokeWidth={1.75} /> {formatCount(post.commentCount)}
+        </span>
       </div>
     </Modal>
   );
 }
 
-/** Thread list for Chat Posts and Saved. */
-function PostList({ posts, emptyKind }: { posts: Post[]; emptyKind: "posts" | "saved" }) {
-  const { user } = useCliq();
-  const { remove } = usePostActions();
-  const [gone, setGone] = useState<string[]>([]);
-
-  const visible = posts.filter((p) => !gone.includes(p.id));
-
-  if (visible.length === 0) {
+/** Text posts (and saved posts) as a clean vertical list. */
+function PostList({ posts, emptyKind }: { posts: Post[]; emptyKind: "text" | "saved" }) {
+  if (posts.length === 0) {
     return (
       <EmptyState
-        icon={<MessageSquare size={26} strokeWidth={1.75} />}
-        title={emptyKind === "saved" ? "Nothing saved yet" : "No posts yet"}
-        hint={emptyKind === "saved" ? "Tap the bookmark icon on any post to save it." : "Your posts show up here."}
+        icon={emptyKind === "saved" ? <Bookmark size={24} strokeWidth={1.75} /> : <MessageSquare size={24} strokeWidth={1.75} />}
+        title={emptyKind === "saved" ? "Nothing saved yet" : "No text posts yet"}
+        hint={emptyKind === "saved" ? "Posts you save are collected here." : "Thoughts you share show up here."}
       />
     );
   }
+
   return (
-    <div className="border-t border-hairline">
-      {visible.map((post) => (
-        <article key={post.id} className="flex gap-3 border-b border-hairline px-1 py-4">
-          {user ? <Avatar user={user} size={40} /> : null}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[15px] font-semibold text-ink">{user?.displayName ?? "You"}</span>
-              <span className="text-sm text-muted">@{user?.username ?? "you"}</span>
-            </div>
-            {post.content ? <p className="mt-1 text-[15px] leading-snug text-[var(--ink)]">{post.content}</p> : null}
-            <div className="mt-3 flex max-w-[420px] items-center gap-5 text-xs text-muted">
-              <span className="inline-flex items-center gap-1">
-                <Heart size={15} strokeWidth={1.75} /> {formatCount(post.likesCount)}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <MessageCircle size={15} strokeWidth={1.75} /> {formatCount(post.commentCount)}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setGone((prev) => [...prev, post.id]);
-                  void remove(post.id);
-                }}
-                className="ml-auto text-muted transition-colors duration-150 hover:text-[var(--like)]"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </article>
+    <div>
+      {posts.map((post) => (
+        <PostCard key={post.id} post={post} onOpenProfile={() => undefined} compact />
       ))}
     </div>
   );
@@ -322,145 +289,111 @@ function ProfileHeader({
   postCount,
   followers,
   following,
-  cliqScore,
   onEdit,
   onSettings,
   onOpenFollowers,
   onOpenFollowing,
-  onOpenScore,
 }: {
   user: SessionUser;
   postCount: number;
   followers: number;
   following: number;
-  cliqScore: number;
   onEdit: () => void;
   onSettings: () => void;
   onOpenFollowers: () => void;
   onOpenFollowing: () => void;
-  onOpenScore: () => void;
 }) {
-  const [bannerBroken, setBannerBroken] = useState(false);
-  const [showAllTags, setShowAllTags] = useState(false);
-  const { theme } = useTheme();
-  const banner = user.bannerUrl && !bannerBroken ? user.bannerUrl : null;
-
-  const stats = [
-    { label: "Posts", value: postCount, onClick: undefined as undefined | (() => void), glow: false },
-    { label: "Friends", value: followers, onClick: onOpenFollowers, glow: false },
-    { label: "Following", value: following, onClick: onOpenFollowing, glow: false },
+  const stats: { label: string; value: number; onClick?: () => void }[] = [
+    { label: "posts", value: postCount },
+    { label: "followers", value: followers, onClick: onOpenFollowers },
+    { label: "following", value: following, onClick: onOpenFollowing },
   ];
 
   return (
-    <div className="pb-6 md:pb-8">
-      {/* Cover banner — a near-neutral mesh until a custom one is set. */}
-      <div className="relative h-32 w-full overflow-hidden border-b border-hairline sm:h-44 lg:rounded-2xl lg:border">
-        {banner ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={banner} alt="" className="h-full w-full object-cover" loading="eager" decoding="async" onError={() => setBannerBroken(true)} />
-        ) : (
-          <div
-            className="cliq-mesh h-full w-full"
-            style={{ backgroundImage: meshGradient(user.username || user.id, theme), backgroundColor: "var(--surface)" }}
-          />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--cover-fade)] to-transparent" />
-      </div>
+    <div className="pb-4">
+      {user.bannerUrl ? (
+        <div className="relative h-24 w-full overflow-hidden border-b border-hairline md:h-32 md:rounded-xl md:border">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={user.bannerUrl} alt="" className="h-full w-full object-cover" decoding="async" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--cover-fade)] to-transparent" />
+        </div>
+      ) : null}
 
-      <div className="px-4 md:px-0">
-        {/* Overlapping avatar */}
-        <div className="-mt-10 flex items-end gap-4 sm:-mt-12">
-          <span className="relative shrink-0 rounded-full ring-4 ring-canvas">
-            <Avatar user={user} size={96} />
-            <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-canvas bg-[var(--online)]" />
-          </span>
+      <div className="flex items-center gap-6 px-4 pt-4 md:items-start md:gap-10 md:px-6 md:pt-6">
+        {/* Phones: 76px avatar with the stats row beside it, like the app. */}
+        <span className="shrink-0 rounded-full ring-1 ring-[var(--border)] md:hidden">
+          <Avatar user={user} size={76} />
+        </span>
+        <div className="flex flex-1 items-center justify-around md:hidden">
+          {stats.map(({ label, value, onClick }) => (
+            <button key={label} type="button" onClick={onClick} disabled={!onClick} className="px-1 text-center">
+              <span className="block text-[15px] font-bold text-ink">{formatCount(value)}</span>
+              <span className="block text-[12px] text-muted">{label}</span>
+            </button>
+          ))}
         </div>
 
-        <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-start md:gap-10">
-          <div className="flex-1 space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-xl font-semibold text-ink">{user.username}</h1>
-              <button
-                type="button"
-                onClick={onEdit}
-                className="h-9 rounded-full border border-hairline px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-ink/[0.06] active:scale-95"
-              >
-                Edit profile
-              </button>
-              <button
-                type="button"
-                onClick={onSettings}
-                aria-label="Settings"
-                className="grid h-9 w-9 place-items-center rounded-full border border-hairline text-ink transition-colors duration-150 hover:bg-ink/[0.06] active:scale-95"
-              >
-                <SettingsIcon size={18} strokeWidth={1.75} />
-              </button>
-            </div>
+        {/* Desktop: 150px avatar on the left, everything else in one column. */}
+        <span className="hidden shrink-0 md:block">
+          <Avatar user={user} size={150} />
+        </span>
 
-            {/* Cliq Score — one small chip, not a fourth bulky stat block. */}
+        <div className="hidden min-w-0 flex-1 flex-col gap-4 md:flex">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="truncate text-[20px] font-normal text-ink">{user.username}</h1>
             <button
               type="button"
-              onClick={onOpenScore}
-              className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 text-xs font-medium text-ink/70 transition-colors duration-150 hover:bg-ink/[0.06]"
+              onClick={onEdit}
+              className="h-8 rounded-lg bg-[var(--input)] px-4 text-[13.5px] font-semibold text-ink transition active:scale-95"
             >
-              <Sparkles size={12} /> Cliq Score {formatCount(cliqScore)}
+              Edit profile
             </button>
-
-            {/* Compact inline stats row */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              {stats.map(({ label, value, onClick, glow }) => {
-                const body = (
-                  <>
-                    <span className={cx("text-base font-bold", glow ? "text-ink/80" : "text-ink")}>
-                      {formatCount(value)}
-                    </span>
-                    <span className={cx("text-xs", glow ? "text-ink/70" : "text-muted")}>{label}</span>
-                  </>
-                );
-                const shared = cx(
-                  "inline-flex items-baseline gap-1.5",
-                  glow &&
-                    "rounded-full border border-hairline bg-[var(--accent-soft)] px-3 py-1 shadow-sm shadow-indigo-500/20",
-                );
-                return onClick ? (
-                  <button key={label} type="button" onClick={onClick} className={cx(shared, "transition hover:opacity-80")}>
-                    {body}
-                  </button>
-                ) : (
-                  <span key={label} className={shared}>
-                    {body}
-                  </span>
-                );
-              })}
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold text-ink">{user.displayName}</p>
-              {user.bio ? <p className="mt-0.5 whitespace-pre-line text-sm text-ink/90">{user.bio}</p> : null}
-              {(user.interests ?? []).length > 0 ? (
-                /* At most three tags unless the user asks for the rest. */
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  {(showAllTags ? (user.interests ?? []) : (user.interests ?? []).slice(0, 3)).map((i) => (
-                    <span
-                      key={i}
-                      className="rounded-full border border-hairline px-3 py-1 text-xs text-ink/70"
-                    >
-                      #{i}
-                    </span>
-                  ))}
-                  {(user.interests ?? []).length > 3 ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowAllTags((v) => !v)}
-                      className="rounded-full px-2 py-1 text-xs font-semibold text-muted transition hover:text-ink"
-                    >
-                      {showAllTags ? "less" : `+${(user.interests ?? []).length - 3} more`}
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
+            <button
+              type="button"
+              onClick={onSettings}
+              aria-label="Settings"
+              className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--input)] text-ink transition active:scale-95"
+            >
+              <SettingsIcon size={16} strokeWidth={2} />
+            </button>
           </div>
+
+          <div className="flex gap-8 text-[14.5px]">
+            {stats.map(({ label, value, onClick }) => (
+              <button key={label} type="button" onClick={onClick} disabled={!onClick} className="text-left disabled:cursor-default">
+                <span className="mr-1 font-semibold text-ink">{formatCount(value)}</span>
+                <span className="text-ink/90">{label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div>
+            <p className="text-[14px] font-semibold text-ink">{user.displayName}</p>
+            {user.bio ? <p className="mt-0.5 whitespace-pre-line text-[14px] leading-[1.4] text-ink">{user.bio}</p> : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Phones: name, bio, then a full-width action row. */}
+      <div className="px-4 md:hidden">
+        <p className="mt-3 text-[13.5px] font-semibold text-ink">{user.displayName}</p>
+        {user.bio ? <p className="mt-0.5 whitespace-pre-line text-[13.5px] leading-[1.4] text-ink">{user.bio}</p> : null}
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            onClick={onEdit}
+            className="h-8 flex-1 rounded-lg bg-[var(--input)] text-[13px] font-semibold text-ink transition active:scale-[0.98]"
+          >
+            Edit profile
+          </button>
+          <button
+            type="button"
+            onClick={onSettings}
+            aria-label="Settings"
+            className="grid h-8 w-10 place-items-center rounded-lg bg-[var(--input)] text-ink transition active:scale-95"
+          >
+            <SettingsIcon size={16} strokeWidth={2} />
+          </button>
         </div>
       </div>
     </div>

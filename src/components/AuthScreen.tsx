@@ -1,21 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  AtSign,
   Camera,
   Check,
   Eye,
   EyeOff,
-  Flame,
   Loader2,
-  Lock,
-  Sparkles,
   UserRound,
-  Users,
-  Video,
 } from "lucide-react";
 import { ApiClientError, api } from "@/lib/api-client";
 import { INTEREST_OPTIONS } from "@/lib/constants";
@@ -29,16 +23,25 @@ type Screen = "welcome" | "login" | "signup";
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const TOTAL_STEPS = 4;
 
-/* 16px on phones: iOS zooms the page when a focused field is smaller. */
+/* 17px on phones: below 16px iOS zooms the whole page when a field is focused. */
 const FIELD =
-  "w-full rounded-xl border border-hairline bg-ink/[0.03] px-3.5 py-3 text-[16px] text-ink outline-none transition placeholder:text-faint hover:border-ink/15 focus:border-[var(--accent-2)] focus:bg-ink/[0.05] focus:shadow-[0_0_0_3px_var(--accent-soft)] lg:text-[15px]";
+  "w-full rounded-xl bg-[var(--input)] px-4 py-3.5 text-[17px] text-ink outline-none transition-[background-color,box-shadow] duration-150 placeholder:text-faint focus:bg-[var(--surface-2)] focus:shadow-[0_0_0_2px_var(--accent)]";
 
 const RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--canvas)]";
 
 const STRENGTH_LABELS = ["Too short", "Weak", "Okay", "Good", "Strong"];
 const STRENGTH_TONES = ["var(--like)", "var(--like)", "var(--down)", "var(--up)", "var(--up)"];
 
+/**
+ * Authentication, one question per page.
+ *
+ * The flow is a tiny state machine: `welcome` → `signup` (4 pages) or `login`
+ * (one page). Each page is a single decision with a primary action pinned to the
+ * bottom, the content slides between pages, and the only chrome is a back arrow
+ * plus a four-segment progress bar — no card, no repeated wordmark, no feature
+ * list competing with the form.
+ */
 export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void }) {
   const [screen, setScreen] = useState<Screen>("welcome");
   const [step, setStep] = useState(0);
@@ -96,7 +99,7 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
     avatarUrl: avatarUrl || null,
   };
 
-  /* Focus the new page so screen readers announce it and phones scroll back to the top. */
+  /* Focus the new page so screen readers announce it; phones scroll to the top. */
   useEffect(() => {
     if (!painted.current) {
       painted.current = true;
@@ -177,7 +180,7 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
           : "Can't reach Cliq right now. Check your connection and try again.";
       setError(message);
       setShakeKey((key) => key + 1);
-      // A taken handle can only be fixed on the first step.
+      // A taken handle can only be fixed on the handle page.
       if (err instanceof ApiClientError && err.status === 409 && screen === "signup") {
         setAttempted(false);
         setDir(-1);
@@ -193,82 +196,189 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
       key={shakeKey}
       role="alert"
       aria-live="polite"
-      className="cliq-shake rounded-xl border border-[var(--like)]/35 bg-[var(--like)]/10 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[var(--like)]"
+      className="cliq-shake rounded-xl bg-[var(--like)]/12 px-3.5 py-2.5 text-[13px] font-medium leading-relaxed text-[var(--like)]"
     >
       {error}
     </p>
   ) : null;
 
+  const showBack = screen !== "welcome";
+
   return (
-    <div className="relative flex min-h-dvh bg-canvas text-ink">
-      <BrandPanel />
+    <div className="relative flex min-h-dvh flex-col bg-canvas text-ink">
+      <AuthBackdrop />
 
-      <main className="relative flex w-full flex-1 flex-col">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[440px] bg-[radial-gradient(90%_100%_at_50%_0%,var(--accent-soft),transparent_72%)] lg:hidden"
-        />
-        {screen === "welcome" ? (
-          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden">
-            <div className="absolute -left-24 top-16 h-64 w-64 rounded-full bg-[var(--accent)] opacity-20 blur-[100px]" />
-            <div className="absolute -right-20 top-80 h-56 w-56 rounded-full bg-[var(--accent-3)] opacity-10 blur-[100px]" />
-          </div>
-        ) : null}
-
-        <div className="relative mx-auto flex w-full max-w-[430px] flex-1 flex-col px-5 py-6 sm:px-6 sm:py-10 [@media(max-height:520px)]:py-3">
-          <div
-            className={cx(
-              "flex flex-1 flex-col",
-              screen === "welcome" ? "justify-between sm:justify-center" : "justify-center",
-            )}
-          >
-            {screen === "welcome" ? <MobileHero /> : null}
-
-            <div className="rounded-[26px] sm:border sm:border-ink/[0.07] sm:bg-surface/90 sm:p-7 sm:shadow-[0_28px_70px_-40px_rgba(0,0,0,0.9)] sm:backdrop-blur-xl [@media(max-height:520px)]:p-5">
-              {screen === "welcome" ? (
-                <header className="hidden items-center justify-between gap-3 sm:flex">
-                  <Wordmark className="text-xl" />
-                </header>
-              ) : (
-                <header className="flex items-center justify-between gap-3">
-                  <Wordmark className="text-xl" />
-                  {screen === "signup" ? (
-                    <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-faint">
-                      Step {step + 1} of {TOTAL_STEPS}
-                    </span>
-                  ) : null}
-                </header>
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full justify-center">
+        <div className="flex min-h-dvh w-full max-w-[430px] flex-col px-6 sm:px-7 lg:my-auto lg:min-h-0 lg:max-w-[460px] lg:rounded-[28px] lg:border lg:border-[var(--hairline-strong)] lg:bg-[var(--surface)]/85 lg:px-9 lg:py-8 lg:shadow-[0_40px_100px_-56px_rgba(0,0,0,0.95)] lg:backdrop-blur-xl">
+        <header className="flex h-14 shrink-0 items-center justify-between">
+          {showBack ? (
+            <button
+              type="button"
+              onClick={back}
+              aria-label="Back"
+              className={cx(
+                "-ml-2 grid h-10 w-10 place-items-center rounded-full text-ink transition active:scale-90",
+                RING,
               )}
+            >
+              <ArrowLeft size={22} strokeWidth={2} />
+            </button>
+          ) : (
+            <span />
+          )}
 
-              {screen === "signup" ? (
-                <div
-                  className="mt-4 h-[3px] w-full overflow-hidden rounded-full bg-ink/10"
-                  role="progressbar"
-                  aria-label="Sign-up progress"
-                  aria-valuemin={1}
-                  aria-valuemax={TOTAL_STEPS}
-                  aria-valuenow={step + 1}
-                >
-                  <div
-                    className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-500 ease-out"
-                    style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }}
-                  />
-                </div>
-              ) : null}
+          {screen === "signup" ? <StepBar active={step} total={TOTAL_STEPS} /> : null}
+        </header>
 
-              <div ref={stepRef} tabIndex={-1} className="mt-6 outline-none">
-                <div key={`${screen}-${step}`} className={dir === 1 ? "cliq-step-forward" : "cliq-step-back"}>
-                  {screen === "welcome" ? (
-                    <Welcome onCreate={() => goTo("signup", 0, 1)} onLogin={() => goTo("login", 0, 1)} />
-                  ) : screen === "login" ? (
-                    <form onSubmit={submit} noValidate className="space-y-4">
-                      <BackButton onClick={back} />
+        <div className="flex flex-1 flex-col pt-3 pb-2">
+          <div ref={stepRef} tabIndex={-1} className="outline-none">
+            <div key={`${screen}-${step}`} className={dir === 1 ? "cliq-step-forward" : "cliq-step-back"}>
+              {screen === "welcome" ? (
+                <Welcome onCreate={() => goTo("signup", 0, 1)} onLogin={() => goTo("login", 0, 1)} />
+              ) : screen === "login" ? (
+                <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+                  <div className="cliq-rise" style={{ "--delay": "0ms" } as React.CSSProperties}>
+                    <h1 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">Log in</h1>
+                    <p className="mt-2 text-[14.5px] leading-relaxed text-muted">
+                      Pick up where you left off.
+                    </p>
+                  </div>
 
-                      <StepHeading title="Welcome back" body="Log in to pick up where you left off." />
+                  <div className="cliq-rise space-y-2.5" style={{ "--delay": "60ms" } as React.CSSProperties}>
+                    <input
+                      ref={firstFieldRef}
+                      value={username}
+                      onChange={(e) => {
+                        setUsername(sanitizeUsername(e.target.value));
+                        clearError();
+                      }}
+                      name="username"
+                      aria-label="Username"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      enterKeyHint="next"
+                      placeholder="Username"
+                      className={FIELD}
+                    />
+                    <RevealField shown={showPassword} onToggle={() => setShowPassword((v) => !v)}>
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          clearError();
+                        }}
+                        name="password"
+                        aria-label="Password"
+                        autoComplete="current-password"
+                        enterKeyHint="go"
+                        placeholder="Password"
+                        className={cx(FIELD, "pr-12")}
+                      />
+                    </RevealField>
+                  </div>
 
-                      <div className="space-y-2.5">
-                        <IconField icon={<AtSign size={16} strokeWidth={1.75} />}>
+                  {errorBanner}
+
+                  <div className="cliq-rise" style={{ "--delay": "120ms" } as React.CSSProperties}>
+                    <AuthButton type="submit" loading={busy} disabled={!username.trim() || !password}>
+                      Log in
+                    </AuthButton>
+                    <p className="mt-5 text-center text-[13.5px] text-muted">
+                      New to Cliq?{" "}
+                      <button
+                        type="button"
+                        onClick={() => goTo("signup", 0, 1)}
+                        className={cx("rounded font-semibold text-[var(--accent)]", RING)}
+                      >
+                        Create an account
+                      </button>
+                    </p>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+                  {step === 0 ? (
+                    <>
+                      <PageHeader
+                        title="What's your name?"
+                        body="This is the name people see on your profile."
+                      />
+
+                      <div
+                        className="cliq-rise flex flex-col items-center gap-2 pt-1"
+                        style={{ "--delay": "70ms" } as React.CSSProperties}
+                      >
+                        <label className="relative inline-flex cursor-pointer">
                           <input
+                            type="file"
+                            accept="image/*"
+                            aria-label="Upload profile photo"
+                            className="peer sr-only"
+                            onChange={pickAvatar}
+                          />
+                          <span className="relative block rounded-full transition-transform duration-150 active:scale-95 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-4 peer-focus-visible:ring-offset-[var(--canvas)]">
+                            {avatarUrl ? (
+                              <Avatar user={preview} size={96} />
+                            ) : (
+                              <span
+                                style={{ width: 96, height: 96 }}
+                                className="grid place-items-center rounded-full bg-[var(--input)] text-faint ring-1 ring-inset ring-[var(--hairline-strong)]"
+                              >
+                                <UserRound size={34} strokeWidth={1.5} />
+                              </span>
+                            )}
+                            <span className="absolute -bottom-0.5 -right-0.5 grid h-8 w-8 place-items-center rounded-full border-2 border-[var(--canvas)] bg-[var(--surface-2)] text-ink">
+                              {avatarBusy ? (
+                                <Loader2 size={14} className="animate-spin" />
+                              ) : (
+                                <Camera size={14} strokeWidth={2} />
+                              )}
+                            </span>
+                          </span>
+                        </label>
+                        <span className="text-[11.5px] text-faint">
+                          {avatarBusy ? "Reading photo…" : "Add a photo — optional"}
+                        </span>
+                      </div>
+
+                      <div className="cliq-rise" style={{ "--delay": "130ms" } as React.CSSProperties}>
+                        <input
+                          ref={firstFieldRef}
+                          value={displayName}
+                          onChange={(e) => {
+                            setDisplayName(e.target.value);
+                            clearError();
+                          }}
+                          maxLength={60}
+                          name="name"
+                          aria-label="Full name"
+                          autoComplete="name"
+                          enterKeyHint="next"
+                          placeholder="Full name"
+                          className={FIELD}
+                        />
+                      </div>
+
+                      {errorBanner}
+
+                      <AuthButton type="submit" disabled={!nameOk}>
+                        Continue <ArrowRight size={17} />
+                      </AuthButton>
+                    </>
+                  ) : step === 1 ? (
+                    <>
+                      <PageHeader title="Choose your username" body="Friends find you with this. Letters, numbers, underscore." />
+
+                      <div className="cliq-rise" style={{ "--delay": "70ms" } as React.CSSProperties}>
+                        <div className="relative">
+                          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[17px] font-medium text-muted">
+                            @
+                          </span>
+                          <input
+                            ref={firstFieldRef}
                             value={username}
                             onChange={(e) => {
                               setUsername(sanitizeUsername(e.target.value));
@@ -276,18 +386,44 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
                             }}
                             name="username"
                             aria-label="Username"
+                            aria-invalid={attempted && !usernameOk}
                             autoComplete="username"
                             autoCapitalize="none"
                             autoCorrect="off"
                             spellCheck={false}
                             enterKeyHint="next"
-                            placeholder="Username"
-                            className={cx(FIELD, "pl-10")}
+                            placeholder="username"
+                            className={cx(FIELD, "pl-9")}
                           />
-                        </IconField>
+                        </div>
+                        <p
+                          className={cx(
+                            "mt-2 pl-1 text-[12px]",
+                            attempted && !usernameOk ? "text-[var(--like)]" : usernameOk ? "text-ink/70" : "text-faint",
+                          )}
+                        >
+                          {attempted && !usernameOk
+                            ? "Use 3–20 characters: letters, numbers or underscores."
+                            : usernameOk
+                              ? `cliq.app/@${username}`
+                              : "3–20 characters: letters, numbers or underscores."}
+                        </p>
+                      </div>
 
-                        <IconField icon={<Lock size={16} strokeWidth={1.75} />}>
+                      {errorBanner}
+
+                      <AuthButton type="submit" disabled={!usernameOk}>
+                        Continue <ArrowRight size={17} />
+                      </AuthButton>
+                    </>
+                  ) : step === 2 ? (
+                    <>
+                      <PageHeader title="Create a password" body="At least 6 characters. Longer is stronger." />
+
+                      <div className="cliq-rise" style={{ "--delay": "70ms" } as React.CSSProperties}>
+                        <RevealField shown={showPassword} onToggle={() => setShowPassword((v) => !v)}>
                           <input
+                            ref={firstFieldRef}
                             type={showPassword ? "text" : "password"}
                             value={password}
                             onChange={(e) => {
@@ -296,294 +432,139 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: SessionUser) => void
                             }}
                             name="password"
                             aria-label="Password"
-                            autoComplete="current-password"
-                            enterKeyHint="go"
+                            autoComplete="new-password"
+                            enterKeyHint="next"
                             placeholder="Password"
-                            className={cx(FIELD, "pl-10 pr-12")}
+                            className={cx(FIELD, "pr-12")}
                           />
-                          <RevealButton shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />
-                        </IconField>
+                        </RevealField>
+
+                        <div className="mt-3 space-y-1.5 pl-1">
+                          <div className="flex gap-1.5">
+                            {Array.from({ length: 4 }).map((_, i) => (
+                              <span
+                                key={i}
+                                className="h-[3px] flex-1 rounded-full transition-[background-color] duration-300"
+                                style={{
+                                  background:
+                                    password && i < strength ? STRENGTH_TONES[strength] : "var(--hairline-strong)",
+                                }}
+                              />
+                            ))}
+                          </div>
+                          <p className="text-[12px] text-faint">
+                            {password ? STRENGTH_LABELS[strength] : "Mix letters, numbers and symbols."}
+                          </p>
+                        </div>
                       </div>
 
                       {errorBanner}
 
-                      <AuthButton type="submit" loading={busy} disabled={!username.trim() || !password}>
-                        Log in
+                      <AuthButton type="submit" disabled={!passwordOk}>
+                        Continue <ArrowRight size={17} />
                       </AuthButton>
-
-                      <p className="pt-1 text-center text-xs text-muted">
-                        New to Cliq?{" "}
-                        <button
-                          type="button"
-                          onClick={() => goTo("signup", 0, 1)}
-                          className={cx(
-                            "rounded font-semibold text-[var(--accent-3)] transition hover:text-ink",
-                            RING,
-                          )}
-                        >
-                          Create an account
-                        </button>
-                      </p>
-                    </form>
+                    </>
                   ) : (
-                    <form onSubmit={submit} noValidate className="flex min-h-[290px] flex-col gap-4">
-                      <BackButton onClick={back} />
+                    <>
+                      <PageHeader title="Add your vibe" body="Optional — it tunes who you see first." />
 
-                      {step === 0 ? (
-                        <>
-                          <StepHeading title="What's your name?" body="This is what people see on your profile." />
+                      <div className="cliq-rise space-y-4" style={{ "--delay": "70ms" } as React.CSSProperties}>
+                        <div className="flex items-center gap-3">
+                          <div className="w-[92px] shrink-0">
+                            <input
+                              ref={firstFieldRef}
+                              value={age}
+                              onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))}
+                              inputMode="numeric"
+                              name="age"
+                              placeholder="Age"
+                              aria-label="Age"
+                              aria-invalid={attempted && !ageOk}
+                              enterKeyHint="done"
+                              className={cx(FIELD, "text-center tabular-nums")}
+                            />
+                          </div>
+                          <p className={cx("text-[12px]", attempted && !ageOk ? "text-[var(--like)]" : "text-faint")}>
+                            {attempted && !ageOk ? "Age must be 13–120." : "Keeps the feed age-appropriate."}
+                          </p>
+                        </div>
 
-                          <div className="flex flex-col items-center gap-2.5 pt-1">
-                            <label className="relative inline-flex cursor-pointer">
-                              <input
-                                type="file"
-                                accept="image/*"
-                                aria-label="Upload profile photo"
-                                className="peer sr-only"
-                                onChange={pickAvatar}
-                              />
-                              <span className="relative block rounded-full ring-1 ring-hairline ring-offset-2 ring-offset-canvas transition peer-focus-visible:ring-2 peer-focus-visible:ring-ink/60">
-                                <Avatar user={preview} size={88} />
-                                <span className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full border-2 border-canvas bg-surface-2 text-ink/90 transition-transform duration-150 active:scale-90">
-                                  {avatarBusy ? (
-                                    <Loader2 size={14} className="animate-spin" />
-                                  ) : (
-                                    <Camera size={14} strokeWidth={2} />
+                        <div>
+                          <p className="mb-2.5 text-[13px] font-medium text-muted">Pick a few interests</p>
+                          <div className="flex flex-wrap gap-2">
+                            {INTEREST_OPTIONS.map((interest) => {
+                              const active = interests.includes(interest);
+                              return (
+                                <button
+                                  key={interest}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() =>
+                                    setInterests((prev) =>
+                                      active ? prev.filter((i) => i !== interest) : [...prev, interest],
+                                    )
+                                  }
+                                  className={cx(
+                                    "inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-[13px] font-medium transition active:scale-95",
+                                    RING,
+                                    active
+                                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                                      : "bg-[var(--input)] text-ink/80 hover:text-ink",
                                   )}
-                                </span>
-                              </span>
-                            </label>
-                            <span className="text-[11px] text-faint">
-                              {avatarBusy ? "Reading photo…" : "Add a photo — optional"}
+                                >
+                                  {active ? <Check size={12} strokeWidth={3} /> : null}
+                                  {interest}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <details className="group">
+                          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[12.5px] font-medium text-faint transition-colors hover:text-muted">
+                            <span className="grid h-4 w-4 place-items-center rounded-full border border-hairline text-[10px] leading-none">
+                              +
                             </span>
-                          </div>
-
-                          <div>
-                            <input
-                              ref={firstFieldRef}
-                              value={displayName}
-                              onChange={(e) => {
-                                setDisplayName(e.target.value);
-                                clearError();
-                              }}
-                              maxLength={60}
-                              name="name"
-                              aria-label="Full name"
-                              autoComplete="name"
-                              enterKeyHint="next"
-                              placeholder="Full name"
-                              className={FIELD}
+                            Add a bio (optional)
+                          </summary>
+                          <div className="pt-2">
+                            <textarea
+                              value={bio}
+                              onChange={(e) => setBio(e.target.value)}
+                              rows={2}
+                              maxLength={300}
+                              name="bio"
+                              placeholder="A line about you…"
+                              aria-label="Bio"
+                              className={cx(FIELD, "resize-none py-3 text-[15px] leading-relaxed")}
                             />
-                            <p className="mt-1.5 pl-1 text-[11px] text-faint">You can change this any time.</p>
+                            <p className="mt-1 text-right text-[11px] text-faint">{bio.length}/300</p>
                           </div>
+                        </details>
+                      </div>
 
-                          {errorBanner}
+                      {errorBanner}
 
-                          <AuthButton type="submit" className="mt-auto" disabled={!nameOk}>
-                            Continue <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
-                          </AuthButton>
-                        </>
-                      ) : step === 1 ? (
-                        <>
-                          <StepHeading title="Pick your @handle" body="This is how friends find you." />
-
-                          <div>
-                            <div className="relative">
-                              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[16px] font-medium text-muted lg:text-[15px]">
-                                @
-                              </span>
-                              <input
-                                ref={firstFieldRef}
-                                value={username}
-                                onChange={(e) => {
-                                  setUsername(sanitizeUsername(e.target.value));
-                                  clearError();
-                                }}
-                                name="username"
-                                aria-label="Username"
-                                aria-invalid={attempted && !usernameOk}
-                                autoComplete="username"
-                                autoCapitalize="none"
-                                autoCorrect="off"
-                                spellCheck={false}
-                                enterKeyHint="next"
-                                placeholder="username"
-                                className={cx(FIELD, "pl-9")}
-                              />
-                            </div>
-                            <p
-                              className={cx(
-                                "mt-1.5 pl-1 text-[11px]",
-                                attempted && !usernameOk ? "text-[var(--like)]" : usernameOk ? "text-ink/70" : "text-faint",
-                              )}
-                            >
-                              {attempted && !usernameOk
-                                ? "Use 3–20 characters: letters, numbers or underscores."
-                                : usernameOk
-                                  ? `cliq.app/@${username}`
-                                  : "3–20 characters: letters, numbers or underscores."}
-                            </p>
-                          </div>
-
-                          {errorBanner}
-
-                          <AuthButton type="submit" className="mt-auto" disabled={!usernameOk}>
-                            Continue <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
-                          </AuthButton>
-                        </>
-                      ) : step === 2 ? (
-                        <>
-                          <StepHeading title="Set a password" body="At least 6 characters. Longer is stronger." />
-
-                          <IconField icon={<Lock size={16} strokeWidth={1.75} />}>
-                            <input
-                              ref={firstFieldRef}
-                              type={showPassword ? "text" : "password"}
-                              value={password}
-                              onChange={(e) => {
-                                setPassword(e.target.value);
-                                clearError();
-                              }}
-                              name="password"
-                              aria-label="Password"
-                              autoComplete="new-password"
-                              enterKeyHint="next"
-                              placeholder="Create a password"
-                              className={cx(FIELD, "pl-10 pr-12")}
-                            />
-                            <RevealButton shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />
-                          </IconField>
-
-                          <div className="space-y-1.5">
-                            <div className="flex gap-1">
-                              {Array.from({ length: 4 }).map((_, i) => (
-                                <span
-                                  key={i}
-                                  className="h-[3px] flex-1 rounded-full transition-all duration-300"
-                                  style={{
-                                    background:
-                                      password && i < strength ? STRENGTH_TONES[strength] : "rgba(255,255,255,0.1)",
-                                  }}
-                                />
-                              ))}
-                            </div>
-                            <p className="text-[11px] text-faint">
-                              {password ? STRENGTH_LABELS[strength] : "Mix letters, numbers and symbols."}
-                            </p>
-                          </div>
-
-                          {errorBanner}
-
-                          <AuthButton type="submit" className="mt-auto" disabled={!passwordOk}>
-                            Continue <ArrowRight size={16} className="transition group-hover:translate-x-0.5" />
-                          </AuthButton>
-                        </>
-                      ) : (
-                        <>
-                          <StepHeading title="What's your vibe?" body="Optional — this tunes your feed." />
-
-                          <div>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                              <div className="w-[5.5rem] shrink-0">
-                                <input
-                                  ref={firstFieldRef}
-                                  value={age}
-                                  onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))}
-                                  inputMode="numeric"
-                                  name="age"
-                                  placeholder="Age"
-                                  aria-label="Age"
-                                  aria-invalid={attempted && !ageOk}
-                                  enterKeyHint="done"
-                                  className={FIELD}
-                                />
-                              </div>
-                              <p
-                                className={cx(
-                                  "text-[11px]",
-                                  attempted && !ageOk ? "text-[var(--like)]" : "text-faint",
-                                )}
-                              >
-                                {attempted && !ageOk ? "Age must be 13–120." : "Keeps the feed age-appropriate."}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div>
-                            <p className="mb-2 text-xs font-medium text-muted">Pick a few interests</p>
-                            <div className="flex flex-wrap gap-2">
-                              {INTEREST_OPTIONS.map((interest) => {
-                                const active = interests.includes(interest);
-                                return (
-                                  <button
-                                    key={interest}
-                                    type="button"
-                                    aria-pressed={active}
-                                    onClick={() =>
-                                      setInterests((prev) =>
-                                        active ? prev.filter((i) => i !== interest) : [...prev, interest],
-                                      )
-                                    }
-                                    className={cx(
-                                      "inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-[13px] font-medium transition-[background-color,color,transform] duration-150 active:scale-95",
-                                      RING,
-                                      active
-                                        ? "bg-ink text-canvas"
-                                        : "bg-ink/[0.04] text-muted hover:bg-ink/[0.08] hover:text-ink/90",
-                                    )}
-                                  >
-                                    {active ? <Check size={12} strokeWidth={3} /> : null}
-                                    {interest}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          <details className="group">
-                            <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[11px] font-medium text-faint transition-colors hover:text-muted">
-                              <span className="grid h-4 w-4 place-items-center rounded-full border border-hairline text-[10px] leading-none">
-                                +
-                              </span>
-                              Add a bio (optional)
-                            </summary>
-                            <div className="pt-2">
-                              <textarea
-                                value={bio}
-                                onChange={(e) => setBio(e.target.value)}
-                                rows={2}
-                                maxLength={300}
-                                name="bio"
-                                placeholder="Write a short bio…"
-                                aria-label="Bio"
-                                className={cx(FIELD, "resize-none leading-relaxed")}
-                              />
-                              <p className="mt-1 text-right text-[11px] text-faint">{bio.length}/300</p>
-                            </div>
-                          </details>
-
-                          {errorBanner}
-
-                          <AuthButton type="submit" className="mt-auto" loading={busy} disabled={!ageOk}>
-                            Create account
-                          </AuthButton>
-                        </>
-                      )}
-                    </form>
+                      <AuthButton type="submit" loading={busy} disabled={!ageOk}>
+                        Create account
+                      </AuthButton>
+                    </>
                   )}
-                </div>
-              </div>
+                </form>
+              )}
             </div>
           </div>
-
-          <div className="pb-safe">
-            <p className="mt-6 px-2 text-center text-[11px] leading-relaxed text-faint">
-              Passwords are hashed before they are stored. Cliq is built for ages 13–19 with safety controls on by
-              default.
-            </p>
-          </div>
         </div>
-      </main>
+
+        <div className="pb-safe shrink-0">
+          <p className="pb-4 text-center text-[11px] leading-relaxed text-faint lg:pb-0 lg:pt-7">
+            {screen === "signup"
+              ? "Passwords are hashed before they are stored. Safety controls are on by default."
+              : "A calmer place to post photos, videos and thoughts."}
+          </p>
+        </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -594,68 +575,80 @@ function sanitizeUsername(value: string) {
   return value.replace(/^@+/, "").replace(/[^a-z0-9_]/gi, "").toLowerCase().slice(0, 20);
 }
 
+/** Wordmark with a per-letter entrance. */
 function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cx("inline-flex items-baseline font-semibold tracking-tight text-ink", className)}>
+    <span className={cx("inline-flex items-baseline font-semibold tracking-[-0.05em] text-ink", className)}>
       {"Cliq".split("").map((letter, i) => (
         <span key={i} className="cliq-letter" style={{ animationDelay: `${i * 55}ms` }}>
           {letter}
         </span>
       ))}
       <span
-        className="cliq-letter ml-1 inline-block h-[0.22em] w-[0.22em] rounded-full bg-[var(--accent-2)]"
+        className="cliq-letter ml-0.5 inline-block h-[0.2em] w-[0.2em] rounded-full bg-[var(--accent)]"
         style={{ animationDelay: "240ms" }}
       />
     </span>
   );
 }
 
-function BackButton({ onClick }: { onClick: () => void }) {
+/** Four segments that fill as you move through sign-up. */
+function StepBar({ active, total }: { active: number; total: number }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cx(
-        "-ml-2 inline-flex h-9 items-center gap-1.5 rounded-full pl-2 pr-3 text-xs font-medium text-muted transition hover:bg-ink/[0.06] hover:text-ink",
-        RING,
-      )}
+    <div
+      className="flex items-center gap-1.5"
+      role="progressbar"
+      aria-label="Sign-up progress"
+      aria-valuemin={1}
+      aria-valuemax={total}
+      aria-valuenow={active + 1}
     >
-      <ArrowLeft size={14} /> Back
-    </button>
-  );
-}
-
-function StepHeading({ title, body }: { title: string; body: string }) {
-  return (
-    <div>
-      <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
-      <p className="mt-1 text-sm text-muted">{body}</p>
+      {Array.from({ length: total }).map((_, i) => (
+        <span
+          key={i}
+          className={cx(
+            "h-[3px] rounded-full transition-[width,background-color] duration-300 ease-out",
+            i === active ? "w-6 bg-[var(--accent)]" : i < active ? "w-3 bg-ink/60" : "w-3 bg-[var(--hairline-strong)]",
+          )}
+        />
+      ))}
     </div>
   );
 }
 
-function IconField({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+function PageHeader({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="cliq-rise" style={{ "--delay": "0ms" } as React.CSSProperties}>
+      <h1 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">{title}</h1>
+      <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{body}</p>
+    </div>
+  );
+}
+
+function RevealField({
+  shown,
+  onToggle,
+  children,
+}: {
+  shown: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">{icon}</span>
       {children}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={shown ? "Hide password" : "Show password"}
+        className={cx(
+          "absolute right-1.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:text-ink",
+          RING,
+        )}
+      >
+        {shown ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
+      </button>
     </div>
-  );
-}
-
-function RevealButton({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={shown ? "Hide password" : "Show password"}
-      className={cx(
-        "absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:bg-ink/[0.06] hover:text-ink/90",
-        RING,
-      )}
-    >
-      {shown ? <EyeOff size={16} strokeWidth={1.75} /> : <Eye size={16} strokeWidth={1.75} />}
-    </button>
   );
 }
 
@@ -672,186 +665,63 @@ function AuthButton({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        "group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-sm font-semibold text-[var(--on-accent)] transition-[background-color,transform] duration-150 hover:bg-[var(--accent-2)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[var(--accent)] disabled:active:scale-100",
+        "cliq-sheen inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-[15px] font-semibold text-[var(--on-accent)] transition-[opacity,transform] duration-150 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-35 disabled:active:scale-100",
         RING,
         className,
       )}
     >
-      {loading ? <Loader2 size={16} className="animate-spin" /> : null}
+      {loading ? <Loader2 size={17} className="animate-spin" /> : null}
       {children}
     </button>
   );
 }
 
-function MobileHero() {
-  return (
-    <div className="mb-8 sm:hidden">
-      <Wordmark className="text-2xl" />
-      <h1 className="mt-7 text-[31px] font-semibold leading-[1.12] tracking-tight text-ink">
-        Find your Cliq.
-        <br />
-        <span className="text-muted">Share your vibe.</span>
-      </h1>
-      <p className="mt-3 text-[15px] leading-relaxed text-muted">
-        A calmer place to post photos, videos and thoughts — and to find people who match your vibe.
-      </p>
-
-      <ul className="mt-7 space-y-3.5">
-        <Feature
-          icon={<Sparkles size={15} strokeWidth={1.75} />}
-          title="Stories that vanish in 24h"
-          body="Drop a moment, keep the feed fresh."
-        />
-        <Feature
-          icon={<Users size={15} strokeWidth={1.75} />}
-          title="Group Cliqs for your crew"
-          body="Lounges for gaming, music and late nights."
-        />
-        <Feature
-          icon={<Video size={15} strokeWidth={1.75} />}
-          title="Posts, photos and reels"
-          body="One feed for everything you make."
-        />
-      </ul>
-    </div>
-  );
-}
-
-function BrandPanel() {
-  return (
-    <aside className="relative hidden shrink-0 overflow-hidden border-r border-ink/[0.06] lg:flex lg:w-[46%] lg:max-w-[620px] lg:flex-col lg:justify-between lg:px-12 lg:py-12">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="cliq-auth-grid absolute inset-0" />
-        <div className="absolute -left-24 top-1/4 h-[340px] w-[340px] rounded-full bg-[var(--accent)] opacity-20 blur-[110px]" />
-        <div className="absolute -right-20 bottom-1/4 h-[280px] w-[280px] rounded-full bg-[var(--accent-3)] opacity-10 blur-[110px]" />
-      </div>
-
-      <div className="relative">
-        <Wordmark className="text-3xl" />
-        <h2 className="mt-10 text-[34px] font-semibold leading-[1.1] tracking-tight text-ink">
-          Find your Cliq.
-          <br />
-          <span className="text-muted">Share your vibe.</span>
-        </h2>
-
-        <ul className="mt-9 space-y-4">
-          <Feature
-            icon={<Sparkles size={15} strokeWidth={1.75} />}
-            title="Stories that vanish in 24h"
-            body="Drop a moment, keep the feed fresh."
-          />
-          <Feature
-            icon={<Users size={15} strokeWidth={1.75} />}
-            title="Group Cliqs for your crew"
-            body="Lounges for gaming, music and late nights."
-          />
-          <Feature
-            icon={<Video size={15} strokeWidth={1.75} />}
-            title="Posts, photos and reels"
-            body="One feed for everything you make."
-          />
-        </ul>
-      </div>
-
-      <PreviewCards />
-
-      <p className="relative text-[11px] text-faint">Built for ages 13–19 · Safety on by default.</p>
-    </aside>
-  );
-}
-
-function Feature({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
-  return (
-    <li className="flex items-start gap-3">
-      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-hairline bg-ink/[0.03] text-[var(--accent-3)]">
-        {icon}
-      </span>
-      <span>
-        <span className="block text-sm font-medium text-ink/90">{title}</span>
-        <span className="block text-xs leading-relaxed text-muted">{body}</span>
-      </span>
-    </li>
-  );
-}
-
-function PreviewCards() {
-  return (
-    <div aria-hidden className="relative mt-8 hidden h-[240px] w-full min-[1200px]:block">
-      <div
-        className="cliq-float absolute left-0 top-2 w-[250px] rounded-2xl border border-ink/[0.08] bg-surface/95 p-4 shadow-[0_30px_60px_-30px_rgba(0,0,0,1)]"
-        style={{ "--tilt": "-4deg", animationDelay: "0.2s" } as CSSProperties}
-      >
-        <div className="flex items-center gap-2.5">
-          <span className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--accent-3)] to-[var(--accent)]" />
-          <div className="flex-1">
-            <div className="h-2 w-24 rounded-full bg-ink/25" />
-            <div className="mt-1.5 h-1.5 w-14 rounded-full bg-ink/10" />
-          </div>
-        </div>
-        <div className="mt-3.5 space-y-2">
-          <div className="h-2 w-full rounded-full bg-ink/10" />
-          <div className="h-2 w-[85%] rounded-full bg-ink/10" />
-          <div className="h-2 w-[60%] rounded-full bg-ink/10" />
-        </div>
-        <div className="mt-4 flex gap-1.5">
-          <span className="rounded-full bg-ink/[0.07] px-2 py-0.5 text-[10px] font-medium text-muted">
-            #Gaming
-          </span>
-          <span className="rounded-full bg-ink/[0.07] px-2 py-0.5 text-[10px] font-medium text-muted">
-            #LateNight
-          </span>
-        </div>
-      </div>
-
-      <div
-        className="cliq-float absolute right-0 top-28 w-[200px] rounded-2xl border border-ink/[0.08] bg-surface/95 p-3.5 shadow-[0_30px_60px_-30px_rgba(0,0,0,1)]"
-        style={{ "--tilt": "5deg", animationDelay: "1.4s" } as CSSProperties}
-      >
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink">
-          <Flame size={13} strokeWidth={2} className="text-[var(--accent-3)]" /> 7-day streak
-        </div>
-        <div className="mt-2.5 flex gap-1">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <span
-              key={i}
-              className={cx("h-1.5 flex-1 rounded-full", i < 6 ? "bg-[var(--accent)]" : "bg-ink/10")}
-            />
-          ))}
-        </div>
-        <p className="mt-2 text-[10px] leading-relaxed text-muted">Keep the chat alive with your Cliq.</p>
-      </div>
-    </div>
-  );
-}
-
+/** First page: brand, one promise, two ways in. */
 function Welcome({ onCreate, onLogin }: { onCreate: () => void; onLogin: () => void }) {
   return (
-    <div>
-      <div className="hidden sm:block">
-        <h1 className="text-[26px] font-semibold tracking-tight text-ink">Get started</h1>
-        <p className="mt-2 text-sm leading-relaxed text-muted [@media(max-height:520px)]:hidden">
-          A calmer place to post photos, videos and thoughts — and to find people who match your vibe.
+    <div className="flex flex-col pt-[7vh] sm:pt-[11vh]">
+      <div className="cliq-rise text-center" style={{ "--delay": "0ms" } as React.CSSProperties}>
+        <Wordmark className="text-[46px]" />
+        <h1 className="mt-6 text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink">
+          Your feed, your crew,
+          <br />
+          <span className="text-muted">your vibe.</span>
+        </h1>
+        <p className="mx-auto mt-3 max-w-[300px] text-[14.5px] leading-relaxed text-muted">
+          Photos, reels and thoughts — and people who actually get you.
         </p>
       </div>
 
-      <div className="sm:mt-7">
+      <div className="cliq-rise mt-9 space-y-3" style={{ "--delay": "120ms" } as React.CSSProperties}>
         <AuthButton type="button" onClick={onCreate}>
-          <UserRound size={16} strokeWidth={2} /> Create account
+          <UserRound size={17} strokeWidth={2} /> Create account
         </AuthButton>
-      </div>
-
-      <p className="mt-4 text-center text-[13px] text-muted">
-        Already have a Cliq?{" "}
         <button
           type="button"
           onClick={onLogin}
-          className={cx("rounded font-semibold text-ink transition-colors hover:text-ink", RING)}
+          className={cx(
+            "h-12 w-full rounded-xl border border-[var(--hairline-strong)] text-[15px] font-semibold text-ink transition active:scale-[0.985]",
+            RING,
+          )}
         >
-          Log in
+          I already have an account
         </button>
-      </p>
+      </div>
 
-      <p className="mt-6 text-center text-[11px] text-faint">Takes about 30 seconds. No email needed.</p>
+      <p className="cliq-rise mt-6 text-center text-[11.5px] leading-relaxed text-faint" style={{ "--delay": "200ms" } as React.CSSProperties}>
+        Takes about 30 seconds · no email needed
+      </p>
+    </div>
+  );
+}
+
+/** Two slow colour pools behind the form; decorative only. */
+function AuthBackdrop() {
+  return (
+    <div aria-hidden className="cliq-auth-glow pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="absolute inset-x-0 top-0 h-[38%] bg-[radial-gradient(90%_100%_at_50%_0%,var(--accent-soft),transparent_72%)]" />
+      <div className="cliq-aurora-a absolute -left-28 top-[4%] h-72 w-72 rounded-full bg-[var(--accent)] opacity-40 blur-[110px]" />
+      <div className="cliq-aurora-b absolute -right-28 bottom-[6%] h-80 w-80 rounded-full bg-[var(--accent-3)] opacity-30 blur-[120px]" />
     </div>
   );
 }

@@ -284,7 +284,7 @@ export function NotificationCenter({
                           className="relative shrink-0 rounded-full"
                           aria-label="Open"
                         >
-                          {n.actor ? <Avatar user={n.actor} size={44} /> : <span className="h-11 w-11 rounded-full bg-ink/10" />}
+                          {n.actor ? <Avatar user={n.actor} size={40} /> : <span className="h-10 w-10 rounded-full bg-ink/10" />}
                           <span
                             className={cx(
                               "absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-black text-ink",

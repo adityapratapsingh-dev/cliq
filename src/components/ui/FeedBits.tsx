@@ -6,13 +6,17 @@ import type { Comment, PublicUser } from "@/types/cliq";
 import { Avatar, IconButton, Spinner } from "@/components/ui/Primitives";
 import { cx, formatCount, censor, timeAgo } from "@/lib/utils";
 
+/**
+ * Inline caption text with #hashtags and @mentions in the accent colour.
+ * Splitting keeps the capture groups, so no text is ever dropped.
+ */
 export function HashtagText({ text }: { text: string }) {
-  const parts = text.split(/(#[\p{L}\p{N}_]+)/gu);
+  const parts = text.split(/(#[\p{L}\p{N}_]+|@[\p{L}\p{N}_.]+)/gu);
   return (
     <span>
       {parts.map((part, i) =>
-        part.startsWith("#") ? (
-          <span key={i} className="cursor-pointer font-medium text-[var(--accent)] hover:underline">
+        part.startsWith("#") || part.startsWith("@") ? (
+          <span key={i} className="font-medium text-[var(--accent)]">
             {part}
           </span>
         ) : (
