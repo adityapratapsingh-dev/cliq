@@ -425,3 +425,19 @@ CSS lives in the "Auth / onboarding" block of `globals.css` (`cliq-shake`,
   its phone header (title + bell + find people); pills are Chats/People/Groups.
   Notification rows collapse consecutive same-actor messages; tapping one
   deep-links via `openChat(actor)`.
+
+## Auth / onboarding (2026-12-21, PR #21)
+`src/components/AuthScreen.tsx` is the whole login flow. `screen` =
+welcome|login|signup, `step` 0..`TOTAL_STEPS-1` (**4**: name+photo, @handle,
+password, vibe), `dir` selects `.cliq-step-forward` / `.cliq-step-back`.
+Invariants that break silently:
+- `stepValid` is a nested ternary that must match the step layout; the 409
+  "handle taken" branch must land on **step 1** (the handle page).
+- The signup form is `flex min-h-[290px] flex-col gap-4` + `mt-auto` on each
+  `AuthButton` so the CTA never moves between pages; a taller page needs a
+  larger min-height.
+- `firstFieldRef` + the `[screen, step]` effect focus the first input of each page.
+Mobile layout: welcome uses `justify-between sm:justify-center` (brand top, CTA in
+thumb reach); the step pages stay centered.
+Playwright: `getByLabel("Password", { exact: true })` (the reveal button shares the
+label) and skip `input[type=file]` when filling the first field.
