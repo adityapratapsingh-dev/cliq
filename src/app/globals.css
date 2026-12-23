@@ -7,30 +7,31 @@
  * small set of semantic action colours. No neon gradients, no background blobs.
  */
 :root {
-  /* Brand accent: Cliq Indigo-Violet (overridable from Settings). */
-  --accent: #4f46e5;
-  --accent-2: #6366f1;
-  --accent-3: #818cf8;
-  --accent-grad: #4f46e5;
-  --accent-soft: rgba(79, 70, 229, 0.16);
+  /* Brand accent: Cliq Indigo (overridable from Settings). Reserved for active
+     states, unread dots and the single primary CTA on a screen. */
+  --accent: #5b5bd6;
+  --accent-2: #6d6de8;
+  --accent-3: #8b8bf5;
+  --accent-grad: #5b5bd6;
+  --accent-soft: rgba(91, 91, 214, 0.14);
 
-  /* Surfaces */
-  --background: #09090b;
-  --surface: #121317;
-  --surface-2: #18181b;
-  --border: #27272a;
+  /* Surfaces: OLED canvas, one elevated step for sheets/inputs. */
+  --background: #000000;
+  --surface: #0c0c0e;
+  --surface-2: #141417;
+  --border: rgba(255, 255, 255, 0.08);
 
   /* Text hierarchy */
-  --foreground: #f4f4f5;
-  --text-2: #a1a1aa;
-  --text-3: #71717a;
+  --foreground: #f5f5f7;
+  --text-2: #8a8a8e;
+  --text-3: #6b6b70;
 
   /* Semantic action colours */
   --like: #ff3040;
-  --up: #10b981;
-  --down: #f59e0b;
-  --unread: #ff3040;
-  --online: #10b981;
+  --up: #34d399;
+  --down: #f5a524;
+  --unread: #5b5bd6;
+  --online: #34d399;
 }
 
 @theme inline {
@@ -38,6 +39,18 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Semantic palette — prefer these over raw hex/zinc in components. */
+  --color-canvas: #000000;
+  --color-surface: #0c0c0e;
+  --color-surface-2: #141417;
+  --color-hairline: rgba(255, 255, 255, 0.08);
+  --color-hairline-strong: rgba(255, 255, 255, 0.14);
+  --color-ink: #f5f5f7;
+  --color-muted: #8a8a8e;
+  --color-faint: #6b6b70;
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
 }
 
 * {
@@ -52,7 +65,10 @@ body {
 
 body {
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  background: var(--bg);
+  background: var(--background);
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 /*
@@ -110,22 +126,6 @@ html {
 }
 .hairline {
   border-color: rgba(255, 255, 255, 0.08);
-}
-
-/* Soft ambient glow behind hero elements — no neon blobs, just a hint of depth. */
-.cliq-ambient {
-  position: relative;
-}
-.cliq-ambient::before {
-  content: "";
-  position: absolute;
-  inset: -40% 10% auto 10%;
-  height: 220px;
-  border-radius: 999px;
-  background: radial-gradient(60% 60% at 50% 50%, rgba(99, 102, 241, 0.18), transparent 70%);
-  filter: blur(40px);
-  pointer-events: none;
-  z-index: -1;
 }
 
 /*
@@ -398,28 +398,35 @@ html {
 @keyframes cliqStepForward {
   from {
     opacity: 0;
-    transform: translateX(22px);
+    transform: translate3d(26px, 0, 0) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 @keyframes cliqStepBack {
   from {
     opacity: 0;
-    transform: translateX(-22px);
+    transform: translate3d(-26px, 0, 0) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
+.cliq-step-forward,
+.cliq-step-back {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
 .cliq-step-forward {
-  animation: cliqStepForward 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-name: cliqStepForward;
 }
 .cliq-step-back {
-  animation: cliqStepBack 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-name: cliqStepBack;
 }
 
 /* Rejected submit: short side-to-side nudge on the error banner. */

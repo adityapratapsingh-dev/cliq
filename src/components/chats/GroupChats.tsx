@@ -64,12 +64,12 @@ export function GroupChats({ onOpenProfile }: { onOpenProfile: (id: string) => v
     <div className="space-y-3 p-4">
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+          <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search groups"
-            className="h-10 w-full rounded-lg border border-[#262626] bg-[#121216] pl-9 pr-3 text-sm text-white outline-none focus:border-zinc-600"
+            className="h-10 w-full rounded-lg border border-hairline bg-surface pl-9 pr-3 text-sm text-white outline-none focus:border-hairline-strong"
           />
         </div>
         <button
@@ -84,7 +84,7 @@ export function GroupChats({ onOpenProfile }: { onOpenProfile: (id: string) => v
       {loading ? (
         <div className="space-y-2">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="flex items-center gap-3 border-b border-[#262626] py-3">
+            <div key={i} className="flex items-center gap-3 border-b border-hairline py-3">
               <Skeleton className="h-11 w-11 rounded-lg" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-3 w-32" />
@@ -108,25 +108,25 @@ export function GroupChats({ onOpenProfile }: { onOpenProfile: (id: string) => v
               key={group.id}
               type="button"
               onClick={() => setOpen(group)}
-              className="flex w-full items-center gap-3 border-b border-[#262626] py-3 text-left transition hover:bg-[#121216]"
+              className="flex w-full items-center gap-3 border-b border-hairline py-3 text-left transition hover:bg-surface"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#121216] text-zinc-300">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-surface text-ink/70">
                 <Users size={20} strokeWidth={1.75} />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="truncate text-sm font-semibold text-white">{group.name}</span>
                   {group.isPublic ? (
-                    <span className="rounded bg-[#121216] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-zinc-400">
+                    <span className="rounded bg-surface px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-muted">
                       Lounge
                     </span>
                   ) : null}
                 </div>
-                <p className="truncate text-xs text-zinc-500">{group.description || "Group chat"}</p>
+                <p className="truncate text-xs text-muted">{group.description || "Group chat"}</p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="text-xs text-zinc-400">{group.memberCount} {group.memberCount === 1 ? "member" : "members"}</p>
-                {group.lastMessageAt ? <p className="text-[10px] text-zinc-600">{timeAgo(group.lastMessageAt)}</p> : null}
+                <p className="text-xs text-muted">{group.memberCount} {group.memberCount === 1 ? "member" : "members"}</p>
+                {group.lastMessageAt ? <p className="text-[10px] text-faint">{timeAgo(group.lastMessageAt)}</p> : null}
               </div>
             </button>
           ))}
@@ -182,7 +182,7 @@ function CreateGroupModal({
   }
 
   const inputClass =
-    "w-full rounded-lg border border-[#262626] bg-[#121216] px-3 text-sm text-white outline-none focus:border-zinc-600";
+    "w-full rounded-lg border border-hairline bg-surface px-3 text-sm text-white outline-none focus:border-hairline-strong";
 
   return (
     <Modal open onClose={onClose} title="New group">
@@ -205,11 +205,11 @@ function CreateGroupModal({
         />
 
         <div>
-          <p className="mb-2 text-xs font-medium text-zinc-500">
+          <p className="mb-2 text-xs font-medium text-muted">
             Invite friends {selected.length > 0 ? `· ${selected.length}` : ""}
           </p>
           {friends.length === 0 ? (
-            <p className="text-xs text-zinc-500">Add some friends first, then invite them here.</p>
+            <p className="text-xs text-muted">Add some friends first, then invite them here.</p>
           ) : (
             <div className="cliq-scroll max-h-56 space-y-1 overflow-y-auto">
               {friends.map((friend) => {
@@ -219,14 +219,14 @@ function CreateGroupModal({
                     key={friend.id}
                     type="button"
                     onClick={() => toggle(friend.id)}
-                    className={cx("flex w-full items-center gap-3 rounded-lg p-2 text-left transition", on ? "bg-[#121216]" : "hover:bg-[#121216]")}
+                    className={cx("flex w-full items-center gap-3 rounded-lg p-2 text-left transition", on ? "bg-surface" : "hover:bg-surface")}
                   >
                     <Avatar user={friend} size={36} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-zinc-200">{friend.displayName}</p>
-                      <p className="truncate text-xs text-zinc-500">@{friend.username}</p>
+                      <p className="truncate text-sm font-medium text-ink/90">{friend.displayName}</p>
+                      <p className="truncate text-xs text-muted">@{friend.username}</p>
                     </div>
-                    {on ? <Check size={16} className="text-[#4f46e5]" strokeWidth={2.5} /> : null}
+                    {on ? <Check size={16} className="text-[var(--accent)]" strokeWidth={2.5} /> : null}
                   </button>
                 );
               })}
@@ -341,22 +341,22 @@ function GroupRoom({
 
   return (
     /* On phones a lounge is a pushed page, exactly like a DM. */
-    <div className="cliq-page flex h-full min-h-0 flex-col max-md:fixed max-md:inset-0 max-md:z-50 max-md:h-dvh max-md:bg-[#09090b]">
-      <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-[#262626] px-4">
+    <div className="cliq-page flex h-full min-h-0 flex-col max-md:fixed max-md:inset-0 max-md:z-50 max-md:h-dvh max-md:bg-canvas">
+      <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-hairline px-4">
         <button
           type="button"
           onClick={closeRoom}
           aria-label="Back"
-          className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-200 transition active:scale-90"
+          className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink/90 transition active:scale-90"
         >
           <ArrowLeft size={22} strokeWidth={1.75} />
         </button>
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#121216] text-zinc-300">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-surface text-ink/70">
           <Users size={20} strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">{group.name}</p>
-          <p className="truncate text-xs text-zinc-500">
+          <p className="truncate text-xs text-muted">
             {group.memberCount} {group.memberCount === 1 ? "member" : "members"} · {group.isPublic ? "Public lounge" : "Private group"}
           </p>
         </div>
@@ -364,13 +364,13 @@ function GroupRoom({
 
       <div ref={feedRef} className="cliq-scroll flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {loading ? (
-          <div className="flex items-center justify-center py-10 text-xs text-zinc-500">
+          <div className="flex items-center justify-center py-10 text-xs text-muted">
             <Spinner /> <span className="ml-2">Loading the room...</span>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
             <Users size={28} strokeWidth={1.5} className="text-zinc-700" />
-            <p className="text-sm text-zinc-500">Be the first to say something in {group.name}.</p>
+            <p className="text-sm text-muted">Be the first to say something in {group.name}.</p>
           </div>
         ) : (
           messages.map((msg) => {
@@ -384,12 +384,12 @@ function GroupRoom({
                 ) : null}
                 <div className={cx("max-w-[78%]", mine && "items-end")}>
                   {!mine && msg.sender ? (
-                    <p className="mb-0.5 ml-1 text-[10px] font-medium text-zinc-500">@{msg.sender.username}</p>
+                    <p className="mb-0.5 ml-1 text-[10px] font-medium text-muted">@{msg.sender.username}</p>
                   ) : null}
                   <div
                     className={cx(
                       "group relative rounded-[20px] px-4 py-2.5 text-sm",
-                      mine ? "bg-[#4f46e5] text-white" : "bg-white/10 text-[#f5f5f5]",
+                      mine ? "bg-[var(--accent)] text-white" : "bg-white/10 text-[#f5f5f5]",
                     )}
                   >
                     {msg.mediaUrl ? (
@@ -397,7 +397,7 @@ function GroupRoom({
                       <img src={msg.mediaUrl} alt="" className="mb-1.5 max-h-56 rounded-xl object-cover"  loading="lazy" decoding="async" />
                     ) : null}
                     {msg.content ? <p className="whitespace-pre-wrap break-words">{msg.content}</p> : null}
-                    <span className={cx("mt-0.5 block text-[9px]", mine ? "text-white/60" : "text-zinc-500")}>
+                    <span className={cx("mt-0.5 block text-[9px]", mine ? "text-white/60" : "text-muted")}>
                       {clockTime(msg.createdAt)}
                     </span>
 
@@ -410,19 +410,19 @@ function GroupRoom({
                         mine ? "left-1" : "right-1",
                       )}
                     >
-                      <span className="grid h-6 w-6 place-items-center rounded-full border border-zinc-700 bg-[#121216] text-zinc-300">
+                      <span className="grid h-6 w-6 place-items-center rounded-full border border-hairline-strong bg-surface text-ink/70">
                         <Heart size={12} strokeWidth={1.75} />
                       </span>
                     </button>
 
                     {reactFor === msg.id ? (
-                      <div className={cx("absolute -top-10 z-10 flex gap-0.5 rounded-full border border-zinc-700 bg-[#121216] p-1 shadow-xl", mine ? "right-0" : "left-0")}>
+                      <div className={cx("absolute -top-10 z-10 flex gap-0.5 rounded-full border border-hairline-strong bg-surface p-1 shadow-xl", mine ? "right-0" : "left-0")}>
                         {MESSAGE_REACTIONS.map((emoji) => (
                           <button
                             key={emoji}
                             type="button"
                             onClick={() => void react(msg.id, emoji)}
-                            className="grid h-7 w-7 place-items-center rounded-full text-sm transition hover:bg-zinc-800"
+                            className="grid h-7 w-7 place-items-center rounded-full text-sm transition hover:bg-white/10"
                           >
                             {emoji}
                           </button>
@@ -440,7 +440,7 @@ function GroupRoom({
                           onClick={() => void react(msg.id, r.emoji)}
                           className={cx(
                             "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium transition",
-                            r.mine ? "bg-[#ff3040]/15 text-[#ff3040]" : "bg-white/10 text-zinc-400",
+                            r.mine ? "bg-[var(--like)]/15 text-[var(--like)]" : "bg-white/10 text-muted",
                           )}
                         >
                           {r.emoji} {r.count}
@@ -455,7 +455,7 @@ function GroupRoom({
         )}
       </div>
 
-      <div className="flex items-center gap-3 border-t border-[#262626] p-4">
+      <div className="flex items-center gap-3 border-t border-hairline p-4">
         <input
           ref={fileRef}
           type="file"
@@ -472,11 +472,11 @@ function GroupRoom({
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
           aria-label="Attach photo"
-          className="shrink-0 text-zinc-400 transition hover:text-white disabled:opacity-40"
+          className="shrink-0 text-muted transition hover:text-white disabled:opacity-40"
         >
           {uploading ? <Spinner className="h-4 w-4" /> : <ImageIcon size={20} strokeWidth={1.75} />}
         </button>
-        <div className="flex flex-1 items-center gap-3 rounded-full border border-[#262626] bg-[#121216] px-4 py-2.5">
+        <div className="flex flex-1 items-center gap-3 rounded-full border border-hairline bg-surface px-4 py-2.5">
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -487,7 +487,7 @@ function GroupRoom({
               }
             }}
             placeholder={`Message ${group.name}...`}
-            className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-500"
+            className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-muted"
           />
           {draft.trim() ? (
             <button
@@ -495,7 +495,7 @@ function GroupRoom({
               onClick={() => void send()}
               disabled={sending}
               aria-label="Send"
-              className="text-sm font-semibold text-[#4f46e5] transition hover:text-white disabled:opacity-40"
+              className="text-sm font-semibold text-[var(--accent)] transition hover:text-white disabled:opacity-40"
             >
               Send
             </button>

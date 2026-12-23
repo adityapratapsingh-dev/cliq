@@ -16,7 +16,7 @@ type FeedMode = "forYou" | "following";
  * the 68px bottom-nav gutter that `main` reserves. Desktop: a centred 9:16 card.
  */
 const SHELL =
-  "h-[calc(100dvh-7.75rem)] w-full md:aspect-[9/16] md:h-[calc(100dvh-7.5rem)] md:max-h-[860px] md:w-auto md:rounded-2xl md:border md:border-[#262626]";
+  "h-[calc(100dvh-7.75rem)] w-full md:aspect-[9/16] md:h-[calc(100dvh-7.5rem)] md:max-h-[860px] md:w-auto md:rounded-2xl md:border md:border-hairline";
 
 /**
  * Vertical 9:16 Reels player.

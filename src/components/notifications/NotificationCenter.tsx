@@ -26,7 +26,7 @@ type Filter = "all" | "likes" | "comments" | "cliqs";
 function badgeFor(kind: NotificationKind) {
   switch (kind) {
     case "like":
-      return { icon: <Heart size={11} className="fill-current" />, className: "bg-[#ff3040]" };
+      return { icon: <Heart size={11} className="fill-current" />, className: "bg-[var(--like)]" };
     case "dislike":
       return { icon: <Heart size={11} className="fill-current" />, className: "bg-[#f59e0b]" };
     case "upgrade":
@@ -35,11 +35,11 @@ function badgeFor(kind: NotificationKind) {
       return { icon: <Rocket size={11} className="rotate-180" />, className: "bg-[#f59e0b]" };
     case "comment":
     case "reply":
-      return { icon: <MessageCircle size={11} />, className: "bg-[#4f46e5]" };
+      return { icon: <MessageCircle size={11} />, className: "bg-[var(--accent)]" };
     case "friend_request":
     case "friend_accept":
     case "cliqup":
-      return { icon: <UserPlus size={11} />, className: "bg-[#4f46e5]" };
+      return { icon: <UserPlus size={11} />, className: "bg-[var(--accent)]" };
     default:
       return { icon: <MessageSquare size={11} />, className: "bg-zinc-600" };
   }
@@ -182,21 +182,21 @@ export function NotificationCenter({
         role="dialog"
         aria-label="Notifications"
         onClick={(e) => e.stopPropagation()}
-        className="cliq-notif pb-safe absolute inset-0 flex h-dvh flex-col overflow-hidden bg-[#09090b] md:inset-auto md:left-[calc(var(--rail-w,68px)+10px)] md:top-3 md:h-auto md:max-h-[min(640px,calc(100dvh-24px))] md:w-[380px] md:rounded-2xl md:border md:border-[#262626] md:bg-[#121212] md:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)]"
+        className="cliq-notif pb-safe absolute inset-0 flex h-dvh flex-col overflow-hidden bg-canvas md:inset-auto md:left-[calc(var(--rail-w,68px)+10px)] md:top-3 md:h-auto md:max-h-[min(640px,calc(100dvh-24px))] md:w-[380px] md:rounded-2xl md:border md:border-hairline md:bg-surface md:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)]"
       >
-        <div className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[#262626] px-4">
+        <div className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-hairline px-4">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={closePage}
               aria-label="Back"
-              className="-ml-2 grid h-9 w-9 place-items-center rounded-full text-zinc-300 transition active:scale-90 md:hidden"
+              className="-ml-2 grid h-9 w-9 place-items-center rounded-full text-ink/70 transition active:scale-90 md:hidden"
             >
               <ArrowLeft size={20} strokeWidth={1.75} />
             </button>
             <p className="text-[15px] font-semibold text-white">Notifications</p>
             {counts.notifications > 0 ? (
-              <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[11px] font-bold text-white">
+              <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--accent)] px-1 text-[11px] font-bold text-white">
                 {counts.notifications > 9 ? "9+" : counts.notifications}
               </span>
             ) : null}
@@ -209,7 +209,7 @@ export function NotificationCenter({
               title={pushOn ? "Notifications on" : "Enable notifications"}
               className={cx(
                 "grid h-8 w-8 place-items-center rounded-full transition",
-                pushOn ? "text-[#4f46e5]" : "text-zinc-500 hover:text-zinc-200",
+                pushOn ? "text-[var(--accent)]" : "text-muted hover:text-ink/90",
               )}
             >
               {pushOn ? <BellRing size={18} strokeWidth={1.75} /> : <Bell size={18} strokeWidth={1.75} />}
@@ -218,7 +218,7 @@ export function NotificationCenter({
               type="button"
               onClick={() => void markRead()}
               disabled={counts.notifications === 0}
-              className="rounded-lg px-2 py-1 text-[11px] font-semibold text-[#4f46e5] transition hover:text-white disabled:opacity-40"
+              className="rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--accent)] transition hover:text-white disabled:opacity-40"
             >
               Mark all read
             </button>
@@ -226,14 +226,14 @@ export function NotificationCenter({
               type="button"
               onClick={closePage}
               aria-label="Close"
-              className="hidden h-8 w-8 place-items-center rounded-full text-zinc-500 transition hover:bg-white/5 hover:text-zinc-200 md:grid"
+              className="hidden h-8 w-8 place-items-center rounded-full text-muted transition hover:bg-white/5 hover:text-ink/90 md:grid"
             >
               <X size={18} />
             </button>
           </div>
         </div>
 
-        <div className="no-scrollbar flex shrink-0 gap-2 border-b border-[#262626] px-3 py-2">
+        <div className="no-scrollbar flex shrink-0 gap-2 border-b border-hairline px-3 py-2">
           {tabs.map(({ key, label }) => (
             <button
               key={key}
@@ -241,7 +241,7 @@ export function NotificationCenter({
               onClick={() => setFilter(key)}
               className={cx(
                 "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition",
-                filter === key ? "bg-white text-black" : "bg-[#121216] text-zinc-400 hover:text-zinc-100",
+                filter === key ? "bg-white text-black" : "bg-surface text-muted hover:text-ink",
               )}
             >
               {label}
@@ -251,11 +251,11 @@ export function NotificationCenter({
 
         <div className="cliq-scroll flex-1 overflow-y-auto p-2">
           {isLoading && notifications.length === 0 ? (
-            <p className="flex items-center gap-2 px-3 py-8 text-xs text-zinc-500">
+            <p className="flex items-center gap-2 px-3 py-8 text-xs text-muted">
               <Spinner /> Loading...
             </p>
           ) : filtered.length === 0 ? (
-            <p className="px-3 py-10 text-center text-sm text-zinc-500">
+            <p className="px-3 py-10 text-center text-sm text-muted">
               No activity yet.
               <br />
               Likes, comments and follows will land here.
@@ -264,7 +264,7 @@ export function NotificationCenter({
             (["new", "today", "earlier"] as const).map((bucket) =>
               groups[bucket].length === 0 ? null : (
                 <div key={bucket} className="mb-1">
-                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
                     {bucket === "new" ? "New" : bucket === "today" ? "Today" : "Earlier"}
                   </p>
                   {groups[bucket].map((n) => {
@@ -274,8 +274,8 @@ export function NotificationCenter({
                       <div
                         key={n.id}
                         className={cx(
-                          "flex items-center gap-3 rounded-lg p-2.5 transition hover:bg-zinc-900",
-                          !n.isRead && "bg-[#121216]",
+                          "flex items-center gap-3 rounded-lg p-2.5 transition hover:bg-white/[0.04]",
+                          !n.isRead && "bg-surface",
                         )}
                       >
                         <button
@@ -284,7 +284,7 @@ export function NotificationCenter({
                           className="relative shrink-0 rounded-full"
                           aria-label="Open"
                         >
-                          {n.actor ? <Avatar user={n.actor} size={44} /> : <span className="h-11 w-11 rounded-full bg-zinc-800" />}
+                          {n.actor ? <Avatar user={n.actor} size={44} /> : <span className="h-11 w-11 rounded-full bg-white/10" />}
                           <span
                             className={cx(
                               "absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-black text-white",
@@ -296,11 +296,11 @@ export function NotificationCenter({
                         </button>
 
                         <button type="button" onClick={() => void openNotification(n)} className="min-w-0 flex-1 text-left">
-                          <span className="line-clamp-2 block text-sm leading-snug text-zinc-200">
+                          <span className="line-clamp-2 block text-sm leading-snug text-ink/90">
                             <span className="font-semibold text-white">@{n.actor?.username ?? "someone"}</span>{" "}
                             {n.count && n.count > 1 ? `sent you ${n.count} messages` : n.text}
                           </span>
-                          <span className="mt-0.5 block text-xs text-zinc-500">{relativeTime(n.createdAt)}</span>
+                          <span className="mt-0.5 block text-xs text-muted">{relativeTime(n.createdAt)}</span>
                         </button>
 
                         {isCliq && n.actor ? (
@@ -308,7 +308,7 @@ export function NotificationCenter({
                             type="button"
                             onClick={() => void cliqBack(n)}
                             disabled={busyId === n.id}
-                            className="shrink-0 rounded-lg bg-[#4f46e5] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#6366f1] disabled:opacity-50"
+                            className="shrink-0 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-2)] disabled:opacity-50"
                           >
                             {busyId === n.id ? <Spinner className="h-3 w-3" /> : "Follow"}
                           </button>
@@ -331,8 +331,8 @@ export function NotificationCenter({
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={n.post.mediaUrl} alt="" className="h-11 w-11 rounded-md object-cover"  loading="lazy" decoding="async" />
                             ) : (
-                              <span className="grid h-11 w-11 place-items-center rounded-md border border-[#262626] p-1">
-                                <span className="line-clamp-2 text-[8px] leading-tight text-zinc-500">
+                              <span className="grid h-11 w-11 place-items-center rounded-md border border-hairline p-1">
+                                <span className="line-clamp-2 text-[8px] leading-tight text-muted">
                                   {n.post.content || "post"}
                                 </span>
                               </span>

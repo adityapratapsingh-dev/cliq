@@ -2,7 +2,12 @@
 
 import { useMemo } from "react";
 import useSWR from "swr";
-import { MessageSquare, Search, TrendingUp } from "lucide-react";
+import {
+  Hand,
+  MessageSquare,
+  Search,
+  TrendingUp,
+} from "lucide-react";
 import { useCliq } from "@/components/CliqProvider";
 import { swrFetcher } from "@/lib/api-client";
 import { Avatar } from "@/components/ui/Primitives";
@@ -77,27 +82,27 @@ export function RightSidebar({
       <button
         type="button"
         onClick={onOpenSearch}
-        className="flex w-full items-center gap-2 rounded-full border border-[#262626] bg-[#121212] px-4 py-2 text-sm text-zinc-500 transition hover:border-zinc-700"
+        className="flex w-full items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-sm text-muted transition hover:border-hairline-strong"
       >
         <Search size={16} strokeWidth={1.75} />
         <span>Search</span>
       </button>
 
       {/* People to Cliq With */}
-      <section className="rounded-2xl border border-[#262626] bg-[#121212] p-4">
+      <section className="rounded-2xl border border-hairline bg-surface p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-zinc-100">People to Cliq With</h2>
+          <h2 className="text-sm font-semibold text-ink">People to Cliq With</h2>
           <button
             type="button"
             onClick={onOpenSearch}
-            className="text-xs font-semibold text-zinc-500 transition hover:text-zinc-200"
+            className="text-xs font-semibold text-muted transition hover:text-ink/90"
           >
             See all
           </button>
         </div>
         <ul className="mt-3">
           {people.length === 0 ? (
-            <li className="py-3 text-xs text-zinc-500">No suggestions yet — invite a friend to Cliq.</li>
+            <li className="py-3 text-xs text-muted">No suggestions yet — invite a friend to Cliq.</li>
           ) : (
             people.map(({ person, matching, percent }) => {
               const following = followingIds.includes(person.id);
@@ -115,39 +120,39 @@ export function RightSidebar({
                     <button
                       type="button"
                       onClick={() => onOpenProfile(person.id)}
-                      className="block w-full truncate text-left text-sm font-semibold text-zinc-100"
+                      className="block w-full truncate text-left text-sm font-semibold text-ink"
                     >
                       @{person.username}
                     </button>
                     {matching.length > 0 ? (
                       <>
                         <span className="mt-0.5 flex flex-wrap items-center gap-1">
-                          <span className="text-[10px] font-bold text-indigo-300">✨ Matches:</span>
+                          <span className="text-[10px] font-medium text-muted">Shared:</span>
                           {matching.slice(0, 3).map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-full border border-indigo-500/40 bg-indigo-500/15 px-1.5 py-0.5 text-[9px] font-bold text-indigo-200 shadow-sm shadow-indigo-500/20"
+                              className="rounded-full border border-hairline px-1.5 py-0.5 text-[9px] font-medium text-ink/70"
                             >
                               #{tag}
                             </span>
                           ))}
                         </span>
-                        <span className="mt-0.5 block text-[10px] tabular-nums text-zinc-500">
+                        <span className="mt-0.5 block text-[10px] tabular-nums text-muted">
                           {percent}% vibe match
                         </span>
                       </>
                     ) : (
-                      <span className="block truncate text-[11px] text-zinc-500">{person.displayName}</span>
+                      <span className="block truncate text-[11px] text-muted">{person.displayName}</span>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => toggleFollow(person.id)}
                     className={cx(
-                      "shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition",
+                      "h-8 shrink-0 rounded-full px-3 text-[11px] font-semibold transition-transform duration-150 active:scale-95",
                       following
-                        ? "border border-[#262626] text-zinc-400 hover:text-zinc-200"
-                        : "bg-indigo-600 text-white shadow-sm shadow-indigo-500/20 hover:bg-indigo-500",
+                        ? "border border-hairline text-muted hover:text-ink/90"
+                        : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)]",
                     )}
                   >
                     {following ? "Following" : "Cliq Up"}
@@ -160,9 +165,9 @@ export function RightSidebar({
       </section>
 
       {/* Trending on Cliq */}
-      <section className="rounded-2xl border border-[#262626] bg-[#121212] p-4">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-          <TrendingUp size={15} strokeWidth={2} className="text-indigo-400" /> Trending on Cliq
+      <section className="rounded-2xl border border-hairline bg-surface p-4">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <TrendingUp size={15} strokeWidth={1.75} className="text-muted" /> Trending on Cliq
         </h2>
         <ul className="mt-2">
           {trends.map((trend) => (
@@ -177,13 +182,13 @@ export function RightSidebar({
                   }
                   setSearch(trend.label);
                 }}
-                className="flex w-full items-center justify-between rounded-lg px-2 py-2 text-left transition hover:bg-zinc-800/60"
+                className="flex w-full items-center justify-between rounded-lg px-2 py-2 text-left transition hover:bg-white/10/60"
               >
-                <span className="text-sm font-semibold text-zinc-200">{trend.label}</span>
+                <span className="text-sm font-semibold text-ink/90">{trend.label}</span>
                 {trend.count === 0 ? (
-                  <span className="text-[10px] font-bold text-indigo-300">Be first to post →</span>
+                  <span className="text-[10px] font-medium text-faint">Be first to post →</span>
                 ) : (
-                  <span className="text-[11px] tabular-nums text-zinc-500">
+                  <span className="text-[11px] tabular-nums text-muted">
                     {trend.count} {trend.count === 1 ? "post" : "posts"}
                   </span>
                 )}
@@ -194,10 +199,10 @@ export function RightSidebar({
       </section>
 
       {/* Online in Your Cliq */}
-      <section className="rounded-2xl border border-[#262626] bg-[#121212] p-4">
-        <h2 className="text-sm font-semibold text-zinc-100">Online in Your Cliq</h2>
+      <section className="rounded-2xl border border-hairline bg-surface p-4">
+        <h2 className="text-sm font-semibold text-ink">Online in Your Cliq</h2>
         {friends.length === 0 ? (
-          <p className="mt-2 text-xs text-zinc-500">Follow people to see them here for quick chats.</p>
+          <p className="mt-2 text-xs text-muted">Follow people to see them here for quick chats.</p>
         ) : (
           <div className="mt-3 flex flex-wrap gap-3">
             {friends.map((person) => (
@@ -210,11 +215,11 @@ export function RightSidebar({
                 >
                 <span className="relative">
                   <Avatar user={person} size={44} online />
-                  <span className="absolute -bottom-1 left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-full bg-zinc-900 px-1.5 py-0.5 text-[9px] font-bold text-zinc-200 ring-1 ring-zinc-700 group-hover:flex">
+                  <span className="absolute -bottom-1 left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-full bg-surface-2 px-1.5 py-0.5 text-[9px] font-bold text-ink/90 ring-1 ring-zinc-700 group-hover:flex">
                     <MessageSquare size={9} /> DM
                   </span>
                 </span>
-                  <span className="w-12 truncate text-center text-[10px] text-zinc-500">{person.username}</span>
+                  <span className="w-12 truncate text-center text-[10px] text-muted">{person.username}</span>
                 </button>
                 {/* One-tap wave: sends a friendly hello without opening the thread. */}
                 <button
@@ -223,14 +228,14 @@ export function RightSidebar({
                   onClick={async () => {
                     try {
                       await sendWave(person.id);
-                      toast(`Waved at @${person.username} 👋`, "success");
+                      toast(`Waved at @${person.username}`, "success");
                     } catch {
                       toast("Could not send the wave — try again.", "danger");
                     }
                   }}
-                  className="rounded-full border border-[#262626] px-2 py-0.5 text-[9px] font-bold text-zinc-400 transition hover:border-indigo-500 hover:text-zinc-100"
+                  className="inline-flex items-center gap-1 rounded-full border border-hairline px-2 py-1 text-[10px] font-medium text-muted transition-colors duration-150 hover:border-hairline-strong hover:text-ink active:scale-95"
                 >
-                  👋 Wave
+                  <Hand size={11} strokeWidth={1.75} /> Wave
                 </button>
               </div>
             ))}
@@ -238,10 +243,10 @@ export function RightSidebar({
         )}
       </section>
 
-      <p className="px-1 text-[11px] leading-relaxed text-zinc-600">
+      <p className="px-1 text-[11px] leading-relaxed text-faint">
         About · Help · Press · API · Jobs · Privacy · Terms
       </p>
-      <p className="px-1 pb-6 text-[11px] text-zinc-600">© 2026 Cliq</p>
+      <p className="px-1 pb-6 text-[11px] text-faint">© 2026 Cliq</p>
     </aside>
   );
 }

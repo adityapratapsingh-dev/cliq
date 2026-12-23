@@ -48,7 +48,7 @@ export function ActivityPill({ onOpen }: { onOpen: () => void }) {
         setVisible(false);
         onOpen();
       }}
-      className="cliq-pop absolute right-0 top-12 z-50 flex items-center gap-2.5 rounded-2xl border border-[#262626] bg-[#121212] px-3 py-2 shadow-2xl transition hover:border-[var(--accent)]"
+      className="cliq-pop absolute right-0 top-12 z-50 flex items-center gap-2.5 rounded-2xl border border-hairline bg-surface px-3 py-2 shadow-2xl transition hover:border-[var(--accent)]"
     >
       {items.map((item, index) => (
         <span key={index} className={cx("inline-flex items-center gap-1 text-[11px] font-bold", item.className)}>
@@ -56,7 +56,7 @@ export function ActivityPill({ onOpen }: { onOpen: () => void }) {
           {item.count}
         </span>
       ))}
-      <span className="ml-1 border-l border-zinc-700/70 pl-2 text-[10px] font-semibold text-zinc-400">
+      <span className="ml-1 border-l border-hairline-strong/70 pl-2 text-[10px] font-semibold text-muted">
         New activity
       </span>
     </button>

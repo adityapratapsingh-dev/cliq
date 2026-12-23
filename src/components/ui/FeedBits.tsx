@@ -12,7 +12,7 @@ export function HashtagText({ text }: { text: string }) {
     <span>
       {parts.map((part, i) =>
         part.startsWith("#") ? (
-          <span key={i} className="cursor-pointer font-medium text-[#4f46e5] hover:underline">
+          <span key={i} className="cursor-pointer font-medium text-[var(--accent)] hover:underline">
             {part}
           </span>
         ) : (
@@ -42,14 +42,14 @@ export function CommentThread({
 
   if (loading) {
     return (
-      <p className="flex items-center gap-2 px-1 py-3 text-xs text-zinc-500">
+      <p className="flex items-center gap-2 px-1 py-3 text-xs text-muted">
         <Spinner /> Loading comments...
       </p>
     );
   }
 
   if (comments.length === 0) {
-    return <p className="px-1 py-3 text-xs text-zinc-500">No comments yet. Start the conversation.</p>;
+    return <p className="px-1 py-3 text-xs text-muted">No comments yet. Start the conversation.</p>;
   }
 
   async function submitReply(parentId: string) {
@@ -65,20 +65,20 @@ export function CommentThread({
   }
 
   const renderComment = (comment: Comment, depth = 0): ReactNode => (
-    <div key={comment.id} className={cx("space-y-2", depth > 0 && "ml-6 border-l border-[#262626] pl-3")}>
+    <div key={comment.id} className={cx("space-y-2", depth > 0 && "ml-6 border-l border-hairline pl-3")}>
       <div className="flex items-start gap-2.5">
         {comment.author ? (
           <Avatar user={comment.author} size={depth > 0 ? 26 : 30} />
         ) : (
-          <span className="h-7 w-7 rounded-full bg-zinc-800" />
+          <span className="h-7 w-7 rounded-full bg-white/10" />
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 text-xs">
-            <span className="font-semibold text-zinc-200">{comment.author?.displayName ?? "Cliq User"}</span>
-            <span className="text-zinc-500">@{comment.author?.username ?? "unknown"}</span>
-            <span className="text-zinc-600">· {timeAgo(comment.createdAt)}</span>
+            <span className="font-semibold text-ink/90">{comment.author?.displayName ?? "Cliq User"}</span>
+            <span className="text-muted">@{comment.author?.username ?? "unknown"}</span>
+            <span className="text-faint">· {timeAgo(comment.createdAt)}</span>
           </div>
-          <p className="mt-0.5 text-sm text-zinc-300">
+          <p className="mt-0.5 text-sm text-ink/70">
             <HashtagText text={censor(comment.content, toxicFilter)} />
           </p>
           {canInteract ? (
@@ -101,13 +101,13 @@ export function CommentThread({
                   if (e.key === "Enter") void submitReply(comment.id);
                 }}
                 placeholder="Write a reply..."
-                className="min-w-0 flex-1 rounded-lg border border-[#262626] bg-[#121216] px-3 py-1.5 text-xs text-zinc-100 outline-none focus:border-zinc-600"
+                className="min-w-0 flex-1 rounded-lg border border-hairline bg-surface px-3 py-1.5 text-xs text-ink outline-none focus:border-hairline-strong"
               />
               <button
                 type="button"
                 onClick={() => void submitReply(comment.id)}
                 disabled={sending || !replyText.trim()}
-                className="rounded-lg bg-[#4f46e5] p-1.5 text-white disabled:opacity-40"
+                className="rounded-lg bg-[var(--accent)] p-1.5 text-white disabled:opacity-40"
                 aria-label="Send reply"
               >
                 {sending ? <Spinner /> : <Send size={13} />}
@@ -140,15 +140,15 @@ export function VoteBar({
   size?: "sm" | "md";
 }) {
   return (
-    <div className="inline-flex items-center rounded-full border border-[#262626] bg-[#121216]">
+    <div className="inline-flex items-center rounded-full border border-hairline">
       <button
         type="button"
         onClick={onUp}
         disabled={disabled}
         aria-label="Upgrade"
         className={cx(
-          "grid place-items-center rounded-full p-1.5 transition disabled:opacity-40",
-          vote === "up" ? "text-[#10b981]" : "text-zinc-500 hover:text-[#10b981]",
+          "grid h-9 w-9 place-items-center rounded-full transition-colors duration-150 disabled:opacity-40",
+          vote === "up" ? "text-[var(--up)]" : "text-muted hover:text-[var(--up)]",
         )}
       >
         <ArrowUp size={size === "sm" ? 14 : 16} className={vote === "up" ? "fill-current" : ""} />
@@ -157,7 +157,7 @@ export function VoteBar({
         className={cx(
           "min-w-6 text-center font-semibold tabular-nums",
           size === "sm" ? "text-xs" : "text-sm",
-          vote === "up" ? "text-[#10b981]" : vote === "down" ? "text-[#f59e0b]" : "text-zinc-300",
+          vote === "up" ? "text-[var(--up)]" : vote === "down" ? "text-[var(--down)]" : "text-ink/70",
         )}
       >
         {formatCount(score)}
@@ -168,8 +168,8 @@ export function VoteBar({
         disabled={disabled}
         aria-label="Downgrade"
         className={cx(
-          "grid place-items-center rounded-full p-1.5 transition disabled:opacity-40",
-          vote === "down" ? "text-[#f59e0b]" : "text-zinc-500 hover:text-[#f59e0b]",
+          "grid h-9 w-9 place-items-center rounded-full transition-colors duration-150 disabled:opacity-40",
+          vote === "down" ? "text-[var(--down)]" : "text-muted hover:text-[var(--down)]",
         )}
       >
         <ArrowDown size={size === "sm" ? 14 : 16} className={vote === "down" ? "fill-current" : ""} />
@@ -225,10 +225,10 @@ export function AuthorLine({ user, meta }: { user: PublicUser | null; meta: stri
   return (
     <div className="min-w-0 flex-1">
       <div className="flex items-center gap-1.5">
-        <span className="truncate text-sm font-semibold text-zinc-100">{user?.displayName ?? "Cliq User"}</span>
-        <span className="truncate text-xs text-zinc-500">@{user?.username ?? "unknown"}</span>
+        <span className="truncate text-sm font-semibold text-ink">{user?.displayName ?? "Cliq User"}</span>
+        <span className="truncate text-xs text-muted">@{user?.username ?? "unknown"}</span>
       </div>
-      <p className="truncate text-xs text-zinc-500">{meta}</p>
+      <p className="truncate text-xs text-muted">{meta}</p>
     </div>
   );
 }

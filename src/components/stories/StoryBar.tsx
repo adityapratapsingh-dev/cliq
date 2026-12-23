@@ -99,7 +99,7 @@ export function StoryBar({
             ))}
 
       {!loading && groups.length <= 1 ? (
-        <div className="flex items-center pr-2 text-[11px] leading-tight text-zinc-600">
+        <div className="flex items-center pr-2 text-[11px] leading-tight text-faint">
           Friends&apos; stories appear
           <br />
           here for 24 hours.
@@ -130,21 +130,22 @@ function StoryRing({
   onOpen: () => void;
   onAdd?: () => void;
 }) {
-  const ringClass = mine
-    ? hasStory
-      ? "bg-gradient-to-tr from-indigo-500 to-violet-400 p-[2.5px]"
-      : "border-2 border-dashed border-zinc-700"
-    : viewed
-      ? "bg-zinc-700 p-[2.5px]"
-      : "bg-gradient-to-tr from-indigo-500 via-violet-500 to-rose-500 p-[2.5px]";
+  // Unseen: a thin accent ring. Seen: a quiet hairline. Yours with nothing
+  // live: an empty hairline that reads as "add".
+  const ringClass = (mine ? hasStory : !viewed)
+    ? "ring-[1.5px] ring-[var(--accent)]"
+    : "ring-1 ring-white/12";
 
   return (
     <div className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
       <button type="button" onClick={onOpen} className="relative transition active:scale-95" aria-label={label}>
-        <span className={cx("grid h-[64px] w-[64px] place-items-center rounded-full", ringClass)}>
-          <span className="grid h-full w-full place-items-center rounded-full bg-[#09090b] p-[2px]">
-            <Avatar user={user} size={54} />
-          </span>
+        <span
+          className={cx(
+            "grid h-14 w-14 place-items-center rounded-full ring-offset-2 ring-offset-canvas transition-shadow duration-200",
+            ringClass,
+          )}
+        >
+          <Avatar user={user} size={56} />
         </span>
         {mine ? (
           <span
@@ -161,18 +162,18 @@ function StoryRing({
                 onAdd?.();
               }
             }}
-            className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full border-2 border-[#09090b] bg-indigo-600 text-white transition hover:bg-indigo-500"
+            className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full border-2 border-canvas bg-[var(--accent)] text-white transition-transform duration-150 hover:bg-[var(--accent-2)] active:scale-90"
           >
             <Plus size={13} strokeWidth={3} />
           </span>
         ) : count && count > 1 ? (
-          <span className="absolute -bottom-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-[#09090b] bg-zinc-800 px-1 text-[10px] font-bold text-zinc-200">
+          <span className="absolute -bottom-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-canvas bg-white/10 px-1 text-[10px] font-semibold tabular-nums text-ink/90">
             {count}
           </span>
         ) : null}
       </button>
-      <span className="max-w-full truncate text-[10px] font-semibold text-zinc-400">{label}</span>
-      {ago ? <span className="text-[9px] text-zinc-600">{ago}</span> : null}
+      <span className="max-w-full truncate text-[11px] font-medium text-muted">{label}</span>
+      {ago ? <span className="text-[10px] text-faint">{ago}</span> : null}
     </div>
   );
 }

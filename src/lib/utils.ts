@@ -107,10 +107,10 @@ export function meshGradient(seed: string): string {
   const hue2 = (hue + 55) % 360;
   const hue3 = (hue + 190) % 360;
   return [
-    `radial-gradient(at 18% 20%, hsl(${hue} 46% 30% / 0.9) 0px, transparent 55%)`,
-    `radial-gradient(at 82% 16%, hsl(${hue2} 42% 26% / 0.8) 0px, transparent 52%)`,
-    `radial-gradient(at 72% 86%, hsl(${hue3} 36% 24% / 0.7) 0px, transparent 55%)`,
-    "linear-gradient(135deg, #121317 0%, #09090b 100%)",
+    `radial-gradient(at 18% 18%, hsl(${hue} 34% 20% / 0.75) 0px, transparent 62%)`,
+    `radial-gradient(at 84% 12%, hsl(${hue2} 26% 16% / 0.6) 0px, transparent 55%)`,
+    `radial-gradient(at 74% 88%, hsl(${hue3} 20% 14% / 0.5) 0px, transparent 60%)`,
+    "linear-gradient(135deg, #101013 0%, #08080a 100%)",
   ].join(", ");
 }
 

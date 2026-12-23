@@ -19,7 +19,7 @@ export function ToastHost() {
               ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
               : t.tone === "danger"
                 ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
-                : "border-zinc-700/70 bg-[#121212] text-zinc-100",
+                : "border-hairline-strong/70 bg-surface text-ink",
           )}
         >
           {t.tone === "success" ? (

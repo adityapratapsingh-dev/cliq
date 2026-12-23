@@ -19,6 +19,7 @@ import { useCliq } from "@/components/CliqProvider";
 import { useNotificationCenter } from "@/components/notifications/useNotificationCenter";
 import { Avatar } from "@/components/ui/Primitives";
 import type { TabKey } from "@/types/cliq";
+import { useScrollDirection } from "@/lib/use-scroll-direction";
 import { cx } from "@/lib/utils";
 
 export const NAV_ITEMS: { key: TabKey; label: string; icon: typeof Home }[] = [
@@ -58,7 +59,7 @@ export function LeftRail({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--rail-w)] flex-col border-r border-[#262626] bg-[#09090b] px-2.5 py-3 transition-[width] duration-200 ease-out md:flex">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--rail-w)] flex-col border-r border-hairline bg-canvas px-2.5 py-3 transition-[width] duration-200 ease-out md:flex">
       <div className={cx("mb-3 flex h-11 items-center", collapsed ? "justify-center" : "justify-between pl-2")}>
         {collapsed ? (
           <button
@@ -78,7 +79,7 @@ export function LeftRail({
               onClick={onToggle}
               aria-label="Collapse menu"
               title="Collapse menu"
-              className="grid h-9 w-9 place-items-center rounded-xl text-zinc-500 transition hover:bg-white/[0.06] hover:text-white"
+              className="grid h-9 w-9 place-items-center rounded-xl text-muted transition hover:bg-white/[0.06] hover:text-white"
             >
               <PanelLeftClose size={19} strokeWidth={1.75} />
             </button>
@@ -145,14 +146,14 @@ export function LeftRail({
             collapsed ? "justify-center" : "gap-3",
           )}
         >
-          {user ? <Avatar user={user} size={32} /> : <span className="block h-8 w-8 rounded-full bg-zinc-800" />}
+          {user ? <Avatar user={user} size={32} /> : <span className="block h-8 w-8 rounded-full bg-white/10" />}
           {collapsed ? null : (
             <>
               <span className="min-w-0 flex-1 text-left">
-                <span className="block truncate text-sm font-semibold text-zinc-100">{user?.username}</span>
-                <span className="block truncate text-[11px] text-zinc-500">View profile</span>
+                <span className="block truncate text-sm font-semibold text-ink">{user?.username}</span>
+                <span className="block truncate text-[11px] text-muted">View profile</span>
               </span>
-              <Settings size={16} strokeWidth={1.75} className="text-zinc-500" />
+              <Settings size={16} strokeWidth={1.75} className="text-muted" />
             </>
           )}
         </button>
@@ -165,14 +166,14 @@ export function LeftRail({
               onClick={() => setMenuOpen(false)}
               className="fixed inset-0 z-10 cursor-default"
             />
-            <div className="cliq-pop absolute bottom-full left-0 z-20 mb-2 w-52 overflow-hidden rounded-xl border border-[#262626] bg-[#121216] py-1 shadow-2xl">
+            <div className="cliq-pop absolute bottom-full left-0 z-20 mb-2 w-52 overflow-hidden rounded-xl border border-hairline bg-surface py-1 shadow-2xl">
               <button
                 type="button"
                 onClick={() => {
                   setTab("profile");
                   setMenuOpen(false);
                 }}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-zinc-200 transition hover:bg-zinc-800"
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ink/90 transition hover:bg-white/10"
               >
                 <Settings size={16} strokeWidth={1.75} /> Settings
               </button>
@@ -182,7 +183,7 @@ export function LeftRail({
                   void logOut();
                   setMenuOpen(false);
                 }}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[#ff3040] transition hover:bg-zinc-800"
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[var(--like)] transition hover:bg-white/10"
               >
                 <LogOut size={16} strokeWidth={1.75} /> Log out
               </button>
@@ -222,18 +223,18 @@ function RailItem({
         collapsed ? "justify-center" : "gap-4 px-3",
         active
           ? "bg-white/[0.08] font-semibold text-white"
-          : "font-normal text-zinc-300 hover:bg-white/[0.05] hover:text-white",
+          : "font-normal text-ink/70 hover:bg-white/[0.05] hover:text-white",
       )}
     >
       <span className="relative shrink-0">
         {icon}
         {badge ? (
           badge > 0 ? (
-            <span className="absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
+            <span className="absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">
               {badge > 9 ? "9+" : badge}
             </span>
           ) : (
-            <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[#ff3040]" />
+            <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[var(--accent)]" />
           )
         ) : null}
       </span>
@@ -245,44 +246,53 @@ function RailItem({
 /**
  * Sticky mobile top app bar (< md).
  *
- * Brand on the left; quick actions on the right: search, Reels, the
- * notification bell (with unread dot) and the user's avatar (→ Profile).
+ * Translucent so the feed scrolls under it, and it slides out of the way while
+ * you read downwards, returning on the first upward scroll. The wrapper keeps
+ * the bar's 56px in flow so nothing below it shifts.
  */
 export function MobileTopBar({ onOpenSearch, onOpenNotifications }: ShellHandlers) {
   const { user, setTab, tab } = useCliq();
   const { unreadCount } = useNotificationCenter();
+  const hidden = useScrollDirection();
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#262626] bg-black px-4 md:hidden">
-      <button type="button" onClick={() => setTab("chatposts")} aria-label="Cliq home" className="flex items-center">
-        <CliqLogo />
-      </button>
-
-      <div className="flex items-center gap-1">
-        <TopIcon label="Search" onClick={onOpenSearch}>
-          <Search size={21} strokeWidth={1.75} />
-        </TopIcon>
-        <TopIcon label="Reels" onClick={() => setTab("videos")} active={tab === "videos"}>
-          <Film size={21} strokeWidth={1.75} />
-        </TopIcon>
-        <TopIcon label="Notifications" onClick={onOpenNotifications}>
-          <span className="relative">
-            <Bell size={21} strokeWidth={1.75} />
-            {unreadCount > 0 ? (
-              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#ff3040] ring-2 ring-black" />
-            ) : null}
-          </span>
-        </TopIcon>
-        <button
-          type="button"
-          onClick={() => setTab("profile")}
-          aria-label="Profile"
-          className="ml-1 shrink-0 rounded-full transition active:scale-95"
-        >
-          {user ? <Avatar user={user} size={30} /> : <span className="block h-[30px] w-[30px] rounded-full bg-zinc-800" />}
+    <div className="sticky top-0 z-40 md:hidden">
+      <header
+        className={cx(
+          "flex h-14 items-center justify-between border-b border-hairline bg-black/85 px-4 backdrop-blur-xl transition-transform duration-200 ease-out",
+          hidden && "-translate-y-full",
+        )}
+      >
+        <button type="button" onClick={() => setTab("chatposts")} aria-label="Cliq home" className="flex h-10 items-center pr-2">
+          <CliqLogo />
         </button>
-      </div>
-    </header>
+
+        <div className="flex items-center gap-0.5">
+          <TopIcon label="Search" onClick={onOpenSearch}>
+            <Search size={21} strokeWidth={1.75} />
+          </TopIcon>
+          <TopIcon label="Reels" onClick={() => setTab("videos")} active={tab === "videos"}>
+            <Film size={21} strokeWidth={1.75} />
+          </TopIcon>
+          <TopIcon label="Notifications" onClick={onOpenNotifications}>
+            <span className="relative">
+              <Bell size={21} strokeWidth={1.75} />
+              {unreadCount > 0 ? (
+                <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-black" />
+              ) : null}
+            </span>
+          </TopIcon>
+          <button
+            type="button"
+            onClick={() => setTab("profile")}
+            aria-label="Profile"
+            className="ml-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full transition-transform duration-150 active:scale-95"
+          >
+            {user ? <Avatar user={user} size={28} /> : <span className="block h-7 w-7 rounded-full bg-white/10" />}
+          </button>
+        </div>
+      </header>
+    </div>
   );
 }
 
@@ -303,8 +313,8 @@ function TopIcon({
       onClick={onClick}
       aria-label={label}
       className={cx(
-        "grid h-9 w-9 place-items-center rounded-full transition active:scale-90",
-        active ? "text-white" : "text-zinc-300",
+        "grid h-10 w-10 place-items-center rounded-full transition-transform duration-150 active:scale-90",
+        active ? "text-white" : "text-ink/70",
       )}
     >
       {children}
@@ -315,15 +325,15 @@ function TopIcon({
 /**
  * Fixed bottom navigation (mobile only).
  *
- * Five destinations: Home · Explore · Create · Chats · Profile. The Create
- * button is a glowing gradient orb so it reads as the primary action.
+ * Five destinations: Home · Explore · Create · Chats · Profile. Create is the
+ * one accent-filled control on the screen, so it reads as the primary action.
  */
 export function BottomNav() {
   const { tab, setTab, setCreateOpen } = useCliq();
   const badges = useNavBadges();
 
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[#262626] bg-black md:hidden">
+    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-black/90 backdrop-blur-xl md:hidden">
       <div className="flex h-[60px] items-center justify-around">
         <MobileTab
           active={tab === "chatposts"}
@@ -343,9 +353,9 @@ export function BottomNav() {
           type="button"
           onClick={() => setCreateOpen(true)}
           aria-label="Create"
-          className="grid h-11 w-11 -translate-y-1 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-indigo-500/40 transition active:scale-95"
+          className="grid h-11 w-11 place-items-center rounded-full bg-[var(--accent)] text-white transition-transform duration-150 active:scale-95"
         >
-          <Plus size={24} strokeWidth={2.4} />
+          <Plus size={23} strokeWidth={2} />
         </button>
         <MobileTab
           active={tab === "friends"}
@@ -380,17 +390,17 @@ function MobileTab({
       aria-label={label}
       className={cx(
         "relative flex h-full flex-1 flex-col items-center justify-center gap-0.5 transition",
-        active ? "text-white" : "text-zinc-500",
+        active ? "text-white" : "text-muted",
       )}
     >
       <span className="relative">
         <Icon size={23} strokeWidth={active ? 2.4 : 1.75} />
         {badge?.count ? (
-          <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff3040] px-1 text-[9px] font-bold text-white">
+          <span className="absolute -right-2 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--accent)] px-1 text-[9px] font-bold text-white ring-2 ring-black">
             {badge.count > 9 ? "9+" : badge.count}
           </span>
         ) : badge?.dot ? (
-          <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[#ff3040]" />
+          <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[var(--accent)]" />
         ) : null}
       </span>
       <span className="text-[10px] font-medium">{label}</span>

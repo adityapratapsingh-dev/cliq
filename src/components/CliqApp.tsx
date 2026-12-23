@@ -27,10 +27,10 @@ import { cx } from "@/lib/utils";
  * screen; the fixed caps only kick in once there is room for them.
  */
 const CENTER_WIDTH: Record<string, string> = {
-  chatposts: "md:max-w-[640px] md:border-x md:border-white/10",
+  chatposts: "md:max-w-[540px]",
   photos: "md:max-w-[640px]",
   videos: "md:max-w-[640px]",
-  friends: "md:max-w-[1100px]",
+  friends: "md:max-w-[1080px]",
   profile: "md:max-w-[935px]",
 };
 
@@ -73,10 +73,10 @@ export function CliqApp() {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#09090b]">
+      <div className="flex min-h-dvh items-center justify-center bg-canvas">
         <div className="flex flex-col items-center gap-3">
           <Spinner className="h-6 w-6" />
-          <p className="text-xs text-zinc-500">Loading Cliq...</p>
+          <p className="text-xs text-muted">Loading Cliq...</p>
         </div>
       </div>
     );
@@ -101,7 +101,7 @@ export function CliqApp() {
   return (
     <div
       style={{ ...accentVars(settings.accent), "--rail-w": railOpen ? "240px" : "68px" } as CSSProperties}
-      className="min-h-dvh bg-[#09090b] text-zinc-100"
+      className="min-h-dvh bg-canvas text-ink"
     >
       <LeftRail
         collapsed={!railOpen}

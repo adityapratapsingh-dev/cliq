@@ -64,11 +64,11 @@ export function ProfileModal({
   return (
     <Modal open={Boolean(userId)} onClose={onClose} title={profile ? profile.username : "Profile"} maxWidth="max-w-lg">
       {isLoading && !profile ? (
-        <div className="flex items-center justify-center py-12 text-zinc-500">
+        <div className="flex items-center justify-center py-12 text-muted">
           <Spinner /> <span className="ml-2 text-xs">Loading profile...</span>
         </div>
       ) : !profile ? (
-        <p className="py-10 text-center text-sm text-zinc-500">That profile is unavailable.</p>
+        <p className="py-10 text-center text-sm text-muted">That profile is unavailable.</p>
       ) : (
         <div className="space-y-4">
           <div className="h-24 w-full overflow-hidden rounded-lg">
@@ -81,19 +81,19 @@ export function ProfileModal({
           </div>
 
           <div className="-mt-12 flex items-end gap-4 px-1">
-            <span className="rounded-full ring-4 ring-[#121317]">
+            <span className="rounded-full ring-4 ring-canvas">
               <Avatar user={profile} size={80} />
             </span>
             <div className="min-w-0 flex-1 pb-1">
               <p className="truncate text-base font-semibold text-white">{profile.username}</p>
-              <p className="truncate text-xs text-zinc-500">{profile.displayName}</p>
+              <p className="truncate text-xs text-muted">{profile.displayName}</p>
             </div>
           </div>
 
-          {profile.bio ? <p className="whitespace-pre-line text-sm leading-relaxed text-zinc-300">{profile.bio}</p> : null}
+          {profile.bio ? <p className="whitespace-pre-line text-sm leading-relaxed text-ink/70">{profile.bio}</p> : null}
 
           {profile.interests.length > 0 ? (
-            <p className="text-xs text-zinc-400">{profile.interests.map((i) => `#${i}`).join("  ")}</p>
+            <p className="text-xs text-muted">{profile.interests.map((i) => `#${i}`).join("  ")}</p>
           ) : null}
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
@@ -104,7 +104,7 @@ export function ProfileModal({
             ].map(({ label, value }) => (
               <span key={label} className="inline-flex items-center gap-1">
                 <span className="font-semibold text-white">{value}</span>
-                <span className="text-zinc-400">{label}</span>
+                <span className="text-muted">{label}</span>
               </span>
             ))}
           </div>
@@ -117,7 +117,7 @@ export function ProfileModal({
                 disabled={busy || following}
                 className={cx(
                   "flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition disabled:opacity-70",
-                  following ? "bg-white/10 text-zinc-400" : "bg-[#4f46e5] text-white hover:bg-[#6366f1]",
+                  following ? "bg-white/10 text-muted" : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)]",
                 )}
               >
                 {busy ? <Spinner className="h-4 w-4" /> : following ? "Following" : "Follow"}
@@ -140,7 +140,7 @@ export function ProfileModal({
           {theirMedia.length > 0 ? (
             <div className="grid grid-cols-3 gap-1">
               {theirMedia.map((post) => (
-                <div key={post.id} className="relative aspect-square overflow-hidden bg-[#121216]">
+                <div key={post.id} className="relative aspect-square overflow-hidden bg-surface">
                   {post.mediaUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={post.mediaUrl} alt="" className="h-full w-full object-cover"  loading="lazy" decoding="async" />
@@ -159,7 +159,7 @@ export function ProfileModal({
               ))}
             </div>
           ) : (
-            <p className="py-6 text-center text-xs text-zinc-500">No posts yet.</p>
+            <p className="py-6 text-center text-xs text-muted">No posts yet.</p>
           )}
         </div>
       )}

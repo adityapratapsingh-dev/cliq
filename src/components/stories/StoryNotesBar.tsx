@@ -18,9 +18,12 @@ import type { StoryGroup } from "@/types/cliq";
 export function StoryNotesBar({
   onOpenProfile,
   compact = false,
+  bare = false,
 }: {
   onOpenProfile: (id: string) => void;
   compact?: boolean;
+  /** Drop the card chrome — the host section already provides a hairline. */
+  bare?: boolean;
 }) {
   const { user } = useCliq();
   const [viewer, setViewer] = useState<{ groups: StoryGroup[]; startIndex: number } | null>(null);
@@ -39,7 +42,7 @@ export function StoryNotesBar({
   );
 
   return (
-    <div className={compact ? "" : "rounded-2xl border border-[#262626] bg-[#121212] px-2 py-1"}>
+    <div className={compact || bare ? "" : "rounded-2xl border border-hairline bg-surface px-2 py-1"}>
       {compact ? (
         <div className="no-scrollbar flex h-24 items-center gap-3 overflow-x-auto">
           {storyBar}
@@ -49,9 +52,9 @@ export function StoryNotesBar({
       ) : (
         <>
           {storyBar}
-          <div className="border-t border-[#262626]" />
+          <div className="mx-1 mt-1 border-t border-hairline" />
           <div className="pt-3">
-            <CliqNotes onOpenProfile={onOpenProfile} />
+            <CliqNotes bare={bare} onOpenProfile={onOpenProfile} />
           </div>
         </>
       )}
