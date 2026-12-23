@@ -186,7 +186,7 @@ export function Reel({
       ) : (
         <div className="absolute inset-0 grid place-items-center bg-[#0d0d10]">
           <div className="flex flex-col items-center gap-2 text-center">
-            <span className="grid h-14 w-14 place-items-center rounded-full border border-white/15 text-white">
+            <span className="grid h-16 w-16 place-items-center rounded-full border border-white/15 bg-white/5 text-white">
               <Play size={24} className="ml-0.5" strokeWidth={1.75} />
             </span>
             <p className="text-xs text-zinc-500">
@@ -199,8 +199,8 @@ export function Reel({
       {bursts.map((b) => (
         <Heart
           key={b.id}
-          size={96}
-          className="cliq-reel-heart pointer-events-none absolute z-30 fill-[#ff3040] text-[#ff3040]"
+          size={92}
+          className="cliq-reel-heart pointer-events-none absolute z-30 fill-[#ff3040] text-[#ff3040] drop-shadow-lg"
           style={{ left: b.x, top: b.y }}
         />
       ))}
@@ -218,7 +218,7 @@ export function Reel({
       ) : null}
 
       {/* Right action rail */}
-      <div className="absolute bottom-6 right-3 z-20 flex flex-col items-center gap-5">
+      <div className="absolute bottom-8 right-2 z-20 flex flex-col items-center gap-3.5">
         <ActionButton
           label={formatCount(post.likesCount)}
           aria="Like"
@@ -314,7 +314,7 @@ export function Reel({
       </div>
 
       {/* Bottom-left creator + caption */}
-      <div className="absolute inset-x-0 bottom-0 z-10 w-full bg-gradient-to-t from-black/80 via-black/30 to-transparent px-4 pb-5 pt-16 pr-16">
+      <div className="absolute inset-x-0 bottom-0 z-10 w-full bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-6 pt-20 pr-[76px]">
         <div className="flex items-center gap-2.5">
           {post.author ? (
             <button
@@ -400,9 +400,11 @@ export function Reel({
           if (e.key === "ArrowRight") el.currentTime = Math.min(el.duration, el.currentTime + 5);
           if (e.key === "ArrowLeft") el.currentTime = Math.max(0, el.currentTime - 5);
         }}
-        className="absolute inset-x-0 bottom-0 z-30 h-[2px] cursor-pointer bg-white/25"
+        className="absolute inset-x-0 bottom-0 z-30 h-3 cursor-pointer"
       >
-        <div className="h-full bg-white transition-[width] duration-150" style={{ width: `${progress}%` }} />
+        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/25">
+          <div className="h-full rounded-r-full bg-white transition-[width] duration-150" style={{ width: `${progress}%` }} />
+        </div>
       </div>
 
       <ReelCommentsSheet post={post} open={commentsOpen} onClose={() => setCommentsOpen(false)} />
@@ -431,10 +433,10 @@ function ActionButton({
       onClick={onClick}
       className="flex flex-col items-center gap-1 transition active:scale-90"
     >
-      <span className={cx("grid h-11 w-11 place-items-center rounded-full text-white drop-shadow", active && "bg-white/10")}>
+      <span className={cx("grid h-11 w-11 place-items-center rounded-full text-white drop-shadow-lg", active && "bg-white/15")}>
         {icon}
       </span>
-      <span className="text-[11px] font-semibold text-white drop-shadow">{label}</span>
+      <span className="text-xs font-semibold text-white drop-shadow-lg">{label}</span>
     </button>
   );
 }
