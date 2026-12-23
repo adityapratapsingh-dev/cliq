@@ -122,9 +122,9 @@ export function PhotoCard({
           onClick={() => post.author && onOpenProfile(post.author.id)}
           className="flex min-w-0 items-center gap-3 text-left"
         >
-          {post.author ? <Avatar user={post.author} size={32} /> : <span className="h-8 w-8 rounded-full bg-white/10" />}
+          {post.author ? <Avatar user={post.author} size={32} /> : <span className="h-8 w-8 rounded-full bg-ink/10" />}
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold text-white">{post.author?.username ?? "unknown"}</span>
+            <span className="block truncate text-sm font-semibold text-ink">{post.author?.username ?? "unknown"}</span>
           </span>
           <span className="shrink-0 text-sm text-muted">· {timeAgo(post.createdAt)}</span>
         </button>
@@ -148,7 +148,7 @@ export function PhotoCard({
                     toggleSaved(post.id);
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ink/90 transition hover:bg-white/10"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ink/90 transition hover:bg-ink/10"
                 >
                   <Bookmark size={15} strokeWidth={1.75} /> {saved ? "Unsave" : "Save"}
                 </button>
@@ -158,7 +158,7 @@ export function PhotoCard({
                     onHide();
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ink/90 transition hover:bg-white/10"
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ink/90 transition hover:bg-ink/10"
                 >
                   <EyeOff size={15} strokeWidth={1.75} /> Hide
                 </button>
@@ -169,7 +169,7 @@ export function PhotoCard({
                       setMenuOpen(false);
                       void remove(post.id);
                     }}
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[var(--like)] transition hover:bg-white/10"
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[var(--like)] transition hover:bg-ink/10"
                   >
                     <Trash2 size={15} strokeWidth={1.75} /> Delete
                   </button>
@@ -219,7 +219,7 @@ export function PhotoCard({
           <Heart
             key={b.id}
             size={92}
-            className="cliq-reel-heart pointer-events-none absolute z-20 fill-[#ff3040] text-[var(--like)]"
+            className="cliq-reel-heart pointer-events-none absolute z-20 fill-[var(--like)] text-[var(--like)]"
             style={{ left: b.x, top: b.y }}
           />
         ))}
@@ -239,7 +239,7 @@ export function PhotoCard({
             type="button"
             onClick={() => void react(post.id, "dislike", post)}
             aria-label="Dislike"
-            className={cx("transition", disliked ? "text-[#f59e0b]" : "text-ink/90 hover:text-muted")}
+            className={cx("transition", disliked ? "text-[var(--down)]" : "text-ink/90 hover:text-muted")}
           >
             <ThumbsDown size={24} strokeWidth={1.75} className={disliked ? "fill-current" : ""} />
           </button>
@@ -262,13 +262,13 @@ export function PhotoCard({
             toast(saved ? "Removed from Saved" : "Saved", saved ? "default" : "success");
           }}
           aria-label="Save"
-          className={cx("transition", saved ? "text-white" : "text-ink/90 hover:text-muted")}
+          className={cx("transition", saved ? "text-ink" : "text-ink/90 hover:text-muted")}
         >
           <Bookmark size={24} strokeWidth={1.75} className={saved ? "fill-current" : ""} />
         </button>
       </div>
 
-      <p className="text-sm font-semibold text-white">
+      <p className="text-sm font-semibold text-ink">
         {formatCount(post.likesCount)} like{post.likesCount === 1 ? "" : "s"}
       </p>
 
@@ -277,7 +277,7 @@ export function PhotoCard({
           <button
             type="button"
             onClick={() => post.author && onOpenProfile(post.author.id)}
-            className="font-semibold text-white hover:underline"
+            className="font-semibold text-ink hover:underline"
           >
             {post.author?.username ?? "unknown"}
           </button>{" "}
@@ -303,7 +303,7 @@ export function PhotoCard({
             type="button"
             aria-label="Close"
             onClick={() => setLightbox(false)}
-            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full text-white/80 transition hover:text-white"
+            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full text-ink/80 transition hover:text-ink"
           >
             <X size={22} strokeWidth={1.75} />
           </button>
@@ -354,7 +354,7 @@ export function CommentModal({
             }
           }}
           placeholder="Add a comment..."
-          className="min-w-0 flex-1 rounded-lg border border-hairline bg-surface px-3.5 py-2 text-sm text-white outline-none focus:border-hairline-strong"
+          className="min-w-0 flex-1 rounded-lg border border-hairline bg-surface px-3.5 py-2 text-sm text-ink outline-none focus:border-hairline-strong"
         />
         <button
           type="button"
@@ -366,7 +366,7 @@ export function CommentModal({
               setDraft("");
             }
           }}
-          className="text-sm font-semibold text-[var(--accent)] transition hover:text-white disabled:opacity-40"
+          className="text-sm font-semibold text-[var(--accent)] transition hover:text-ink disabled:opacity-40"
         >
           Post
         </button>
@@ -414,7 +414,7 @@ function BentoTile({
 
         {/* Hover overlay with counts + author */}
         <span className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/20 to-transparent p-2.5 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
-          <span className="flex items-center gap-3 text-[11px] font-bold text-white">
+          <span className="flex items-center gap-3 text-[11px] font-bold text-ink">
             <span className="inline-flex items-center gap-1">
               <Heart size={12} className="fill-current" /> {formatCount(post.likesCount)}
             </span>
@@ -423,7 +423,7 @@ function BentoTile({
             </span>
           </span>
           {post.author ? (
-            <span className="mt-1 truncate text-[10px] font-semibold text-white/80">@{post.author.username}</span>
+            <span className="mt-1 truncate text-[10px] font-semibold text-ink/80">@{post.author.username}</span>
           ) : null}
         </span>
       </button>
@@ -434,7 +434,7 @@ function BentoTile({
           type="button"
           onClick={() => onOpenProfile(post.author!.id)}
           aria-label={`Open ${post.author.displayName}'s profile`}
-          className="absolute left-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[9px] font-bold text-white opacity-0 transition group-hover:opacity-100"
+          className="absolute left-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[9px] font-bold text-ink opacity-0 transition group-hover:opacity-100"
         >
           @{post.author.username}
         </button>

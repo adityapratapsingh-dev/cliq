@@ -82,7 +82,7 @@ export function VideosTab({ search, onOpenProfile }: { search: string; onOpenPro
 
   return (
     <div className="flex w-full justify-center md:py-4">
-      <div className={cx(SHELL, "relative overflow-hidden bg-black")}>
+      <div data-theme="dark" className={cx(SHELL, "relative overflow-hidden bg-black")}>
         {/* Scrim keeps the switcher and mute readable over bright footage. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-black/45 to-transparent" />
         {/* Feed switcher floats centred over the video, mute sits beside it. */}
@@ -103,7 +103,7 @@ export function VideosTab({ search, onOpenProfile }: { search: string; onOpenPro
                 }}
                 className={cx(
                   "rounded-full px-3.5 py-1.5 text-[13px] transition",
-                  mode === key ? "bg-white font-semibold text-black shadow" : "font-medium text-white/75 hover:text-white",
+                  mode === key ? "bg-ink font-semibold text-canvas shadow" : "font-medium text-ink/75 hover:text-ink",
                 )}
               >
                 {label}
@@ -116,7 +116,7 @@ export function VideosTab({ search, onOpenProfile }: { search: string; onOpenPro
           type="button"
           aria-label={muted ? "Unmute" : "Mute"}
           onClick={() => setMuted((m) => !m)}
-          className="absolute right-3 top-3 z-30 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md transition active:scale-90"
+          className="absolute right-3 top-3 z-30 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-ink backdrop-blur-md transition active:scale-90"
         >
           {muted ? <VolumeX size={18} strokeWidth={1.75} /> : <Volume2 size={18} strokeWidth={1.75} />}
         </button>

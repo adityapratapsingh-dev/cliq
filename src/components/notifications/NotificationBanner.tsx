@@ -17,7 +17,7 @@ function bannerIcon(kind: NotificationKind) {
       return <Heart size={14} className="fill-current text-[var(--like)]" />;
     case "upgrade":
     case "downgrade":
-      return <Rocket size={14} className="text-[#10b981]" />;
+      return <Rocket size={14} className="text-[var(--up)]" />;
     case "friend_request":
     case "friend_accept":
     case "cliqup":
@@ -82,13 +82,13 @@ export function NotificationBanner({ onOpenCenter }: { onOpenCenter: () => void 
         className="cliq-toast pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-hairline bg-surface p-3 shadow-2xl"
       >
         <button type="button" onClick={() => void open()} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-          {current.actor ? <Avatar user={current.actor} size={40} /> : <span className="h-10 w-10 rounded-full bg-white/10" />}
+          {current.actor ? <Avatar user={current.actor} size={40} /> : <span className="h-10 w-10 rounded-full bg-ink/10" />}
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5">
               <span className="grid h-5 w-5 place-items-center rounded-full bg-surface">
                 {bannerIcon(current.kind)}
               </span>
-              <span className="truncate text-xs font-bold text-zinc-50">
+              <span className="truncate text-xs font-bold text-ink">
                 @{current.actor?.username ?? "someone"}
               </span>
             </span>

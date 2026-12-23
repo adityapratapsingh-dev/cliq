@@ -2,16 +2,19 @@
 
 import {
   Bell,
+  LayoutGrid,
   Film,
-  Image as ImageIcon,
   Home,
+  Image as ImageIcon,
   LogOut,
+  Moon,
   MessageSquare,
   PanelLeftClose,
   Plus,
   PlusSquare,
   Search,
   Settings,
+  Sun,
   User,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -19,6 +22,8 @@ import { useCliq } from "@/components/CliqProvider";
 import { useNotificationCenter } from "@/components/notifications/useNotificationCenter";
 import { Avatar } from "@/components/ui/Primitives";
 import type { TabKey } from "@/types/cliq";
+import { useTheme } from "@/components/ThemeProvider";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useScrollDirection } from "@/lib/use-scroll-direction";
 import { cx } from "@/lib/utils";
 
@@ -31,8 +36,8 @@ export const NAV_ITEMS: { key: TabKey; label: string; icon: typeof Home }[] = [
 ];
 
 /** The Cliq wordmark. Plain geometric type — no icon box, no tagline. */
-export function CliqLogo() {
-  return <span className="text-2xl font-bold tracking-tight text-white">Cliq</span>;
+export function CliqLogo({ className }: { className?: string }) {
+  return <span className={cx("text-2xl font-bold tracking-tight text-ink", className)}>Cliq</span>;
 }
 
 interface ShellHandlers {
@@ -56,6 +61,7 @@ export function LeftRail({
   const { tab, setTab, user, logOut, setCreateOpen } = useCliq();
   const badges = useNavBadges();
   const { unreadCount } = useNotificationCenter();
+  const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -67,7 +73,7 @@ export function LeftRail({
             onClick={onToggle}
             aria-label="Expand menu"
             title="Expand menu"
-            className="grid h-9 w-9 place-items-center rounded-xl text-xl font-bold text-white transition hover:bg-white/[0.06]"
+            className="grid h-9 w-9 place-items-center rounded-xl text-xl font-bold text-ink transition hover:bg-ink/[0.06]"
           >
             C
           </button>
@@ -79,7 +85,7 @@ export function LeftRail({
               onClick={onToggle}
               aria-label="Collapse menu"
               title="Collapse menu"
-              className="grid h-9 w-9 place-items-center rounded-xl text-muted transition hover:bg-white/[0.06] hover:text-white"
+              className="grid h-9 w-9 place-items-center rounded-xl text-muted transition hover:bg-ink/[0.06] hover:text-ink"
             >
               <PanelLeftClose size={19} strokeWidth={1.75} />
             </button>
@@ -100,7 +106,7 @@ export function LeftRail({
               onClick={() => setTab(key)}
               icon={
                 key === "profile" && user ? (
-                  <span className={cx("block rounded-full", active && "ring-2 ring-white")}>
+                  <span className={cx("block rounded-full", active && "ring-2 ring-ink")}>
                     <Avatar user={user} size={26} />
                   </span>
                 ) : (
@@ -112,7 +118,7 @@ export function LeftRail({
           );
         })}
 
-        <div className="my-1.5 h-px bg-white/[0.06]" />
+        <div className="my-1.5 h-px bg-ink/[0.06]" />
 
         <RailItem
           label="Search"
@@ -142,11 +148,11 @@ export function LeftRail({
           aria-label="Account menu"
           title={user?.username}
           className={cx(
-            "flex w-full items-center rounded-xl p-1.5 transition hover:bg-white/[0.06]",
+            "flex w-full items-center rounded-xl p-1.5 transition hover:bg-ink/[0.06]",
             collapsed ? "justify-center" : "gap-3",
           )}
         >
-          {user ? <Avatar user={user} size={32} /> : <span className="block h-8 w-8 rounded-full bg-white/10" />}
+          {user ? <Avatar user={user} size={32} /> : <span className="block h-8 w-8 rounded-full bg-ink/10" />}
           {collapsed ? null : (
             <>
               <span className="min-w-0 flex-1 text-left">
@@ -173,9 +179,20 @@ export function LeftRail({
                   setTab("profile");
                   setMenuOpen(false);
                 }}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ink/90 transition hover:bg-white/10"
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ink/90 transition hover:bg-ink/10"
               >
                 <Settings size={16} strokeWidth={1.75} /> Settings
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  toggleTheme();
+                  setMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ink/90 transition hover:bg-ink/10"
+              >
+                {theme === "dark" ? <Sun size={16} strokeWidth={1.75} /> : <Moon size={16} strokeWidth={1.75} />}
+                {theme === "dark" ? "Light theme" : "Dark theme"}
               </button>
               <button
                 type="button"
@@ -183,7 +200,7 @@ export function LeftRail({
                   void logOut();
                   setMenuOpen(false);
                 }}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[var(--like)] transition hover:bg-white/10"
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[var(--like)] transition hover:bg-ink/10"
               >
                 <LogOut size={16} strokeWidth={1.75} /> Log out
               </button>
@@ -222,15 +239,15 @@ function RailItem({
         "flex h-11 w-full items-center rounded-xl text-[15px] transition-colors",
         collapsed ? "justify-center" : "gap-4 px-3",
         active
-          ? "bg-white/[0.08] font-semibold text-white"
-          : "font-normal text-ink/70 hover:bg-white/[0.05] hover:text-white",
+          ? "bg-ink/[0.08] font-semibold text-ink"
+          : "font-normal text-ink/70 hover:bg-ink/[0.05] hover:text-ink",
       )}
     >
       <span className="relative shrink-0">
         {icon}
         {badge ? (
           badge > 0 ? (
-            <span className="absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">
+            <span className="absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-[var(--on-accent)]">
               {badge > 9 ? "9+" : badge}
             </span>
           ) : (
@@ -248,7 +265,7 @@ function RailItem({
  *
  * Translucent so the feed scrolls under it, and it slides out of the way while
  * you read downwards, returning on the first upward scroll. The wrapper keeps
- * the bar's 56px in flow so nothing below it shifts.
+ * the bar's 48px in flow so nothing below it shifts.
  */
 export function MobileTopBar({ onOpenSearch, onOpenNotifications }: ShellHandlers) {
   const { user, setTab, tab } = useCliq();
@@ -259,26 +276,35 @@ export function MobileTopBar({ onOpenSearch, onOpenNotifications }: ShellHandler
     <div className="sticky top-0 z-40 md:hidden">
       <header
         className={cx(
-          "flex h-14 items-center justify-between border-b border-hairline bg-black/85 px-4 backdrop-blur-xl transition-transform duration-200 ease-out",
+          "flex h-12 items-center justify-between border-b border-hairline bg-[var(--chrome)] px-3 backdrop-blur-xl transition-transform duration-200 ease-out",
           hidden && "-translate-y-full",
         )}
       >
-        <button type="button" onClick={() => setTab("chatposts")} aria-label="Cliq home" className="flex h-10 items-center pr-2">
-          <CliqLogo />
+        <button
+          type="button"
+          onClick={() => {
+            if (tab === "chatposts") window.scrollTo({ top: 0, behavior: "smooth" });
+            else setTab("chatposts");
+          }}
+          aria-label="Cliq home"
+          className="flex h-11 items-center pr-2 active:opacity-70"
+        >
+          <CliqLogo className="text-lg font-semibold tracking-tight" />
         </button>
 
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center">
           <TopIcon label="Search" onClick={onOpenSearch}>
-            <Search size={21} strokeWidth={1.75} />
+            <Search size={22} strokeWidth={1.75} />
           </TopIcon>
           <TopIcon label="Reels" onClick={() => setTab("videos")} active={tab === "videos"}>
-            <Film size={21} strokeWidth={1.75} />
+            <Film size={22} strokeWidth={1.75} />
           </TopIcon>
+          <ThemeToggle className="h-11 w-9" size={22} />
           <TopIcon label="Notifications" onClick={onOpenNotifications}>
             <span className="relative">
-              <Bell size={21} strokeWidth={1.75} />
+              <Bell size={22} strokeWidth={1.75} />
               {unreadCount > 0 ? (
-                <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-black" />
+                <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-canvas" />
               ) : null}
             </span>
           </TopIcon>
@@ -286,9 +312,9 @@ export function MobileTopBar({ onOpenSearch, onOpenNotifications }: ShellHandler
             type="button"
             onClick={() => setTab("profile")}
             aria-label="Profile"
-            className="ml-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full transition-transform duration-150 active:scale-95"
+            className="ml-1 grid h-11 w-10 shrink-0 place-items-center rounded-full active:opacity-70"
           >
-            {user ? <Avatar user={user} size={28} /> : <span className="block h-7 w-7 rounded-full bg-white/10" />}
+            {user ? <Avatar user={user} size={28} /> : <span className="block h-7 w-7 rounded-full bg-ink/10" />}
           </button>
         </div>
       </header>
@@ -313,8 +339,8 @@ function TopIcon({
       onClick={onClick}
       aria-label={label}
       className={cx(
-        "grid h-10 w-10 place-items-center rounded-full transition-transform duration-150 active:scale-90",
-        active ? "text-white" : "text-ink/70",
+        "grid h-11 w-9 place-items-center rounded-full transition-opacity duration-100 active:opacity-60",
+        active ? "text-ink" : "text-ink/70",
       )}
     >
       {children}
@@ -325,27 +351,30 @@ function TopIcon({
 /**
  * Fixed bottom navigation (mobile only).
  *
- * Five destinations: Home · Explore · Create · Chats · Profile. Create is the
- * one accent-filled control on the screen, so it reads as the primary action.
+ * Icon-only, five destinations: Home · Explore · Create · Chats · Profile. Create
+ * is the one accent-filled control on the screen, so it reads as the primary
+ * action. Tapping the tab you are already on returns the feed to the top.
  */
 export function BottomNav() {
   const { tab, setTab, setCreateOpen } = useCliq();
   const badges = useNavBadges();
 
+  function goHome() {
+    if (tab === "chatposts") window.scrollTo({ top: 0, behavior: "smooth" });
+    else setTab("chatposts");
+  }
+
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-black/90 backdrop-blur-xl md:hidden">
-      <div className="flex h-[60px] items-center justify-around">
-        <MobileTab
-          active={tab === "chatposts"}
-          label="Home"
-          Icon={Home}
-          onClick={() => setTab("chatposts")}
-          badge={badges.chatposts}
-        />
+    <nav
+      aria-label="Primary"
+      className="pb-safe fixed inset-x-0 bottom-0 z-40 select-none border-t border-hairline bg-[var(--chrome)] backdrop-blur-xl md:hidden"
+    >
+      <div className="flex h-[50px] items-stretch justify-around">
+        <MobileTab active={tab === "chatposts"} label="Home" Icon={Home} onClick={goHome} badge={badges.chatposts} />
         <MobileTab
           active={tab === "photos" || tab === "videos"}
           label="Explore"
-          Icon={ImageIcon}
+          Icon={LayoutGrid}
           onClick={() => setTab("photos")}
           badge={badges.photos}
         />
@@ -353,9 +382,11 @@ export function BottomNav() {
           type="button"
           onClick={() => setCreateOpen(true)}
           aria-label="Create"
-          className="grid h-11 w-11 place-items-center rounded-full bg-[var(--accent)] text-white transition-transform duration-150 active:scale-95"
+          className="grid min-w-[44px] place-items-center active:scale-95 active:opacity-80 transition-transform duration-100"
         >
-          <Plus size={23} strokeWidth={2} />
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
+            <Plus size={20} strokeWidth={2.4} />
+          </span>
         </button>
         <MobileTab
           active={tab === "friends"}
@@ -388,22 +419,22 @@ function MobileTab({
       type="button"
       onClick={onClick}
       aria-label={label}
+      aria-current={active ? "page" : undefined}
       className={cx(
-        "relative flex h-full flex-1 flex-col items-center justify-center gap-0.5 transition",
-        active ? "text-white" : "text-muted",
+        "relative flex min-w-[44px] flex-1 items-center justify-center active:opacity-60 transition-opacity duration-100",
+        active ? "text-ink" : "text-muted",
       )}
     >
       <span className="relative">
-        <Icon size={23} strokeWidth={active ? 2.4 : 1.75} />
+        <Icon size={24} strokeWidth={active ? 2.3 : 1.7} />
         {badge?.count ? (
-          <span className="absolute -right-2 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--accent)] px-1 text-[9px] font-bold text-white ring-2 ring-black">
+          <span className="absolute -right-2 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-[var(--accent)] px-1 text-[9px] font-bold text-[var(--on-accent)] ring-2 ring-canvas">
             {badge.count > 9 ? "9+" : badge.count}
           </span>
         ) : badge?.dot ? (
           <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[var(--accent)]" />
         ) : null}
       </span>
-      <span className="text-[10px] font-medium">{label}</span>
     </button>
   );
 }

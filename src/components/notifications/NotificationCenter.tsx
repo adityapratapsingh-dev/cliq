@@ -28,11 +28,11 @@ function badgeFor(kind: NotificationKind) {
     case "like":
       return { icon: <Heart size={11} className="fill-current" />, className: "bg-[var(--like)]" };
     case "dislike":
-      return { icon: <Heart size={11} className="fill-current" />, className: "bg-[#f59e0b]" };
+      return { icon: <Heart size={11} className="fill-current" />, className: "bg-[var(--down)]" };
     case "upgrade":
-      return { icon: <Rocket size={11} />, className: "bg-[#10b981]" };
+      return { icon: <Rocket size={11} />, className: "bg-[var(--up)]" };
     case "downgrade":
-      return { icon: <Rocket size={11} className="rotate-180" />, className: "bg-[#f59e0b]" };
+      return { icon: <Rocket size={11} className="rotate-180" />, className: "bg-[var(--down)]" };
     case "comment":
     case "reply":
       return { icon: <MessageCircle size={11} />, className: "bg-[var(--accent)]" };
@@ -41,7 +41,7 @@ function badgeFor(kind: NotificationKind) {
     case "cliqup":
       return { icon: <UserPlus size={11} />, className: "bg-[var(--accent)]" };
     default:
-      return { icon: <MessageSquare size={11} />, className: "bg-zinc-600" };
+      return { icon: <MessageSquare size={11} />, className: "bg-surface-2" };
   }
 }
 
@@ -194,9 +194,9 @@ export function NotificationCenter({
             >
               <ArrowLeft size={20} strokeWidth={1.75} />
             </button>
-            <p className="text-[15px] font-semibold text-white">Notifications</p>
+            <p className="text-[15px] font-semibold text-ink">Notifications</p>
             {counts.notifications > 0 ? (
-              <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--accent)] px-1 text-[11px] font-bold text-white">
+              <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--accent)] px-1 text-[11px] font-bold text-[var(--on-accent)]">
                 {counts.notifications > 9 ? "9+" : counts.notifications}
               </span>
             ) : null}
@@ -218,7 +218,7 @@ export function NotificationCenter({
               type="button"
               onClick={() => void markRead()}
               disabled={counts.notifications === 0}
-              className="rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--accent)] transition hover:text-white disabled:opacity-40"
+              className="rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--accent)] transition hover:text-ink disabled:opacity-40"
             >
               Mark all read
             </button>
@@ -226,7 +226,7 @@ export function NotificationCenter({
               type="button"
               onClick={closePage}
               aria-label="Close"
-              className="hidden h-8 w-8 place-items-center rounded-full text-muted transition hover:bg-white/5 hover:text-ink/90 md:grid"
+              className="hidden h-8 w-8 place-items-center rounded-full text-muted transition hover:bg-ink/5 hover:text-ink/90 md:grid"
             >
               <X size={18} />
             </button>
@@ -241,7 +241,7 @@ export function NotificationCenter({
               onClick={() => setFilter(key)}
               className={cx(
                 "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition",
-                filter === key ? "bg-white text-black" : "bg-surface text-muted hover:text-ink",
+                filter === key ? "bg-ink text-canvas" : "bg-surface text-muted hover:text-ink",
               )}
             >
               {label}
@@ -274,7 +274,7 @@ export function NotificationCenter({
                       <div
                         key={n.id}
                         className={cx(
-                          "flex items-center gap-3 rounded-lg p-2.5 transition hover:bg-white/[0.04]",
+                          "flex items-center gap-3 rounded-lg p-2.5 transition hover:bg-ink/[0.04]",
                           !n.isRead && "bg-surface",
                         )}
                       >
@@ -284,10 +284,10 @@ export function NotificationCenter({
                           className="relative shrink-0 rounded-full"
                           aria-label="Open"
                         >
-                          {n.actor ? <Avatar user={n.actor} size={44} /> : <span className="h-11 w-11 rounded-full bg-white/10" />}
+                          {n.actor ? <Avatar user={n.actor} size={44} /> : <span className="h-11 w-11 rounded-full bg-ink/10" />}
                           <span
                             className={cx(
-                              "absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-black text-white",
+                              "absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-black text-ink",
                               badge.className,
                             )}
                           >
@@ -297,7 +297,7 @@ export function NotificationCenter({
 
                         <button type="button" onClick={() => void openNotification(n)} className="min-w-0 flex-1 text-left">
                           <span className="line-clamp-2 block text-sm leading-snug text-ink/90">
-                            <span className="font-semibold text-white">@{n.actor?.username ?? "someone"}</span>{" "}
+                            <span className="font-semibold text-ink">@{n.actor?.username ?? "someone"}</span>{" "}
                             {n.count && n.count > 1 ? `sent you ${n.count} messages` : n.text}
                           </span>
                           <span className="mt-0.5 block text-xs text-muted">{relativeTime(n.createdAt)}</span>
@@ -308,7 +308,7 @@ export function NotificationCenter({
                             type="button"
                             onClick={() => void cliqBack(n)}
                             disabled={busyId === n.id}
-                            className="shrink-0 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-2)] disabled:opacity-50"
+                            className="shrink-0 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)] transition hover:bg-[var(--accent-2)] disabled:opacity-50"
                           >
                             {busyId === n.id ? <Spinner className="h-3 w-3" /> : "Follow"}
                           </button>
@@ -316,7 +316,7 @@ export function NotificationCenter({
                           <button
                             type="button"
                             onClick={() => void openNotification(n)}
-                            className="shrink-0 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15"
+                            className="shrink-0 rounded-lg bg-ink/10 px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-ink/15"
                           >
                             Reply
                           </button>

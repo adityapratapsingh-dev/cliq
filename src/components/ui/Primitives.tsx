@@ -30,7 +30,7 @@ export function Avatar({
     <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
       <span
         className={cx(
-          "inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full font-semibold text-white ring-1 ring-inset ring-white/15",
+          "inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full font-semibold text-ink ring-1 ring-inset ring-ink/15",
           ring && "ring-2 ring-zinc-600 ring-offset-2 ring-offset-black",
         )}
         style={{
@@ -53,7 +53,7 @@ export function Avatar({
       </span>
       {online ? (
         <span
-          className="absolute -bottom-0.5 -right-0.5 rounded-full border-2 border-black bg-[#10b981] shadow-[0_0_0_1px_rgba(16,185,129,0.5)]"
+          className="absolute -bottom-0.5 -right-0.5 rounded-full border-2 border-black bg-[var(--up)] shadow-[0_0_0_1px_rgba(16,185,129,0.5)]"
           style={{ width: Math.max(10, size * 0.28), height: Math.max(10, size * 0.28) }}
         />
       ) : null}
@@ -81,7 +81,7 @@ export function ArtBlock({
   return (
     <div className={cx("relative overflow-hidden bg-surface-2", className)}>
       {icon ? (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-zinc-700">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-faint">
           {icon}
         </div>
       ) : null}
@@ -115,7 +115,7 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-4 border-b border-hairline px-1 py-3.5 text-left transition hover:bg-white/[0.04]/60"
+      className="flex w-full items-center justify-between gap-4 border-b border-hairline px-1 py-3.5 text-left transition hover:bg-ink/[0.04]/60"
     >
       <span className="min-w-0">
         <span className="block text-sm font-medium text-ink">{label}</span>
@@ -124,7 +124,7 @@ export function Toggle({
       <span
         className={cx(
           "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200",
-          checked ? (danger ? "bg-[var(--like)]" : "bg-[var(--accent)]") : "bg-white/15",
+          checked ? (danger ? "bg-[var(--like)]" : "bg-[var(--accent)]") : "bg-ink/15",
         )}
       >
         <span
@@ -206,7 +206,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-transform duration-150 hover:bg-white/[0.06] hover:text-ink active:scale-90"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-transform duration-150 hover:bg-ink/[0.06] hover:text-ink active:scale-90"
           >
             <X size={18} />
           </button>
@@ -248,7 +248,7 @@ export function Pill({
         onClick={onClick}
         className={cx(
           "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition",
-          active ? "border-transparent text-white" : "border-hairline text-ink/70 hover:border-hairline-strong",
+          active ? "border-transparent text-ink" : "border-hairline text-ink/70 hover:border-hairline-strong",
         )}
         style={style}
       >
@@ -260,7 +260,7 @@ export function Pill({
     <span
       className={cx(
         "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium",
-        active ? "border-transparent text-white" : "border-hairline text-ink/70",
+        active ? "border-transparent text-ink" : "border-hairline text-ink/70",
       )}
       style={style}
     >
@@ -331,7 +331,7 @@ export function EmptyState({
         <button
           type="button"
           onClick={onAction}
-          className="mt-1 inline-flex h-9 items-center rounded-full border border-hairline px-4 text-xs font-semibold text-ink transition-transform duration-150 hover:bg-white/[0.06] active:scale-95"
+          className="mt-1 inline-flex h-9 items-center rounded-full border border-hairline px-4 text-xs font-semibold text-ink transition-transform duration-150 hover:bg-ink/[0.06] active:scale-95"
         >
           {actionLabel}
         </button>

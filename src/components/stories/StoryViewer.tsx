@@ -146,7 +146,10 @@ export function StoryViewer({
   }
 
   return (
-    <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/95 backdrop-blur-sm">
+    <div
+      data-theme="dark"
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-black/95 backdrop-blur-sm"
+    >
       <button type="button" aria-label="Close story" onClick={onClose} className="absolute inset-0 hidden cursor-default sm:block" />
       <div
         className="relative flex h-full w-full max-w-[440px] touch-none flex-col overflow-hidden bg-black transition-transform duration-150 sm:h-[92vh] sm:rounded-2xl"

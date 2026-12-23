@@ -62,7 +62,7 @@ export function UserListModal({
       ) : (
         <div className="space-y-1">
           {people.map((person) => (
-            <div key={person.id} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10/50">
+            <div key={person.id} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-ink/10/50">
               <button
                 type="button"
                 onClick={() => {

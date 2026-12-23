@@ -152,7 +152,7 @@ export function RightSidebar({
                       "h-8 shrink-0 rounded-full px-3 text-[11px] font-semibold transition-transform duration-150 active:scale-95",
                       following
                         ? "border border-hairline text-muted hover:text-ink/90"
-                        : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)]",
+                        : "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-2)]",
                     )}
                   >
                     {following ? "Following" : "Cliq Up"}
@@ -182,7 +182,7 @@ export function RightSidebar({
                   }
                   setSearch(trend.label);
                 }}
-                className="flex w-full items-center justify-between rounded-lg px-2 py-2 text-left transition hover:bg-white/10/60"
+                className="flex w-full items-center justify-between rounded-lg px-2 py-2 text-left transition hover:bg-ink/10/60"
               >
                 <span className="text-sm font-semibold text-ink/90">{trend.label}</span>
                 {trend.count === 0 ? (

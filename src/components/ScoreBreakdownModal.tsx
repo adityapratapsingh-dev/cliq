@@ -49,7 +49,7 @@ export function ScoreBreakdownModal({
             {breakdown.tier.emoji}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-lg font-black text-zinc-50">{breakdown.tier.name}</p>
+            <p className="text-lg font-black text-ink">{breakdown.tier.name}</p>
             <p className="text-[11px] text-muted">{breakdown.tier.blurb}</p>
             <p className="mt-1 text-2xl font-black tabular-nums text-ink/80">
               {formatCount(breakdown.total)}
@@ -68,7 +68,7 @@ export function ScoreBreakdownModal({
                 {breakdown.nextTier.emoji} {breakdown.nextTier.name}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-ink/10">
               <div
                 className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-500"
                 style={{ width: `${breakdown.progress}%` }}
@@ -80,7 +80,7 @@ export function ScoreBreakdownModal({
             </p>
           </div>
         ) : (
-          <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-center text-[11px] font-semibold text-amber-200">
+          <p className="rounded-2xl border border-[var(--down)]/40 bg-[var(--down)]/10 px-3.5 py-2.5 text-center text-[11px] font-semibold text-[var(--down)]">
             Top tier reached — you are a Cliq Legend
           </p>
         )}
@@ -96,7 +96,7 @@ export function ScoreBreakdownModal({
                 <span className="block text-xs font-semibold text-ink/90">{row.label}</span>
                 <span className="block text-[10px] text-muted">{row.detail}</span>
               </span>
-              <span className={cx("shrink-0 text-sm font-black tabular-nums", row.points > 0 ? "text-emerald-400" : "text-faint")}>
+              <span className={cx("shrink-0 text-sm font-black tabular-nums", row.points > 0 ? "text-[var(--up)]" : "text-faint")}>
                 {row.points > 0 ? `+${row.points}` : "0"}
               </span>
             </div>
