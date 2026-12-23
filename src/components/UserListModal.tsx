@@ -51,18 +51,18 @@ export function UserListModal({
   return (
     <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
       {loading ? (
-        <div className="flex items-center justify-center py-10 text-zinc-500">
+        <div className="flex items-center justify-center py-10 text-muted">
           <Spinner /> <span className="ml-2 text-xs">Loading...</span>
         </div>
       ) : people.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-10 text-center">
-          <UserPlus size={22} className="text-zinc-600" />
-          <p className="text-xs text-zinc-500">No one here yet.</p>
+          <UserPlus size={22} className="text-faint" />
+          <p className="text-xs text-muted">No one here yet.</p>
         </div>
       ) : (
         <div className="space-y-1">
           {people.map((person) => (
-            <div key={person.id} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-zinc-800/50">
+            <div key={person.id} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10/50">
               <button
                 type="button"
                 onClick={() => {
@@ -82,8 +82,8 @@ export function UserListModal({
                 }}
                 className="min-w-0 flex-1 text-left"
               >
-                <span className="block truncate text-xs font-bold text-zinc-100">{person.displayName}</span>
-                <span className="block truncate text-[11px] text-zinc-500">@{person.username}</span>
+                <span className="block truncate text-xs font-bold text-ink">{person.displayName}</span>
+                <span className="block truncate text-[11px] text-muted">@{person.username}</span>
               </button>
               <button
                 type="button"
@@ -91,7 +91,7 @@ export function UserListModal({
                   onClose();
                   openChat(person);
                 }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#262626] px-3 py-1.5 text-[11px] font-bold text-zinc-300 transition hover:border-indigo-500 hover:text-zinc-100"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline px-3 py-1.5 text-[11px] font-bold text-ink/70 transition hover:border-hairline-strong hover:text-ink"
               >
                 <MessageSquare size={12} /> Message
               </button>

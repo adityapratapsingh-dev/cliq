@@ -26,12 +26,12 @@ export function SharedPostViewer({ postId, onClose }: { postId: string; onClose:
     <div className="fixed inset-0 z-[96] flex items-center justify-center bg-black p-4">
       <button type="button" aria-label="Close post" onClick={onClose} className="absolute inset-0 cursor-default" />
 
-      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-[#262626] bg-[#121317]">
-        <div className="flex items-center gap-3 border-b border-[#262626] px-4 py-3">
+      <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-hairline bg-surface">
+        <div className="flex items-center gap-3 border-b border-hairline px-4 py-3">
           {post?.author ? <Avatar user={post.author} size={38} /> : null}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-zinc-100">{post?.author?.displayName ?? "Post"}</p>
-            <p className="truncate text-[11px] text-zinc-500">
+            <p className="truncate text-sm font-bold text-ink">{post?.author?.displayName ?? "Post"}</p>
+            <p className="truncate text-[11px] text-muted">
               @{post?.author?.username ?? "unknown"}
               {post ? ` · ${timeAgo(post.createdAt)}` : ""}
             </p>
@@ -40,18 +40,18 @@ export function SharedPostViewer({ postId, onClose }: { postId: string; onClose:
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-9 w-9 place-items-center rounded-full border border-[#262626] text-zinc-400 transition hover:text-zinc-100"
+            className="grid h-9 w-9 place-items-center rounded-full border border-hairline text-muted transition hover:text-ink"
           >
             <X size={16} />
           </button>
         </div>
 
         {isLoading && !post ? (
-          <p className="flex items-center justify-center gap-2 py-16 text-xs text-zinc-500">
+          <p className="flex items-center justify-center gap-2 py-16 text-xs text-muted">
             <Spinner /> Loading post...
           </p>
         ) : !post ? (
-          <p className="py-16 text-center text-xs text-zinc-500">This post is no longer available.</p>
+          <p className="py-16 text-center text-xs text-muted">This post is no longer available.</p>
         ) : (
           <>
             {post.mediaUrl && post.type !== "chat" ? (
@@ -71,8 +71,8 @@ export function SharedPostViewer({ postId, onClose }: { postId: string; onClose:
             ) : null}
 
             <div className="px-4 py-3">
-              {post.content ? <p className="text-sm leading-relaxed text-zinc-200">{post.content}</p> : null}
-              <div className="mt-3 flex items-center gap-4 text-xs font-semibold text-zinc-400">
+              {post.content ? <p className="text-sm leading-relaxed text-ink/90">{post.content}</p> : null}
+              <div className="mt-3 flex items-center gap-4 text-xs font-semibold text-muted">
                 <span className="inline-flex items-center gap-1">
                   <Heart size={13} /> {formatCount(post.likesCount)}
                 </span>

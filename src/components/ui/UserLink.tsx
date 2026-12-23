@@ -42,11 +42,11 @@ export function UserLink({
           <button
             type="button"
             onClick={() => onOpen(user.id)}
-            className="block max-w-full truncate text-left text-sm font-bold text-zinc-100 transition hover:text-[var(--accent-2)]"
+            className="block max-w-full truncate text-left text-sm font-bold text-ink transition hover:text-[var(--accent-2)]"
           >
             {user.displayName}
           </button>
-          {subtitle ? <p className="truncate text-[11px] text-zinc-500">{subtitle}</p> : null}
+          {subtitle ? <p className="truncate text-[11px] text-muted">{subtitle}</p> : null}
         </div>
       ) : null}
     </div>

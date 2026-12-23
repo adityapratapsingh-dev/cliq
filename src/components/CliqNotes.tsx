@@ -80,7 +80,7 @@ export function CliqNotes({
   return (
     <div
       className={
-        inline ? "no-scrollbar flex shrink-0 items-center gap-3 overflow-x-auto" : bare ? "" : "mb-3 rounded-2xl border border-[#262626] bg-[#121212] px-3 py-3"
+        inline ? "no-scrollbar flex shrink-0 items-center gap-3 overflow-x-auto" : bare ? "" : "mb-3 rounded-2xl border border-hairline bg-surface px-3 py-3"
       }
     >
       <div className="no-scrollbar flex gap-3 overflow-x-auto">
@@ -97,16 +97,16 @@ export function CliqNotes({
           <span className="relative">
             <Avatar user={user} size={54} />
             {!myNote ? (
-              <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-[#121317] bg-indigo-600 text-white">
+              <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-canvas bg-[var(--accent)] text-white">
                 <Plus size={11} strokeWidth={3} />
               </span>
             ) : (
-              <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-[#121317] bg-emerald-500 text-white">
+              <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-canvas bg-[var(--up)] text-black">
                 <Check size={11} strokeWidth={3} />
               </span>
             )}
           </span>
-          <span className="truncate text-[10px] font-semibold text-zinc-400">
+          <span className="truncate text-[10px] font-semibold text-muted">
             {myNote ? "Your note" : "Drop a Note"}
           </span>
         </button>
@@ -121,19 +121,19 @@ export function CliqNotes({
           >
             <span className="relative">
               {/* Speech bubble above the avatar */}
-              <span className="absolute -top-2 left-1/2 z-10 max-w-[92px] -translate-x-1/2 whitespace-nowrap rounded-xl border border-zinc-700/70 bg-zinc-800 px-2 py-1 text-[9px] font-semibold text-zinc-100 shadow-lg">
+              <span className="absolute -top-2 left-1/2 z-10 max-w-[92px] -translate-x-1/2 whitespace-nowrap rounded-xl border border-hairline-strong/70 bg-surface-2 px-2 py-1 text-[9px] font-medium text-ink">
                 {person.note?.emoji} {person.note?.text}
               </span>
-              <span className="mt-5 block rounded-full ring-2 ring-indigo-500/70 ring-offset-2 ring-offset-[#121317]">
+              <span className="mt-5 block rounded-full ring-1 ring-white/20 ring-offset-2 ring-offset-black">
                 <Avatar user={person} size={50} />
               </span>
             </span>
-            <span className="truncate text-[10px] font-semibold text-zinc-400">{person.displayName.split(" ")[0]}</span>
+            <span className="truncate text-[10px] font-semibold text-muted">{person.displayName.split(" ")[0]}</span>
           </button>
         ))}
 
         {withNotes.length === 0 ? (
-          <span className="flex items-center px-2 text-[11px] text-zinc-500">
+          <span className="flex items-center px-2 text-[11px] text-muted">
             No notes yet — be the first to drop one.
           </span>
         ) : null}
@@ -156,7 +156,7 @@ export function CliqNotes({
                 onClick={() => setEmoji(e)}
                 className={cx(
                   "grid h-9 w-9 place-items-center rounded-xl text-lg transition",
-                  emoji === e ? "bg-indigo-600/20 ring-1 ring-indigo-500" : "hover:bg-zinc-800",
+                  emoji === e ? "bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]" : "hover:bg-white/[0.06]",
                 )}
               >
                 {e}
@@ -169,10 +169,10 @@ export function CliqNotes({
               value={text}
               onChange={(e) => setText(e.target.value.slice(0, NOTE_MAX_LENGTH))}
               autoFocus
-              placeholder="🎮 Grinding ranked"
-              className="w-full rounded-xl border border-[#262626] bg-[#1a1a1a] px-3 py-2.5 pr-14 text-sm text-zinc-100 outline-none focus:border-indigo-500"
+              placeholder="Share a thought…"
+              className="w-full rounded-xl border border-hairline bg-surface-2 px-3 py-2.5 pr-14 text-sm text-ink outline-none placeholder:text-faint focus:border-hairline-strong"
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] tabular-nums text-zinc-500">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] tabular-nums text-muted">
               {text.length}/{NOTE_MAX_LENGTH}
             </span>
           </div>
@@ -182,7 +182,7 @@ export function CliqNotes({
               type="button"
               onClick={() => void saveNote()}
               disabled={!text.trim() || busy}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:opacity-40"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-40"
             >
               {busy ? "Saving..." : "Share Note"}
             </button>
@@ -191,7 +191,7 @@ export function CliqNotes({
                 type="button"
                 onClick={() => void clearNote()}
                 disabled={busy}
-                className="rounded-xl border border-[#262626] px-3 py-2.5 text-sm font-semibold text-zinc-400 transition hover:text-rose-300"
+                className="rounded-xl border border-hairline px-3 py-2.5 text-sm font-semibold text-muted transition hover:text-[var(--like)]"
               >
                 Clear
               </button>
@@ -214,7 +214,7 @@ export function CliqNotes({
             onChange={(e) => setText(e.target.value.slice(0, 200))}
             autoFocus
             placeholder="Send a quick reply..."
-            className="w-full rounded-xl border border-[#262626] bg-[#1a1a1a] px-3 py-2.5 text-sm text-zinc-100 outline-none focus:border-indigo-500"
+            className="w-full rounded-xl border border-hairline bg-surface-2 px-3 py-2.5 text-sm text-ink outline-none focus:border-[var(--accent)]"
           />
           <div className="flex gap-2">
             <button
@@ -231,7 +231,7 @@ export function CliqNotes({
                   apiError(error);
                 }
               }}
-              className="inline-flex flex-1 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:opacity-40"
+              className="inline-flex flex-1 items-center justify-center rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--accent-2)] disabled:opacity-40"
             >
               Send Reply
             </button>
@@ -241,7 +241,7 @@ export function CliqNotes({
                 if (replyTo) onOpenProfile(replyTo.id);
                 setReplyTo(null);
               }}
-              className="rounded-xl border border-[#262626] px-3 py-2.5 text-sm font-semibold text-zinc-300 transition hover:border-indigo-500"
+              className="rounded-xl border border-hairline px-3 py-2.5 text-sm font-semibold text-ink/70 transition hover:border-hairline-strong"
             >
               View Profile
             </button>

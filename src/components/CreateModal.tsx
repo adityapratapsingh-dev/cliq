@@ -184,7 +184,7 @@ export function CreateModal() {
       maxWidth="max-w-xl"
       mobileFull
     >
-      <div className="mb-4 grid grid-cols-3 gap-2 rounded-2xl border border-[#262626] bg-[#1a1a1a] p-1">
+      <div className="mb-4 grid grid-cols-3 gap-2 rounded-2xl border border-hairline bg-surface-2 p-1">
         {tabs.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -192,7 +192,7 @@ export function CreateModal() {
             onClick={() => setType(key)}
             className={cx(
               "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition",
-              type === key ? "bg-[var(--accent-grad)] text-white" : "text-zinc-400 hover:text-zinc-100",
+              type === key ? "bg-[var(--accent-grad)] text-white" : "text-muted hover:text-ink",
             )}
           >
             <Icon size={14} /> {label}
@@ -201,7 +201,7 @@ export function CreateModal() {
       </div>
 
       {typeForTab && typeForTab !== type ? (
-        <p className="mb-3 rounded-xl border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-[11px] text-zinc-400">
+        <p className="mb-3 rounded-xl border border-hairline bg-surface-2 px-3 py-2 text-[11px] text-muted">
           You&apos;re on the {tab === "videos" ? "Videos" : tab === "photos" ? "Photos" : "Chat Posts"} tab — this
           will post there.
         </p>
@@ -212,7 +212,7 @@ export function CreateModal() {
           <div>
             {/* live preview */}
             {upload || mediaUrl ? (
-              <div className="relative mb-2 overflow-hidden rounded-2xl border border-[#262626] bg-black">
+              <div className="relative mb-2 overflow-hidden rounded-2xl border border-hairline bg-black">
                 {upload?.kind === "video" && upload.localUrl ? (
                   <video src={upload.localUrl} className="max-h-64 w-full object-contain" controls muted playsInline />
                 ) : mediaUrl || upload?.localUrl ? (
@@ -225,14 +225,14 @@ export function CreateModal() {
                 ) : null}
 
                 {uploading ? (
-                  <div className="absolute inset-x-0 bottom-0 bg-[#121212] px-3 py-2">
-                    <div className="mb-1 flex items-center justify-between text-[10px] font-semibold text-zinc-300">
+                  <div className="absolute inset-x-0 bottom-0 bg-surface px-3 py-2">
+                    <div className="mb-1 flex items-center justify-between text-[10px] font-semibold text-ink/70">
                       <span className="truncate">
                         {upload?.phase === "compressing" ? "Optimising" : "Uploading"} · {upload?.name}
                       </span>
                       <span className="tabular-nums">{upload?.progress ?? 0}%</span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
                       <div
                         className="h-full rounded-full bg-[var(--accent-grad)] transition-[width] duration-200"
                         style={{ width: `${upload?.progress ?? 0}%` }}
@@ -252,7 +252,7 @@ export function CreateModal() {
                     });
                   }}
                   aria-label="Remove media"
-                  className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[#1a1a1a] text-zinc-200 transition hover:text-white"
+                  className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-surface-2 text-ink/90 transition hover:text-white"
                 >
                   <X size={14} />
                 </button>
@@ -281,19 +281,19 @@ export function CreateModal() {
                 if (file) void handleFile(file);
               }}
               className={cx(
-                "flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition",
+                "flex w-full flex-col items-center justify-center gap-2 rounded-2xl border px-6 py-8 text-center transition-colors duration-150",
                 dragging
-                  ? "border-indigo-500 bg-indigo-500/10"
-                  : "border-zinc-700 hover:border-indigo-500 hover:bg-zinc-900/60",
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                  : "border-hairline bg-white/[0.02] hover:border-hairline-strong hover:bg-white/[0.04]",
               )}
             >
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-indigo-600/15 text-indigo-400">
+              <span className="grid h-12 w-12 place-items-center rounded-full border border-hairline text-ink/70">
                 <UploadCloud size={22} />
               </span>
-              <span className="text-sm font-bold text-zinc-100">
+              <span className="text-sm font-bold text-ink">
                 {dragging ? "Drop it here" : `Tap to select ${type === "video" ? "a video" : "a photo"}`}
               </span>
-              <span className="text-[11px] text-zinc-500">
+              <span className="text-[11px] text-muted">
                 Drag &amp; drop, or pick from your gallery
                 {type !== "video" ? " · images are optimised automatically" : " · videos are compressed on device"}
               </span>
@@ -315,7 +315,7 @@ export function CreateModal() {
             <button
               type="button"
               onClick={() => setShowUrl((v) => !v)}
-              className="text-[11px] font-semibold text-zinc-500 transition hover:text-zinc-300"
+              className="text-[11px] font-semibold text-muted transition hover:text-ink/70"
             >
               <span className="inline-flex items-center gap-1">
                 <Link2 size={12} /> {showUrl ? "Hide URL field" : "Paste direct URL instead"}
@@ -324,19 +324,19 @@ export function CreateModal() {
 
             {showUrl ? (
               <div className="relative">
-                <Link2 size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                <Link2 size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
                 <input
                   value={mediaUrl.startsWith("blob:") ? "" : mediaUrl}
                   onChange={(e) => setMediaUrl(e.target.value)}
                   placeholder={type === "video" ? "https://.../clip.mp4" : "https://.../photo.jpg"}
-                  className="w-full rounded-xl border border-[#262626] bg-[#1a1a1a] py-2.5 pl-9 pr-3 text-sm text-zinc-100 outline-none focus:border-indigo-500"
+                  className="w-full rounded-xl border border-hairline bg-surface-2 py-2.5 pl-9 pr-3 text-sm text-ink outline-none focus:border-[var(--accent)]"
                 />
               </div>
             ) : null}
 
             {upload?.kind === "video" && !uploading ? (
               <div className="mt-2">
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted">
                   Quality · smaller file vs. sharper video
                 </p>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -352,11 +352,11 @@ export function CreateModal() {
                           "rounded-xl border px-2 py-1.5 text-left transition",
                           active
                             ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                            : "border-[#262626] hover:border-zinc-700",
+                            : "border-hairline hover:border-hairline-strong",
                         )}
                       >
-                        <span className="block text-[11px] font-bold text-zinc-100">{option.label}</span>
-                        <span className="block text-[10px] text-zinc-500">
+                        <span className="block text-[11px] font-bold text-ink">{option.label}</span>
+                        <span className="block text-[10px] text-muted">
                           {option.maxEdge}p · {(option.videoBitsPerSecond / 1_000_000).toFixed(1)} Mbps
                         </span>
                       </button>
@@ -367,7 +367,7 @@ export function CreateModal() {
             ) : null}
 
             {mediaUnconfigured ? (
-              <p className="mt-2 text-[10px] leading-relaxed text-amber-300/80">
+              <p className="mt-2 text-[11px] leading-relaxed text-faint">
                 Direct uploads are off until NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and
                 NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET are set. Pasting a URL still works.
               </p>
@@ -377,7 +377,7 @@ export function CreateModal() {
 
         {type === "chat" ? (
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500">Topic flair</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted">Topic flair</p>
             <div className="flex flex-wrap gap-2">
               {FLAIRS.map((f) => (
                 <button
@@ -401,8 +401,8 @@ export function CreateModal() {
               className={cx(
                 "mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition",
                 pollMode
-                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-zinc-100"
-                  : "border-[#262626] text-zinc-400 hover:text-zinc-200",
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-ink"
+                  : "border-hairline text-muted hover:text-ink/90",
               )}
             >
               <Sparkles size={12} /> {pollMode ? "Poll added" : "Add a quick poll"}
@@ -415,7 +415,7 @@ export function CreateModal() {
                     value={opt}
                     onChange={(e) => setPollOptions((prev) => prev.map((p, idx) => (idx === i ? e.target.value : p)))}
                     placeholder={`Option ${i + 1}`}
-                    className="w-full rounded-xl border border-[#262626] bg-[#1a1a1a] px-3 py-2 text-sm text-zinc-100 outline-none focus:border-[var(--accent)]"
+                    className="w-full rounded-xl border border-hairline bg-surface-2 px-3 py-2 text-sm text-ink outline-none focus:border-[var(--accent)]"
                   />
                 ))}
                 {pollOptions.length < 4 ? (
@@ -444,9 +444,9 @@ export function CreateModal() {
                 ? "Write a caption for your video... #hashtags welcome"
                 : "Write a caption for your photo... #hashtags welcome"
           }
-          className="w-full resize-none rounded-2xl border border-[#262626] bg-[#1a1a1a] p-3 text-sm text-zinc-100 outline-none focus:border-[var(--accent)]"
+          className="w-full resize-none rounded-2xl border border-hairline bg-surface-2 p-3 text-sm text-ink outline-none focus:border-[var(--accent)]"
         />
-        <div className="flex items-center justify-between text-[11px] text-zinc-500">
+        <div className="flex items-center justify-between text-[11px] text-muted">
           <span>{content.length}/500 characters</span>
           <span>{user ? `Posting as @${user.username}` : "Safe-chat filter keeps Cliq kind"}</span>
         </div>
@@ -455,7 +455,7 @@ export function CreateModal() {
           type="button"
           onClick={() => void publish()}
           disabled={!canPublish || busy}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-indigo-500/20 transition hover:from-violet-500 hover:to-indigo-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-40"
         >
           {uploading ? (
             <span>

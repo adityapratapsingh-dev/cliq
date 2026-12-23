@@ -150,18 +150,18 @@ export function SearchPanel({
     <div className="fixed inset-0 z-[85] flex justify-center bg-black sm:p-6" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="cliq-pop flex h-full w-full flex-col overflow-hidden border-[#262626] bg-[#0d0d10]/95 sm:h-auto sm:max-h-[80vh] sm:max-w-lg sm:rounded-2xl sm:border"
+        className="cliq-pop flex h-full w-full flex-col overflow-hidden border-hairline bg-surface/95 sm:h-auto sm:max-h-[80vh] sm:max-w-lg sm:rounded-2xl sm:border"
       >
-        <div className="flex shrink-0 items-center gap-3 border-b border-[#262626] px-4 py-3">
-          <Search size={18} strokeWidth={1.75} className="text-zinc-500" />
+        <div className="flex shrink-0 items-center gap-3 border-b border-hairline px-4 py-3">
+          <Search size={18} strokeWidth={1.75} className="text-muted" />
           <input
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search posts, #hashtags, vibes..."
-            className="min-w-0 flex-1 bg-transparent text-[15px] text-white placeholder:text-zinc-500 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[15px] text-white placeholder:text-muted focus:outline-none"
           />
-          <button type="button" onClick={onClose} aria-label="Close search" className="text-zinc-500 hover:text-zinc-200">
+          <button type="button" onClick={onClose} aria-label="Close search" className="text-muted hover:text-ink/90">
             <X size={18} />
           </button>
         </div>
@@ -171,14 +171,14 @@ export function SearchPanel({
             <div className="p-3">
               {recent.length > 0 ? (
                 <section className="mb-2">
-                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Recent</p>
+                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Recent</p>
                   <div className="flex flex-wrap gap-1.5 px-2">
                     {recent.map((r) => (
                       <button
                         key={r}
                         type="button"
                         onClick={() => setQuery(r)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#262626] bg-white/5 px-3 py-1 text-xs text-zinc-300 transition hover:bg-white/10"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-white/5 px-3 py-1 text-xs text-ink/70 transition hover:bg-white/10"
                       >
                         <Clock size={11} /> {r}
                       </button>
@@ -188,7 +188,7 @@ export function SearchPanel({
               ) : null}
 
               <section className="mb-2">
-                <p className="flex items-center gap-1.5 px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                <p className="flex items-center gap-1.5 px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
                   <TrendingUp size={12} /> Trending vibes
                 </p>
                 <div className="flex flex-wrap gap-1.5 px-2">
@@ -197,10 +197,10 @@ export function SearchPanel({
                       key={t.label}
                       type="button"
                       onClick={() => goToHashtag(t.label.replace("#", ""))}
-                      className="inline-flex items-center gap-1 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-200 transition hover:bg-indigo-500/20"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline px-3 text-xs font-medium text-ink/80 transition-colors duration-150 hover:bg-white/[0.06] active:scale-95"
                     >
                       {t.label}
-                      <span className="text-[10px] text-indigo-300/70">{t.count}</span>
+                      <span className="text-[10px] tabular-nums text-faint">{t.count}</span>
                     </button>
                   ))}
                 </div>
@@ -208,13 +208,13 @@ export function SearchPanel({
 
               {suggested.length > 0 ? (
                 <section>
-                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
                     Suggested people
                   </p>
                   {suggested.map(({ person, shared }) => {
                     const following = followingIds.includes(person.id);
                     return (
-                      <div key={person.id} className="flex items-center gap-3 rounded-lg p-2.5 hover:bg-zinc-900">
+                      <div key={person.id} className="flex items-center gap-3 rounded-lg p-2.5 hover:bg-white/[0.04]">
                         <button
                           type="button"
                           onClick={() => {
@@ -234,7 +234,7 @@ export function SearchPanel({
                           className="min-w-0 flex-1 text-left"
                         >
                           <span className="block truncate text-sm font-semibold text-white">@{person.username}</span>
-                          <span className="block truncate text-xs text-zinc-500">
+                          <span className="block truncate text-xs text-muted">
                             {shared > 0 ? `${shared} shared interest${shared > 1 ? "s" : ""}` : person.displayName}
                           </span>
                         </button>
@@ -244,8 +244,8 @@ export function SearchPanel({
                           className={cx(
                             "shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition",
                             following
-                              ? "border border-[#262626] text-zinc-400 hover:text-zinc-200"
-                              : "bg-indigo-600 text-white shadow-sm shadow-indigo-500/20 hover:bg-indigo-500",
+                              ? "border border-hairline text-muted hover:text-ink/90"
+                              : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)]",
                           )}
                         >
                           {following ? "Following" : "Cliq Up"}
@@ -255,18 +255,18 @@ export function SearchPanel({
                   })}
                 </section>
               ) : (
-                <p className="px-4 py-6 text-center text-sm text-zinc-500">
+                <p className="px-4 py-6 text-center text-sm text-muted">
                   Search for people, #hashtags and posts.
                 </p>
               )}
             </div>
           ) : empty ? (
-            <p className="px-4 py-10 text-center text-sm text-zinc-500">No matches for “{debounced}”.</p>
+            <p className="px-4 py-10 text-center text-sm text-muted">No matches for “{debounced}”.</p>
           ) : (
             <div className="p-2">
               {results.users.length > 0 ? (
                 <>
-                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">People</p>
+                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted">People</p>
                   {results.users.map((person) => (
                     <button
                       key={person.id}
@@ -276,14 +276,14 @@ export function SearchPanel({
                         onOpenProfile(person.id);
                         onClose();
                       }}
-                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-zinc-900"
+                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-white/[0.04]"
                     >
                       <Avatar user={person} size={40} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-white">@{person.username}</span>
-                        <span className="block truncate text-xs text-zinc-500">{person.displayName}</span>
+                        <span className="block truncate text-xs text-muted">{person.displayName}</span>
                       </span>
-                      <User size={14} strokeWidth={1.75} className="shrink-0 text-zinc-600" />
+                      <User size={14} strokeWidth={1.75} className="shrink-0 text-faint" />
                     </button>
                   ))}
                 </>
@@ -291,19 +291,19 @@ export function SearchPanel({
 
               {results.hashtags.length > 0 ? (
                 <>
-                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Hashtags</p>
+                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Hashtags</p>
                   {results.hashtags.map(([tag, count]) => (
                     <button
                       key={tag}
                       type="button"
                       onClick={() => goToHashtag(tag)}
-                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-zinc-900"
+                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-white/[0.04]"
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#262626] text-zinc-400">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-hairline text-muted">
                         <Hash size={16} strokeWidth={1.75} />
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">#{tag}</span>
-                      <span className="shrink-0 text-xs text-zinc-500">{count} posts</span>
+                      <span className="shrink-0 text-xs text-muted">{count} posts</span>
                     </button>
                   ))}
                 </>
@@ -311,7 +311,7 @@ export function SearchPanel({
 
               {results.posts.length > 0 ? (
                 <>
-                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Posts</p>
+                  <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Posts</p>
                   {results.posts.map((post) => (
                     <button
                       key={post.id}
@@ -319,19 +319,19 @@ export function SearchPanel({
                       onClick={() =>
                         goToTab(post.type === "video" ? "videos" : post.type === "photo" ? "photos" : "chatposts")
                       }
-                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-zinc-900"
+                      className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left transition hover:bg-white/[0.04]"
                     >
                       {post.mediaUrl && post.type !== "chat" ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={post.mediaUrl} alt="" className="h-10 w-10 shrink-0 rounded-md object-cover"  loading="lazy" decoding="async" />
                       ) : (
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[#262626] text-zinc-500">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-hairline text-muted">
                           <User size={16} strokeWidth={1.75} />
                         </span>
                       )}
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm text-zinc-200">{post.content || "Post"}</span>
-                        <span className="block truncate text-xs text-zinc-500">
+                        <span className="block truncate text-sm text-ink/90">{post.content || "Post"}</span>
+                        <span className="block truncate text-xs text-muted">
                           @{post.author?.username ?? "unknown"} · {post.type}
                         </span>
                       </span>

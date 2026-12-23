@@ -105,7 +105,7 @@ export function ShareSheet({
     >
       <div className="space-y-3">
         {/* preview of what will be sent */}
-        <div className="flex items-center gap-3 rounded-2xl border border-[#262626] bg-[#1a1a1a] p-3">
+        <div className="flex items-center gap-3 rounded-2xl border border-hairline bg-surface-2 p-3">
           {post.mediaUrl && post.type !== "chat" ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={post.mediaUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover"  loading="lazy" decoding="async" />
@@ -115,11 +115,11 @@ export function ShareSheet({
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-bold text-zinc-100">
+            <p className="truncate text-xs font-bold text-ink">
               @{post.author?.username ?? "unknown"}
             </p>
-            <p className="line-clamp-2 text-[11px] text-zinc-500">{post.content || kind}</p>
-            <p className="mt-0.5 text-[10px] text-zinc-600">{timeAgo(post.createdAt)}</p>
+            <p className="line-clamp-2 text-[11px] text-muted">{post.content || kind}</p>
+            <p className="mt-0.5 text-[10px] text-faint">{timeAgo(post.createdAt)}</p>
           </div>
         </div>
 
@@ -128,37 +128,37 @@ export function ShareSheet({
           value={note}
           onChange={(e) => setNote(e.target.value.slice(0, 120))}
           placeholder="Add a message (optional)"
-          className="w-full rounded-full border border-[#262626] bg-[#1a1a1a] px-4 py-2.5 text-sm text-zinc-100 outline-none focus:border-[var(--accent)]"
+          className="w-full rounded-full border border-hairline bg-surface-2 px-4 py-2.5 text-sm text-ink outline-none focus:border-[var(--accent)]"
         />
 
         <div className="relative">
-          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search friends..."
-            className="h-10 w-full rounded-full border border-[#262626] bg-[#1a1a1a] pl-9 pr-3 text-sm text-zinc-100 outline-none focus:border-[var(--accent)]"
+            className="h-10 w-full rounded-full border border-hairline bg-surface-2 pl-9 pr-3 text-sm text-ink outline-none focus:border-[var(--accent)]"
           />
         </div>
 
         <div className="cliq-no-bar max-h-64 space-y-1 overflow-y-auto">
           {isLoading ? (
-            <p className="flex items-center gap-2 px-2 py-6 text-xs text-zinc-500">
+            <p className="flex items-center gap-2 px-2 py-6 text-xs text-muted">
               <Spinner /> Loading friends...
             </p>
           ) : friends.length === 0 ? (
-            <p className="px-2 py-6 text-center text-xs text-zinc-500">
+            <p className="px-2 py-6 text-center text-xs text-muted">
               No friends yet — send a Cliq Up to start sharing.
             </p>
           ) : (
             friends.map((friend) => {
               const sent = sentTo.includes(friend.id);
               return (
-                <div key={friend.id} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-zinc-800/50">
+                <div key={friend.id} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10/50">
                   <Avatar user={friend} size={38} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold text-zinc-100">{friend.displayName}</p>
-                    <p className="truncate text-[11px] text-zinc-500">@{friend.username}</p>
+                    <p className="truncate text-xs font-bold text-ink">{friend.displayName}</p>
+                    <p className="truncate text-[11px] text-muted">@{friend.username}</p>
                   </div>
                   <button
                     type="button"
@@ -168,7 +168,7 @@ export function ShareSheet({
                       "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold transition disabled:opacity-60",
                       sent
                         ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                        : "bg-indigo-600 text-white hover:bg-indigo-500",
+                        : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)]",
                     )}
                   >
                     {sent ? (
@@ -189,20 +189,20 @@ export function ShareSheet({
           )}
         </div>
 
-        <div className="space-y-1.5 border-t border-[#262626] pt-3">
+        <div className="space-y-1.5 border-t border-hairline pt-3">
           <button
             type="button"
             onClick={() => void copyLink()}
-            className="flex w-full items-center gap-3 rounded-2xl border border-[#262626] bg-[#1a1a1a] px-4 py-3 text-sm font-semibold text-zinc-200 transition hover:border-[var(--accent)] hover:bg-zinc-900"
+            className="flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface-2 px-4 py-3 text-sm font-semibold text-ink/90 transition hover:border-[var(--accent)] hover:bg-white/[0.04]"
           >
             {copied ? <Check size={16} className="text-emerald-400" /> : <Link2 size={16} />}
             {copied ? "Link copied" : "Copy Link"}
           </button>
-          <p className="truncate px-1 text-[10px] text-zinc-600">{url}</p>
+          <p className="truncate px-1 text-[10px] text-faint">{url}</p>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-zinc-500 transition hover:text-zinc-200"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-muted transition hover:text-ink/90"
           >
             <Copy size={13} /> Done
           </button>

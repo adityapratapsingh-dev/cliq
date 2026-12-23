@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { X } from "lucide-react";
 import type { PublicUser } from "@/types/cliq";
 import { avatarGradient, cx, initials } from "@/lib/utils";
@@ -79,14 +79,14 @@ export function ArtBlock({
   children?: ReactNode;
 }) {
   return (
-    <div className={cx("relative overflow-hidden bg-zinc-900", className)} style={{ background: "#121212" }}>
+    <div className={cx("relative overflow-hidden bg-surface-2", className)}>
       {icon ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-zinc-700">
           {icon}
         </div>
       ) : null}
       {label ? (
-        <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
+        <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[10px] font-medium text-ink/70">
           {label}
         </span>
       ) : null}
@@ -115,16 +115,16 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className="flex w-full items-center justify-between gap-4 border-b border-[#262626] px-1 py-3.5 text-left transition hover:bg-zinc-900/60"
+      className="flex w-full items-center justify-between gap-4 border-b border-hairline px-1 py-3.5 text-left transition hover:bg-white/[0.04]/60"
     >
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-zinc-100">{label}</span>
-        {hint ? <span className="mt-0.5 block text-xs text-zinc-500">{hint}</span> : null}
+        <span className="block text-sm font-medium text-ink">{label}</span>
+        {hint ? <span className="mt-0.5 block text-xs text-muted">{hint}</span> : null}
       </span>
       <span
         className={cx(
           "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200",
-          checked ? (danger ? "bg-[#ff3040]" : "bg-[#4f46e5]") : "bg-zinc-700",
+          checked ? (danger ? "bg-[var(--like)]" : "bg-[var(--accent)]") : "bg-white/15",
         )}
       >
         <span
@@ -156,9 +156,27 @@ export function Modal({
   /** When true, the sheet fills the whole viewport on mobile portrait. */
   mobileFull?: boolean;
 }) {
+  // Escape closes, and the page behind a sheet must not scroll under it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
       className={cx(
         "fixed inset-0 z-[80] flex justify-center",
         mobileFull ? "items-stretch sm:items-center sm:p-4" : "items-end sm:items-center sm:p-4",
@@ -168,27 +186,27 @@ export function Modal({
         type="button"
         aria-label="Close modal"
         onClick={onClose}
-        className="absolute inset-0 bg-black"
+        className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
       />
       <div
         className={cx(
-          "cliq-pop relative flex w-full flex-col overflow-hidden border border-[#262626] bg-[#0d0d10] shadow-2xl",
+          "cliq-pop relative flex w-full flex-col overflow-hidden border border-hairline bg-surface shadow-2xl",
           mobileFull
             ? "h-full rounded-none sm:h-auto sm:max-h-[85vh] sm:rounded-2xl"
             : "max-h-[92dvh] rounded-t-2xl sm:rounded-2xl",
           maxWidth,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#262626] px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-zinc-50">{title}</h2>
-            {subtitle ? <p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p> : null}
+            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+            {subtitle ? <p className="mt-0.5 text-xs text-muted">{subtitle}</p> : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-full p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition-transform duration-150 hover:bg-white/[0.06] hover:text-ink active:scale-90"
           >
             <X size={18} />
           </button>
@@ -201,7 +219,7 @@ export function Modal({
 
 export function SectionCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx("rounded-xl border border-[#262626] bg-[#121216] p-4", className)}>{children}</div>
+    <div className={cx("rounded-xl border border-hairline bg-surface p-4", className)}>{children}</div>
   );
 }
 
@@ -219,7 +237,7 @@ export function Pill({
   title?: string;
 }) {
   const style: CSSProperties | undefined = active
-    ? { background: color ?? "#4f46e5", borderColor: "transparent", color: "#fff" }
+    ? { background: color ?? "var(--accent)", borderColor: "transparent", color: "#fff" }
     : undefined;
 
   if (onClick) {
@@ -230,7 +248,7 @@ export function Pill({
         onClick={onClick}
         className={cx(
           "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition",
-          active ? "border-transparent text-white" : "border-[#262626] text-zinc-300 hover:border-zinc-700",
+          active ? "border-transparent text-white" : "border-hairline text-ink/70 hover:border-hairline-strong",
         )}
         style={style}
       >
@@ -242,7 +260,7 @@ export function Pill({
     <span
       className={cx(
         "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium",
-        active ? "border-transparent text-white" : "border-[#262626] text-zinc-300",
+        active ? "border-transparent text-white" : "border-hairline text-ink/70",
       )}
       style={style}
     >
@@ -274,15 +292,17 @@ export function IconButton({
     <button
       type="button"
       title={title ?? label}
+      aria-label={label ?? title}
+      aria-pressed={active}
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        "group inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium transition disabled:opacity-40",
-        active ? "" : "text-zinc-500 hover:text-zinc-200",
+        "group inline-flex h-9 items-center gap-1.5 rounded-full px-2 text-sm font-medium transition-colors duration-150 disabled:opacity-40",
+        active ? "" : "text-muted hover:text-ink/90",
       )}
-      style={active ? { color: activeColor ?? "#4f46e5" } : undefined}
+      style={active ? { color: activeColor ?? "var(--accent-3)" } : undefined}
     >
-      <span className={cx(onClick && "transition group-active:scale-90")}>{icon}</span>
+      <span className={cx("inline-flex", onClick && "transition-transform duration-150 group-active:scale-90")}>{icon}</span>
       {count !== undefined ? <span className="tabular-nums">{count}</span> : null}
       {label ? <span className="hidden sm:inline">{label}</span> : null}
     </button>
@@ -303,23 +323,15 @@ export function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="cliq-rise relative flex flex-col items-center justify-center gap-3 overflow-hidden px-6 py-16 text-center">
-      {/* Soft duotone ambient glow behind the illustration. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute top-0 h-40 w-64 -translate-y-6 rounded-full opacity-60 blur-3xl"
-        style={{ background: "radial-gradient(50% 50% at 50% 50%, rgba(99,102,241,0.35), transparent 70%)" }}
-      />
-      <span className="relative grid h-16 w-16 place-items-center rounded-2xl border border-[#262626] bg-gradient-to-br from-indigo-500/20 to-violet-500/10 text-indigo-300 shadow-inner">
-        {icon}
-      </span>
-      <p className="relative text-base font-semibold text-zinc-200">{title}</p>
-      {hint ? <p className="relative max-w-sm text-xs leading-relaxed text-zinc-500">{hint}</p> : null}
+    <div className="cliq-rise flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+      <span className="grid h-11 w-11 place-items-center rounded-full border border-hairline text-muted">{icon}</span>
+      <p className="text-sm font-medium text-ink/90">{title}</p>
+      {hint ? <p className="max-w-[36ch] text-xs leading-relaxed text-muted">{hint}</p> : null}
       {actionLabel && onAction ? (
         <button
           type="button"
           onClick={onAction}
-          className="relative mt-1 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/20 transition hover:from-violet-500 hover:to-indigo-500 active:scale-95"
+          className="mt-1 inline-flex h-9 items-center rounded-full border border-hairline px-4 text-xs font-semibold text-ink transition-transform duration-150 hover:bg-white/[0.06] active:scale-95"
         >
           {actionLabel}
         </button>
@@ -332,7 +344,7 @@ export function Spinner({ className }: { className?: string }) {
   return (
     <span
       className={cx(
-        "inline-block h-4 w-4 animate-spin rounded-full border-2 border-zinc-600 border-t-transparent",
+        "inline-block h-4 w-4 animate-spin rounded-full border-2 border-hairline-strong border-t-transparent",
         className,
       )}
     />
@@ -354,12 +366,12 @@ export function TypingDots() {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cx("cliq-skeleton rounded-lg bg-zinc-900", className)} />;
+  return <div className={cx("cliq-skeleton rounded-lg bg-surface-2", className)} />;
 }
 
 export function SkeletonCard() {
   return (
-    <div className="border-b border-[#262626] p-4">
+    <div className="border-b border-hairline px-4 py-3.5">
       <div className="flex items-center gap-3">
         <Skeleton className="h-10 w-10 rounded-full" />
         <div className="flex-1 space-y-2">
@@ -367,7 +379,10 @@ export function SkeletonCard() {
           <Skeleton className="h-2.5 w-20" />
         </div>
       </div>
-      <Skeleton className="mt-3 h-40 w-full" />
+      <div className="mt-3 space-y-2">
+        <Skeleton className="h-3 w-[92%]" />
+        <Skeleton className="h-3 w-[68%]" />
+      </div>
     </div>
   );
 }

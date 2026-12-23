@@ -46,17 +46,17 @@ export function ReelCommentsSheet({
         className="cliq-sheet-fade absolute -top-[66%] left-0 h-[66%] w-full cursor-default"
       />
 
-      <div className="cliq-sheet-up flex h-full flex-col overflow-hidden rounded-t-3xl border-t border-zinc-700/50 bg-[#121216]">
-        <div className="flex items-center justify-between border-b border-white/10/60 px-4 py-3">
+      <div className="cliq-sheet-up flex h-full flex-col overflow-hidden rounded-t-3xl border-t border-hairline-strong/50 bg-surface">
+        <div className="flex items-center justify-between border-b border-hairline/60 px-4 py-3">
           <div>
             <p className="text-sm font-bold text-zinc-50">{post.commentCount} comments</p>
-            <p className="text-[11px] text-zinc-500">On @{post.author?.username ?? "unknown"}&apos;s reel</p>
+            <p className="text-[11px] text-muted">On @{post.author?.username ?? "unknown"}&apos;s reel</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-8 w-8 place-items-center rounded-full border border-[#262626] text-zinc-400 transition hover:text-zinc-100"
+            className="grid h-8 w-8 place-items-center rounded-full border border-hairline text-muted transition hover:text-ink"
           >
             <X size={15} />
           </button>
@@ -72,7 +72,7 @@ export function ReelCommentsSheet({
           />
         </div>
 
-        <div className="flex items-center gap-2 border-t border-white/10/60 px-3 py-3">
+        <div className="flex items-center gap-2 border-t border-hairline/60 px-3 py-3">
           {user ? <Avatar user={user} size={32} /> : null}
           <input
             value={draft}
@@ -81,14 +81,14 @@ export function ReelCommentsSheet({
               if (e.key === "Enter") void submit();
             }}
             placeholder="Add a comment on Cliq..."
-            className="min-w-0 flex-1 rounded-full border border-[#262626] bg-[#1a1a1a] px-3.5 py-2 text-sm text-zinc-100 outline-none focus:border-[var(--accent)]"
+            className="min-w-0 flex-1 rounded-full border border-hairline bg-surface-2 px-3.5 py-2 text-sm text-ink outline-none focus:border-[var(--accent)]"
           />
           <button
             type="button"
             aria-label="Post comment"
             onClick={() => void submit()}
             disabled={!draft.trim()}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-indigo-600 text-white transition disabled:opacity-40"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-white transition disabled:opacity-40"
           >
             <Send size={15} />
           </button>

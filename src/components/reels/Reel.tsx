@@ -184,12 +184,12 @@ export function Reel({
           }}
         />
       ) : (
-        <div className="absolute inset-0 grid place-items-center bg-[#0d0d10]">
+        <div className="absolute inset-0 grid place-items-center bg-surface">
           <div className="flex flex-col items-center gap-2 text-center">
             <span className="grid h-16 w-16 place-items-center rounded-full border border-white/15 bg-white/5 text-white">
               <Play size={24} className="ml-0.5" strokeWidth={1.75} />
             </span>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted">
               {post.mediaUrl ? "This video can't play here" : "No video attached"}
             </p>
           </div>
@@ -200,7 +200,7 @@ export function Reel({
         <Heart
           key={b.id}
           size={92}
-          className="cliq-reel-heart pointer-events-none absolute z-30 fill-[#ff3040] text-[#ff3040] drop-shadow-lg"
+          className="cliq-reel-heart pointer-events-none absolute z-30 fill-[#ff3040] text-[var(--like)] drop-shadow-lg"
           style={{ left: b.x, top: b.y }}
         />
       ))}
@@ -227,7 +227,7 @@ export function Reel({
             void react(post.id, "like", post);
           }}
           active={liked}
-          icon={<Heart size={28} strokeWidth={1.75} className={cx(liked && "fill-[#ff3040] text-[#ff3040]")} />}
+          icon={<Heart size={28} strokeWidth={1.75} className={cx(liked && "fill-[#ff3040] text-[var(--like)]")} />}
         />
 
         <ActionButton
@@ -291,7 +291,7 @@ export function Reel({
                     setMenuOpen(false);
                     void remove(post.id);
                   }}
-                  className="cliq-pop absolute bottom-0 right-12 z-20 w-32 rounded-lg border border-[#262626] bg-[#121216] px-3 py-2 text-left text-xs font-semibold text-[#ff3040] shadow-2xl"
+                  className="cliq-pop absolute bottom-0 right-12 z-20 w-32 rounded-lg border border-hairline bg-surface px-3 py-2 text-left text-xs font-semibold text-[var(--like)] shadow-2xl"
                 >
                   Delete
                 </button>
@@ -303,7 +303,7 @@ export function Reel({
                     setMenuOpen(false);
                     if (post.author) onOpenProfile(post.author.id);
                   }}
-                  className="cliq-pop absolute bottom-0 right-12 z-20 w-32 rounded-lg border border-[#262626] bg-[#121216] px-3 py-2 text-left text-xs font-semibold text-zinc-200 shadow-2xl"
+                  className="cliq-pop absolute bottom-0 right-12 z-20 w-32 rounded-lg border border-hairline bg-surface px-3 py-2 text-left text-xs font-semibold text-ink/90 shadow-2xl"
                 >
                   View profile
                 </button>
@@ -372,7 +372,7 @@ export function Reel({
                     e.stopPropagation();
                     setExpanded((v) => !v);
                   }}
-                  className="font-medium text-zinc-400 transition hover:text-white"
+                  className="font-medium text-muted transition hover:text-white"
                 >
                   {expanded ? "less" : "more"}
                 </button>

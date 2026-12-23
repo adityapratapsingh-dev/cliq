@@ -104,7 +104,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
 
   return (
   <Modal open={open} onClose={close} title="New Cliq Story" subtitle="Live for 24 hours · then it's gone">
-      <div className="mb-4 grid grid-cols-2 gap-2 rounded-2xl border border-[#262626] bg-[#1a1a1a] p-1">
+      <div className="mb-4 grid grid-cols-2 gap-2 rounded-2xl border border-hairline bg-surface-2 p-1">
         {(
           [
             { key: "photo", label: "Photo", icon: ImagePlus },
@@ -117,7 +117,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
             onClick={() => setMode(key)}
             className={cx(
               "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition",
-              mode === key ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-zinc-100",
+              mode === key ? "bg-[var(--accent)] text-white" : "text-muted hover:text-ink",
             )}
           >
             <Icon size={14} /> {label}
@@ -126,7 +126,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
       </div>
 
       {/* live preview */}
-      <div className="relative mx-auto aspect-[9/14] w-full max-w-[240px] overflow-hidden rounded-3xl border border-[#262626]">
+      <div className="relative mx-auto aspect-[9/14] w-full max-w-[240px] overflow-hidden rounded-3xl border border-hairline">
         {mode === "photo" && (mediaUrl || localUrl) ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={mediaUrl || localUrl || ""} alt="" className="h-full w-full object-cover"  loading="lazy" decoding="async" />
@@ -137,7 +137,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
             </p>
           </div>
         ) : (
-          <div className="grid h-full w-full place-items-center bg-zinc-950 text-center text-[11px] text-zinc-600">
+          <div className="grid h-full w-full place-items-center bg-zinc-950 text-center text-[11px] text-faint">
             <span>
               <ImagePlus className="mx-auto mb-2" size={22} />
               Your photo preview
@@ -187,15 +187,15 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
                   if (file) void handleFile(file);
                 }}
                 className={cx(
-                  "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center transition",
-                  dragging ? "border-indigo-500 bg-indigo-500/5" : "border-zinc-700 hover:border-indigo-500",
+                  "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border p-6 text-center transition-colors duration-150",
+                  dragging ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-hairline bg-white/[0.02] hover:border-hairline-strong hover:bg-white/[0.04]",
                 )}
               >
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-500/15 text-indigo-300">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl border border-hairline text-ink/80">
                   <UploadCloud size={20} />
                 </span>
-                <span className="text-sm font-bold text-zinc-100">Drop a photo here</span>
-                <span className="text-[11px] text-zinc-500">Drag &amp; drop, or tap to select from your gallery</span>
+                <span className="text-sm font-bold text-ink">Drop a photo here</span>
+                <span className="text-[11px] text-muted">Drag &amp; drop, or tap to select from your gallery</span>
                 <input
                   ref={fileRef}
                   type="file"
@@ -210,19 +210,19 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
               </label>
               {urlMode ? (
                 <div className="relative">
-                  <Link2 size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+                  <Link2 size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
                   <input
                     value={mediaUrl}
                     onChange={(e) => setMediaUrl(e.target.value)}
                     placeholder="https://.../photo.jpg"
-                    className="w-full rounded-xl border border-[#262626] bg-[#1a1a1a] py-2.5 pl-9 pr-3 text-sm text-zinc-100 outline-none focus:border-indigo-500"
+                    className="w-full rounded-xl border border-hairline bg-surface-2 py-2.5 pl-9 pr-3 text-sm text-ink outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => setUrlMode(true)}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-300 transition hover:text-indigo-200"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink/80 transition hover:text-ink/80"
                 >
                   <Link2 size={12} /> Paste direct URL instead
                 </button>
@@ -231,7 +231,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
           )
         ) : (
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500">Background</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted">Background</p>
             <div className="flex flex-wrap gap-2">
               {STORY_BG_STYLES.map((style) => (
                 <button
@@ -256,9 +256,9 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
           rows={2}
           maxLength={CAPTION_MAX}
           placeholder={mode === "text" ? "What's the story? #vibes" : "Add a caption... (optional)"}
-          className="w-full resize-none rounded-2xl border border-[#262626] bg-[#1a1a1a] p-3 text-sm text-zinc-100 outline-none focus:border-indigo-500"
+          className="w-full resize-none rounded-2xl border border-hairline bg-surface-2 p-3 text-sm text-ink outline-none focus:border-[var(--accent)]"
         />
-        <div className="flex items-center justify-between text-[11px] text-zinc-500">
+        <div className="flex items-center justify-between text-[11px] text-muted">
           <span>
             {caption.length}/{CAPTION_MAX}
           </span>
@@ -269,7 +269,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
           type="button"
           onClick={() => void publish()}
           disabled={busy || uploading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-500 active:scale-[0.99] disabled:opacity-40"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 py-3 text-sm font-bold text-white transition hover:bg-[var(--accent-2)] active:scale-[0.99] disabled:opacity-40"
         >
           {busy ? "Sharing..." : <><Sparkles size={16} /> Share story</>}
         </button>

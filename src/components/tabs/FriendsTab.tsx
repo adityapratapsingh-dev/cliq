@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePageBack } from "@/lib/use-page-back";
 import { useNotificationCenter } from "@/components/notifications/useNotificationCenter";
 import {
@@ -82,11 +82,11 @@ export function FriendsTab({
             type="button"
             onClick={onOpenNotifications}
             aria-label="Notifications"
-            className="relative grid h-9 w-9 place-items-center rounded-full text-zinc-300 transition active:scale-90"
+            className="relative grid h-9 w-9 place-items-center rounded-full text-ink/70 transition active:scale-90"
           >
             <Bell size={21} strokeWidth={1.75} />
             {unreadCount > 0 ? (
-              <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#ff3040] ring-2 ring-black" />
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--accent)] ring-2 ring-black" />
             ) : null}
           </button>
           {mode === "chats" ? (
@@ -94,7 +94,7 @@ export function FriendsTab({
               type="button"
               onClick={() => setMode("discover")}
               aria-label="Find people to message"
-              className="grid h-9 w-9 place-items-center rounded-full text-zinc-300 transition active:scale-90"
+              className="grid h-9 w-9 place-items-center rounded-full text-ink/70 transition active:scale-90"
             >
               <UserPlus size={21} strokeWidth={1.75} />
             </button>
@@ -105,7 +105,7 @@ export function FriendsTab({
       {/* Mode switcher: Messages / Discover / Groups */}
       <div
         className={cx(
-          "no-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[#262626] px-3 py-2",
+          "no-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-hairline px-3 py-2",
           openPartner && "hidden md:flex",
         )}
       >
@@ -125,12 +125,12 @@ export function FriendsTab({
             }}
             className={cx(
               "relative rounded-full px-3.5 py-1.5 text-sm transition",
-              mode === key ? "bg-white font-semibold text-black" : "text-zinc-400 hover:text-zinc-100",
+              mode === key ? "bg-white font-semibold text-black" : "text-muted hover:text-ink",
             )}
           >
             {label}
             {badge > 0 ? (
-              <span className="ml-1.5 inline-grid h-[16px] min-w-[16px] place-items-center rounded-full bg-[#ff3040] px-1 text-[10px] font-bold text-white">
+              <span className="ml-1.5 inline-grid h-4 min-w-4 place-items-center rounded-full bg-[var(--accent)] px-1 text-[9px] font-bold text-white">
                 {badge > 9 ? "9+" : badge}
               </span>
             ) : null}
@@ -234,12 +234,12 @@ function Discover({
   return (
     <div className="cliq-scroll h-full overflow-y-auto p-4">
       <div className="relative">
-        <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+        <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search people"
-          className="h-10 w-full rounded-lg border border-[#262626] bg-[#121216] pl-9 pr-3 text-sm text-white outline-none focus:border-zinc-600"
+          className="h-10 w-full rounded-lg border border-hairline bg-surface pl-9 pr-3 text-sm text-white outline-none focus:border-hairline-strong"
         />
       </div>
 
@@ -251,7 +251,7 @@ function Discover({
             onClick={() => setFilter(f)}
             className={cx(
               "shrink-0 rounded-full px-3.5 py-1.5 text-xs transition",
-              filter === f ? "bg-white font-semibold text-black" : "bg-[#121216] text-zinc-400 hover:text-zinc-200",
+              filter === f ? "bg-white font-semibold text-black" : "bg-surface text-muted hover:text-ink/90",
             )}
           >
             {f}
@@ -288,7 +288,7 @@ function Discover({
             const requested = outgoingIds.has(person.id);
             const shared = (person.interests ?? []).filter((i) => (user?.interests ?? []).includes(i));
             return (
-              <li key={person.id} className="flex items-center gap-3 border-b border-[#262626] py-3">
+              <li key={person.id} className="flex items-center gap-3 border-b border-hairline py-3">
                 <button
                   type="button"
                   onClick={() => onOpenProfile(person.id)}
@@ -299,11 +299,11 @@ function Discover({
                 </button>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-white">{person.displayName}</p>
-                  <p className="truncate text-xs text-zinc-500">
+                  <p className="truncate text-xs text-muted">
                     @{person.username}
                     {shared.length > 0 ? ` · ${shared.length} shared` : ""}
                   </p>
-                  {person.bio ? <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500">{person.bio}</p> : null}
+                  {person.bio ? <p className="mt-0.5 line-clamp-1 text-xs text-muted">{person.bio}</p> : null}
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <button
@@ -313,8 +313,8 @@ function Discover({
                     className={cx(
                       "rounded-lg px-3.5 py-1.5 text-xs font-semibold transition",
                       isFriend || requested
-                        ? "bg-white/10 text-zinc-400"
-                        : "bg-[#4f46e5] text-white hover:bg-[#6366f1] disabled:opacity-50",
+                        ? "bg-white/10 text-muted"
+                        : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)] disabled:opacity-50",
                     )}
                   >
                     {busyId === person.id ? <Spinner className="h-3 w-3" /> : isFriend || requested ? "Following" : "Follow"}
@@ -397,17 +397,17 @@ function Chats({
       <aside
         data-testid="conversation-list"
         className={cx(
-          "flex h-full w-full flex-col border-r border-[#262626] md:w-[340px]",
+          "flex h-full w-full flex-col border-r border-hairline md:w-[340px]",
           openPartner && "hidden md:flex",
         )}
       >
-        <div className="hidden h-[60px] shrink-0 items-center justify-between border-b border-[#262626] px-5 md:flex">
+        <div className="hidden h-[60px] shrink-0 items-center justify-between border-b border-hairline px-5 md:flex">
           <span className="text-base font-bold text-white">Messages</span>
           <button
             type="button"
             onClick={() => setOpenPartner(null)}
             aria-label="New message"
-            className="text-zinc-400 transition hover:text-white"
+            className="text-muted transition hover:text-white"
           >
             <UserPlus size={20} strokeWidth={1.75} />
           </button>
@@ -415,12 +415,12 @@ function Chats({
 
         <div className="shrink-0 px-5 py-2.5">
           <div className="relative">
-            <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+            <Search size={16} strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search messages"
-              className="h-9 w-full rounded-full border border-[#262626] bg-[#121212] pl-9 pr-3 text-sm text-white outline-none focus:border-zinc-600"
+              className="h-9 w-full rounded-full border border-hairline bg-surface pl-9 pr-3 text-sm text-white outline-none focus:border-hairline-strong"
             />
           </div>
         </div>
@@ -439,7 +439,7 @@ function Chats({
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-zinc-500">
+            <p className="px-4 py-10 text-center text-sm text-muted">
               {conversations.length === 0 ? "No messages yet." : "No messages match that search."}
             </p>
           ) : (
@@ -452,7 +452,7 @@ function Chats({
                   onClick={() => setOpenPartner(c.partner)}
                   className={cx(
                     "flex w-full items-center gap-3 px-5 py-3 text-left transition",
-                    active ? "bg-[#121216]" : "hover:bg-[#121216]",
+                    active ? "bg-surface" : "hover:bg-surface",
                   )}
                 >
                   <span
@@ -475,18 +475,18 @@ function Chats({
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={cx("truncate text-sm", c.unreadCount > 0 ? "font-bold text-white" : "font-medium text-zinc-200")}>
+                      <span className={cx("truncate text-sm", c.unreadCount > 0 ? "font-bold text-white" : "font-medium text-ink/90")}>
                         {c.partner.displayName}
                       </span>
                       {c.lastMessage ? (
-                        <span className="shrink-0 text-xs text-zinc-500">{timeAgo(c.lastMessage.createdAt)}</span>
+                        <span className="shrink-0 text-xs text-muted">{timeAgo(c.lastMessage.createdAt)}</span>
                       ) : null}
                     </div>
-                    <p className={cx("truncate text-xs", c.unreadCount > 0 ? "text-zinc-200" : "text-zinc-500")}>
+                    <p className={cx("truncate text-xs", c.unreadCount > 0 ? "text-ink/90" : "text-muted")}>
                       {previewFor(c.lastMessage)}
                     </p>
                   </div>
-                  {c.unreadCount > 0 ? <span className="h-2 w-2 shrink-0 rounded-full bg-[#0095F6]" /> : null}
+                  {c.unreadCount > 0 ? <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]" /> : null}
                 </button>
               );
             })
@@ -501,7 +501,7 @@ function Chats({
         className={cx(
           "flex min-w-0 flex-1 flex-col",
           openPartner
-            ? "cliq-page fixed inset-0 z-50 h-dvh bg-[#09090b] md:static md:z-auto md:h-auto md:bg-transparent"
+            ? "cliq-page fixed inset-0 z-50 h-dvh bg-canvas md:static md:z-auto md:h-auto md:bg-transparent"
             : "hidden md:flex",
         )}
       >
@@ -519,11 +519,11 @@ function Chats({
         ) : (
           <div className="flex h-full items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-center">
-              <span className="grid h-16 w-16 place-items-center rounded-full border border-[#262626] text-zinc-600">
+              <span className="grid h-16 w-16 place-items-center rounded-full border border-hairline text-faint">
                 <Send size={26} strokeWidth={1.5} />
               </span>
-              <p className="text-lg font-semibold text-zinc-200">Your messages</p>
-              <p className="max-w-xs text-sm text-zinc-500">
+              <p className="text-lg font-semibold text-ink/90">Your messages</p>
+              <p className="max-w-xs text-sm text-muted">
                 Send a message to start a chat, or discover new people to follow.
               </p>
             </div>
@@ -707,13 +707,13 @@ function ChatWindow({
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-1 flex-col bg-[#09090b]">
-      <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-[#262626] px-4">
+    <section className="flex h-full min-h-0 flex-1 flex-col bg-canvas">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-hairline bg-black/80 px-3 backdrop-blur-xl">
         <button
           type="button"
           onClick={onBack}
           aria-label="Back to conversations"
-          className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-200 transition active:scale-90 md:hidden"
+          className="-ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink/90 transition active:scale-90 md:hidden"
         >
           <ArrowLeft size={22} strokeWidth={1.75} />
         </button>
@@ -733,10 +733,10 @@ function ChatWindow({
           >
             {partner.displayName}
           </button>
-          <p className="truncate text-xs text-zinc-500">
+          <p className="truncate text-xs text-muted">
             @{partner.username}
             {partnerTyping ? (
-              <span className="ml-1 inline-flex items-center gap-1 text-[#4f46e5]">
+              <span className="ml-1 inline-flex items-center gap-1 text-[var(--accent)]">
                 · typing <TypingDots />
               </span>
             ) : null}
@@ -746,7 +746,7 @@ function ChatWindow({
           type="button"
           aria-label="Conversation info"
           onClick={() => onOpenProfile(partner.id)}
-          className="text-zinc-400 transition hover:text-white"
+          className="text-muted transition hover:text-white"
         >
           <Info size={20} strokeWidth={1.75} />
         </button>
@@ -758,38 +758,53 @@ function ChatWindow({
         className="cliq-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-5 md:px-6"
       >
         {loading ? (
-          <div className="flex items-center justify-center py-10 text-xs text-zinc-500">
+          <div className="flex items-center justify-center py-10 text-xs text-muted">
             <Spinner /> <span className="ml-2">Loading messages...</span>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-muted">
               Say hi to {partner.displayName.split(" ")[0]} — this is the start of your chat.
             </p>
           </div>
         ) : (
           /* `mt-auto` keeps a short thread sitting on the composer instead of
              floating at the top of an empty screen. */
-          <div className="mt-auto flex flex-col gap-2">
-            {messages.map((msg) => (
-              <MessageBubble
-                key={msg.id}
-                message={msg}
-                partner={partner}
-                onReply={() => setReplyTo(msg)}
-                onReact={setReactFor}
-                reactFor={reactFor}
-                onPickReaction={(emoji) => void react(msg.id, emoji)}
-                onUnsend={() => void unsend(msg.id)}
-                toxicFilter={settings.toxicFilter}
-                onViewPost={(postId) => setSharedPostId(postId)}
-                onViewMedia={(url) => setLightboxUrl(url)}
-              />
-            ))}
+          <div className="mt-auto flex flex-col gap-1.5">
+            {messages.map((msg, i) => {
+              const prev = messages[i - 1];
+              const next = messages[i + 1];
+              const newDay = !prev || dayKey(prev.createdAt) !== dayKey(msg.createdAt);
+              // One timestamp per burst of messages, like a native messenger.
+              const showMeta =
+                !next ||
+                next.senderId !== msg.senderId ||
+                new Date(next.createdAt).getTime() - new Date(msg.createdAt).getTime() > 5 * 60 * 1000;
+              return (
+                <Fragment key={msg.id}>
+                  {newDay ? (
+                    <p className="my-3 text-center text-[11px] font-medium text-faint">{dayLabel(msg.createdAt)}</p>
+                  ) : null}
+                  <MessageBubble
+                    message={msg}
+                    showMeta={showMeta}
+                    partner={partner}
+                    onReply={() => setReplyTo(msg)}
+                    onReact={setReactFor}
+                    reactFor={reactFor}
+                    onPickReaction={(emoji) => void react(msg.id, emoji)}
+                    onUnsend={() => void unsend(msg.id)}
+                    toxicFilter={settings.toxicFilter}
+                    onViewPost={(postId) => setSharedPostId(postId)}
+                    onViewMedia={(url) => setLightboxUrl(url)}
+                  />
+                </Fragment>
+              );
+            })}
             {partnerTyping ? (
               <div className="flex items-center gap-2">
                 <Avatar user={partner} size={26} />
-                <span className="rounded-[20px] bg-white/10 px-4 py-2.5 text-zinc-400">
+                <span className="rounded-[20px] bg-white/10 px-4 py-2.5 text-muted">
                   <TypingDots />
                 </span>
               </div>
@@ -799,50 +814,50 @@ function ChatWindow({
       </div>
 
       {replyTo ? (
-        <div className="flex shrink-0 items-center gap-2 border-t border-[#262626] px-4 py-2">
-          <CornerUpLeft size={14} strokeWidth={1.75} className="shrink-0 text-zinc-400" />
+        <div className="flex shrink-0 items-center gap-2 border-t border-hairline px-4 py-2">
+          <CornerUpLeft size={14} strokeWidth={1.75} className="shrink-0 text-muted" />
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold text-zinc-400">
+            <p className="text-[10px] font-semibold text-muted">
               Replying to {replyTo.fromMe ? "yourself" : `@${partner.username}`}
             </p>
-            <p className="truncate text-xs text-zinc-500">{replyTo.content || "Photo"}</p>
+            <p className="truncate text-xs text-muted">{replyTo.content || "Photo"}</p>
           </div>
-          <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply" className="text-zinc-500 hover:text-white">
+          <button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply" className="text-muted hover:text-white">
             <X size={14} />
           </button>
         </div>
       ) : null}
 
       {mediaUrl ? (
-        <div className="flex shrink-0 items-center gap-2 border-t border-[#262626] px-4 py-2">
-          <ImageIcon size={14} strokeWidth={1.75} className="shrink-0 text-zinc-400" />
+        <div className="flex shrink-0 items-center gap-2 border-t border-hairline px-4 py-2">
+          <ImageIcon size={14} strokeWidth={1.75} className="shrink-0 text-muted" />
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold text-zinc-400">Image attached</p>
-            <p className="truncate text-xs text-zinc-500">{mediaUrl.slice(0, 60)}</p>
+            <p className="text-[10px] font-semibold text-muted">Image attached</p>
+            <p className="truncate text-xs text-muted">{mediaUrl.slice(0, 60)}</p>
           </div>
-          <button type="button" onClick={() => setMediaUrl(null)} aria-label="Remove image" className="text-zinc-500 hover:text-white">
+          <button type="button" onClick={() => setMediaUrl(null)} aria-label="Remove image" className="text-muted hover:text-white">
             <X size={14} />
           </button>
         </div>
       ) : null}
 
-      <footer className="shrink-0 border-t border-[#262626] p-3 md:p-4">
+      <footer className="shrink-0 border-t border-hairline bg-black/80 px-3 py-2.5 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] backdrop-blur-xl md:p-4 md:pb-4">
         {voice.recording ? (
           <div className="flex items-center gap-2">
             <button
               type="button"
               aria-label="Cancel voice note"
               onClick={() => voice.cancel()}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-zinc-400 transition hover:text-[#ff3040]"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted transition hover:text-[var(--like)]"
             >
               <Trash2 size={18} strokeWidth={1.75} />
             </button>
-            <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#ff3040]/40 bg-[#ff3040]/5 px-4">
-              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#ff3040]" />
-              <span className="text-sm font-semibold tabular-nums text-zinc-200">{formatDuration(voice.seconds)}</span>
+            <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--like)]/40 bg-[var(--like)]/5 px-4">
+              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[var(--like)]" />
+              <span className="text-sm font-semibold tabular-nums text-ink/90">{formatDuration(voice.seconds)}</span>
               <span className="ml-1 flex flex-1 items-end gap-0.5 overflow-hidden">
                 {Array.from({ length: 24 }).map((_, i) => (
-                  <span key={i} className="w-1 rounded-full bg-[#ff3040]/60" style={{ height: `${6 + ((i * 7) % 16)}px` }} />
+                  <span key={i} className="w-1 rounded-full bg-[var(--like)]/60" style={{ height: `${6 + ((i * 7) % 16)}px` }} />
                 ))}
               </span>
             </div>
@@ -850,14 +865,14 @@ function ChatWindow({
               type="button"
               aria-label="Send voice note"
               onClick={() => void finishVoiceNote()}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#4f46e5] text-white transition hover:bg-[#6366f1] active:scale-90"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-white transition hover:bg-[var(--accent-2)] active:scale-90"
             >
               <Send size={17} strokeWidth={1.75} />
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-3 rounded-full border border-[#262626] bg-[#121216] px-4 py-2.5">
-            <label className="cursor-pointer text-zinc-400 transition hover:text-white" aria-label="Attach media">
+          <div className="flex items-center gap-2.5 rounded-full border border-hairline bg-surface px-3.5 py-2">
+            <label className="cursor-pointer text-muted transition hover:text-white" aria-label="Attach media">
               <ImageIcon size={20} strokeWidth={1.75} />
               <input
                 type="file"
@@ -895,14 +910,14 @@ function ChatWindow({
                 }
               }}
               placeholder="Message..."
-              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-500"
+              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-muted"
             />
             <button
               type="button"
               aria-label="Record voice note"
               data-testid="voice-record"
               onClick={() => void voice.start()}
-              className="text-zinc-400 transition hover:text-white"
+              className="text-muted transition hover:text-white"
             >
               <Mic size={20} strokeWidth={1.75} />
             </button>
@@ -912,7 +927,7 @@ function ChatWindow({
                 aria-label="Send message"
                 onClick={() => void send()}
                 disabled={sending}
-                className="text-sm font-semibold text-[#4f46e5] transition hover:text-white disabled:opacity-40"
+                className="text-sm font-semibold text-[var(--accent)] transition hover:text-white disabled:opacity-40"
               >
                 {sending ? <Spinner className="h-4 w-4" /> : "Send"}
               </button>
@@ -965,6 +980,20 @@ function ChatWindow({
   );
 }
 
+function dayKey(iso: string) {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+function dayLabel(iso: string) {
+  const d = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(Date.now() - 86400000);
+  if (dayKey(iso) === dayKey(today.toISOString())) return "Today";
+  if (dayKey(iso) === dayKey(yesterday.toISOString())) return "Yesterday";
+  return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+
 /**
  * Conversation-list preview text.
  *
@@ -983,6 +1012,7 @@ function previewFor(message: Message | null): string {
 
 function MessageBubble({
   message,
+  showMeta,
   partner,
   onReply,
   onReact,
@@ -994,6 +1024,7 @@ function MessageBubble({
   onViewMedia,
 }: {
   message: Message;
+  showMeta: boolean;
   partner: PublicUser;
   onReply: () => void;
   onReact: (id: string | null) => void;
@@ -1016,7 +1047,7 @@ function MessageBubble({
     <div className={cx("group flex flex-col", mine ? "items-end" : "items-start")}>
       <div className="relative max-w-[70%]">
         {message.replyTo ? (
-          <div className={cx("mb-1 border-l-2 pl-2.5 text-xs text-zinc-400", mine ? "border-zinc-500" : "border-zinc-500")}>
+          <div className={cx("mb-1 border-l-2 pl-2.5 text-xs text-muted", mine ? "border-zinc-500" : "border-zinc-500")}>
             <p className="font-semibold">{message.replyTo.senderId === partner.id ? `@${partner.username}` : "You"}</p>
             <p className="truncate">{message.replyTo.content || "Photo"}</p>
           </div>
@@ -1025,7 +1056,7 @@ function MessageBubble({
         <div
           className={cx(
             "rounded-[20px] px-4 py-2.5 text-[15px]",
-            mine ? "bg-[#4f46e5] text-white" : "bg-white/10 text-[#f5f5f5]",
+            mine ? "bg-[var(--accent)] text-white" : "bg-white/10 text-[#f5f5f5]",
           )}
         >
           {sharedRef ? (
@@ -1039,7 +1070,7 @@ function MessageBubble({
               <button
                 type="button"
                 onClick={() => onViewMedia?.(message.mediaUrl as string)}
-                className="relative mb-1.5 block overflow-hidden rounded-2xl border border-[#262626] shadow-lg"
+                className="relative mb-1.5 block overflow-hidden rounded-2xl border border-hairline shadow-lg"
                 aria-label="Open image"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1069,10 +1100,10 @@ function MessageBubble({
                 key={r.emoji}
                 className={cx(
                   "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
-                  r.mine ? "bg-[#ff3040]/15 text-[#ff3040]" : "bg-white/10 text-zinc-300",
+                  r.mine ? "bg-[var(--like)]/15 text-[var(--like)]" : "bg-white/10 text-ink/70",
                 )}
               >
-                <span className={cx(r.mine && "text-[#ff3040]")}>{r.emoji}</span> {r.count}
+                <span className={cx(r.mine && "text-[var(--like)]")}>{r.emoji}</span> {r.count}
               </span>
             ))}
           </div>
@@ -1088,17 +1119,17 @@ function MessageBubble({
             />
             <div
               className={cx(
-                "cliq-pop absolute z-20 w-max rounded-xl border border-[#262626] bg-[#121216] p-1 shadow-2xl",
+                "cliq-pop absolute z-20 w-max rounded-xl border border-hairline bg-surface p-1 shadow-2xl",
                 mine ? "right-0 top-full mt-1" : "left-0 top-full mt-1",
               )}
             >
-              <div className="flex gap-0.5 border-b border-[#262626] pb-1">
+              <div className="flex gap-0.5 border-b border-hairline pb-1">
                 {MESSAGE_REACTIONS.map((emoji) => (
                   <button
                     key={emoji}
                     type="button"
                     onClick={() => onPickReaction(emoji)}
-                    className="grid h-7 w-7 place-items-center rounded-full text-sm transition hover:bg-zinc-800"
+                    className="grid h-7 w-7 place-items-center rounded-full text-sm transition hover:bg-white/10"
                   >
                     {emoji}
                   </button>
@@ -1108,7 +1139,7 @@ function MessageBubble({
                 <button
                   type="button"
                   onClick={onReply}
-                  className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-zinc-300 hover:bg-zinc-800"
+                  className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-ink/70 hover:bg-white/10"
                 >
                   <CornerUpLeft size={13} strokeWidth={1.75} /> Reply
                 </button>
@@ -1116,7 +1147,7 @@ function MessageBubble({
                   <button
                     type="button"
                     onClick={onUnsend}
-                    className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-[#ff3040] hover:bg-zinc-800"
+                    className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-[var(--like)] hover:bg-white/10"
                   >
                     <Trash2 size={13} strokeWidth={1.75} /> Unsend
                   </button>
@@ -1127,21 +1158,23 @@ function MessageBubble({
         ) : null}
       </div>
 
-      <div className={cx("mt-0.5 flex items-center gap-1 px-1 text-[10px] text-zinc-600", mine && "flex-row-reverse")}>
-        <span>{clockTime(message.createdAt)}</span>
-        {mine ? (
-          <span className={cx("inline-flex items-center gap-0.5", message.isRead ? "text-[#4f46e5]" : "")}>
-            {message.isRead ? <CheckCheck size={11} strokeWidth={1.75} /> : <Check size={11} strokeWidth={1.75} />}
-          </span>
-        ) : null}
-      </div>
+      {showMeta ? (
+        <div className={cx("mt-1 flex items-center gap-1 px-1 text-[10px] text-faint", mine && "flex-row-reverse")}>
+          <span>{clockTime(message.createdAt)}</span>
+          {mine ? (
+            <span className={cx("inline-flex items-center gap-0.5", message.isRead && "text-[var(--accent-3)]")}>
+              {message.isRead ? <CheckCheck size={11} strokeWidth={1.75} /> : <Check size={11} strokeWidth={1.75} />}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
       {!open ? (
         <button
           type="button"
           onClick={() => onReact(message.id)}
           aria-label="Message actions"
-          className="mt-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold text-zinc-600 opacity-0 transition hover:text-zinc-300 group-hover:opacity-100 focus:opacity-100"
+          className="mt-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold text-faint opacity-0 transition hover:text-ink/70 group-hover:opacity-100 focus:opacity-100"
         >
           React · Reply
         </button>
@@ -1181,7 +1214,7 @@ function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
         aria-label={playing ? "Pause voice note" : "Play voice note"}
         className={cx(
           "grid h-8 w-8 shrink-0 place-items-center rounded-full transition active:scale-90",
-          mine ? "bg-white/25 text-white" : "bg-[#4f46e5] text-white",
+          mine ? "bg-white/25 text-white" : "bg-[var(--accent)] text-white",
         )}
       >
         {playing ? <Pause size={14} className="fill-current" /> : <Play size={14} className="ml-0.5 fill-current" />}
@@ -1195,14 +1228,14 @@ function VoiceNote({ url, mine }: { url: string; mine: boolean }) {
               key={i}
               className={cx(
                 "w-[3px] rounded-full transition-colors",
-                active ? (mine ? "bg-white" : "bg-[#4f46e5]") : mine ? "bg-white/40" : "bg-zinc-600",
+                active ? (mine ? "bg-white" : "bg-[var(--accent)]") : mine ? "bg-white/40" : "bg-zinc-600",
               )}
               style={{ height }}
             />
           );
         })}
       </span>
-      <span className={cx("shrink-0 text-[10px] font-semibold tabular-nums", mine ? "text-white/80" : "text-zinc-400")}>
+      <span className={cx("shrink-0 text-[10px] font-semibold tabular-nums", mine ? "text-white/80" : "text-muted")}>
         {formatDuration(duration)}
       </span>
       <audio

@@ -149,7 +149,7 @@ function ProfileTabs({
   const activeIndex = tabs.findIndex((t) => t.key === active);
 
   return (
-    <div className="relative flex border-b border-[#262626]">
+    <div className="relative flex border-b border-hairline">
       {tabs.map(({ key, label, icon: Icon }) => (
         <button
           key={key}
@@ -157,7 +157,7 @@ function ProfileTabs({
           onClick={() => onChange(key)}
           className={cx(
             "inline-flex flex-1 items-center justify-center gap-1.5 py-3.5 text-xs font-semibold uppercase tracking-widest transition",
-            active === key ? "text-white" : "text-zinc-500 hover:text-zinc-300",
+            active === key ? "text-white" : "text-muted hover:text-ink/70",
           )}
         >
           <Icon size={13} strokeWidth={1.75} /> <span className="hidden sm:inline">{label}</span>
@@ -188,7 +188,7 @@ function MediaGrid({ posts }: { posts: Post[] }) {
             key={post.id}
             type="button"
             onClick={() => setPreview(post)}
-            className="group relative aspect-square overflow-hidden bg-[#121216]"
+            className="group relative aspect-square overflow-hidden bg-surface"
           >
             {post.mediaUrl ? (
               post.type === "video" ? (
@@ -236,7 +236,7 @@ function MediaModal({ post, onClose }: { post: Post; onClose: () => void }) {
       maxWidth="max-w-lg"
     >
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-lg border border-[#262626] bg-black">
+        <div className="overflow-hidden rounded-lg border border-hairline bg-black">
           {post.mediaUrl ? (
             post.type === "video" ? (
               <video src={post.mediaUrl} className="max-h-[60vh] w-full object-contain" controls playsInline />
@@ -245,18 +245,18 @@ function MediaModal({ post, onClose }: { post: Post; onClose: () => void }) {
               <img src={post.mediaUrl} alt={post.content || "media"} className="max-h-[60vh] w-full object-contain"  loading="lazy" decoding="async" />
             )
           ) : (
-            <div className="grid h-48 place-items-center text-zinc-600">No media attached</div>
+            <div className="grid h-48 place-items-center text-faint">No media attached</div>
           )}
         </div>
-        {post.content ? <p className="text-sm leading-relaxed text-zinc-200">{post.content}</p> : null}
-        <div className="flex items-center gap-4 text-xs text-zinc-400">
+        {post.content ? <p className="text-sm leading-relaxed text-ink/90">{post.content}</p> : null}
+        <div className="flex items-center gap-4 text-xs text-muted">
           <span className="inline-flex items-center gap-1">
-            <Heart size={14} className="fill-[#ff3040] text-[#ff3040]" /> {formatCount(post.likesCount)}
+            <Heart size={14} className="fill-[#ff3040] text-[var(--like)]" /> {formatCount(post.likesCount)}
           </span>
           <span className="inline-flex items-center gap-1">
             <MessageCircle size={14} strokeWidth={1.75} /> {formatCount(post.commentCount)}
           </span>
-          <span className="ml-auto text-zinc-600">@{post.author?.username ?? user?.username}</span>
+          <span className="ml-auto text-faint">@{post.author?.username ?? user?.username}</span>
         </div>
       </div>
     </Modal>
@@ -281,17 +281,17 @@ function PostList({ posts, emptyKind }: { posts: Post[]; emptyKind: "posts" | "s
     );
   }
   return (
-    <div className="border-t border-[#262626]">
+    <div className="border-t border-hairline">
       {visible.map((post) => (
-        <article key={post.id} className="flex gap-3 border-b border-[#262626] px-1 py-4">
+        <article key={post.id} className="flex gap-3 border-b border-hairline px-1 py-4">
           {user ? <Avatar user={user} size={40} /> : null}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[15px] font-semibold text-white">{user?.displayName ?? "You"}</span>
-              <span className="text-sm text-zinc-500">@{user?.username ?? "you"}</span>
+              <span className="text-sm text-muted">@{user?.username ?? "you"}</span>
             </div>
             {post.content ? <p className="mt-1 text-[15px] leading-snug text-[#f5f5f5]">{post.content}</p> : null}
-            <div className="mt-3 flex max-w-[420px] items-center gap-5 text-xs text-zinc-500">
+            <div className="mt-3 flex max-w-[420px] items-center gap-5 text-xs text-muted">
               <span className="inline-flex items-center gap-1">
                 <Heart size={15} strokeWidth={1.75} /> {formatCount(post.likesCount)}
               </span>
@@ -304,7 +304,7 @@ function PostList({ posts, emptyKind }: { posts: Post[]; emptyKind: "posts" | "s
                   setGone((prev) => [...prev, post.id]);
                   void remove(post.id);
                 }}
-                className="ml-auto text-[#ff3040] transition hover:underline"
+                className="ml-auto text-muted transition-colors duration-150 hover:text-[var(--like)]"
               >
                 Delete
               </button>
@@ -351,26 +351,26 @@ function ProfileHeader({
 
   return (
     <div className="pb-6 md:pb-8">
-      {/* Cover banner — rich animated mesh gradient until a custom one is set. */}
-      <div className="relative h-32 w-full overflow-hidden rounded-b-2xl sm:h-44 lg:rounded-2xl">
+      {/* Cover banner — a near-neutral mesh until a custom one is set. */}
+      <div className="relative h-32 w-full overflow-hidden border-b border-hairline sm:h-44 lg:rounded-2xl lg:border">
         {banner ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={banner} alt="" className="h-full w-full object-cover" loading="eager" decoding="async" onError={() => setBannerBroken(true)} />
         ) : (
           <div
             className="cliq-mesh h-full w-full"
-            style={{ backgroundImage: meshGradient(user.username || user.id), backgroundColor: "#121317" }}
+            style={{ backgroundImage: meshGradient(user.username || user.id), backgroundColor: "#0c0c0e" }}
           />
         )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
       </div>
 
       <div className="px-4 md:px-0">
         {/* Overlapping avatar */}
         <div className="-mt-10 flex items-end gap-4 sm:-mt-12">
-          <span className="relative shrink-0 rounded-full ring-4 ring-[#09090b]">
+          <span className="relative shrink-0 rounded-full ring-4 ring-canvas">
             <Avatar user={user} size={96} />
-            <span className="absolute bottom-1 right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-[#09090b] bg-[#10b981]" />
+            <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-2 border-canvas bg-[var(--online)]" />
           </span>
         </div>
 
@@ -381,7 +381,7 @@ function ProfileHeader({
               <button
                 type="button"
                 onClick={onEdit}
-                className="rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-white/15"
+                className="h-9 rounded-full border border-hairline px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-white/[0.06] active:scale-95"
               >
                 Edit profile
               </button>
@@ -389,7 +389,7 @@ function ProfileHeader({
                 type="button"
                 onClick={onSettings}
                 aria-label="Settings"
-                className="rounded-full bg-white/10 p-2 text-white transition hover:bg-white/15"
+                className="grid h-9 w-9 place-items-center rounded-full border border-hairline text-ink transition-colors duration-150 hover:bg-white/[0.06] active:scale-95"
               >
                 <SettingsIcon size={18} strokeWidth={1.75} />
               </button>
@@ -399,7 +399,7 @@ function ProfileHeader({
             <button
               type="button"
               onClick={onOpenScore}
-              className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
+              className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 text-xs font-medium text-ink/70 transition-colors duration-150 hover:bg-white/[0.06]"
             >
               <Sparkles size={12} /> Cliq Score {formatCount(cliqScore)}
             </button>
@@ -409,16 +409,16 @@ function ProfileHeader({
               {stats.map(({ label, value, onClick, glow }) => {
                 const body = (
                   <>
-                    <span className={cx("text-base font-bold", glow ? "text-indigo-300" : "text-white")}>
+                    <span className={cx("text-base font-bold", glow ? "text-ink/80" : "text-white")}>
                       {formatCount(value)}
                     </span>
-                    <span className={cx("text-xs", glow ? "text-indigo-300/80" : "text-zinc-400")}>{label}</span>
+                    <span className={cx("text-xs", glow ? "text-ink/70" : "text-muted")}>{label}</span>
                   </>
                 );
                 const shared = cx(
                   "inline-flex items-baseline gap-1.5",
                   glow &&
-                    "rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 shadow-sm shadow-indigo-500/20",
+                    "rounded-full border border-hairline bg-[var(--accent-soft)] px-3 py-1 shadow-sm shadow-indigo-500/20",
                 );
                 return onClick ? (
                   <button key={label} type="button" onClick={onClick} className={cx(shared, "transition hover:opacity-80")}>
@@ -434,14 +434,14 @@ function ProfileHeader({
 
             <div>
               <p className="text-sm font-semibold text-white">{user.displayName}</p>
-              {user.bio ? <p className="mt-0.5 whitespace-pre-line text-sm text-zinc-200">{user.bio}</p> : null}
+              {user.bio ? <p className="mt-0.5 whitespace-pre-line text-sm text-ink/90">{user.bio}</p> : null}
               {(user.interests ?? []).length > 0 ? (
                 /* At most three tags unless the user asks for the rest. */
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   {(showAllTags ? (user.interests ?? []) : (user.interests ?? []).slice(0, 3)).map((i) => (
                     <span
                       key={i}
-                      className="rounded-full border border-[#262626] px-3 py-1 text-xs text-zinc-300"
+                      className="rounded-full border border-hairline px-3 py-1 text-xs text-ink/70"
                     >
                       #{i}
                     </span>
@@ -450,7 +450,7 @@ function ProfileHeader({
                     <button
                       type="button"
                       onClick={() => setShowAllTags((v) => !v)}
-                      className="rounded-full px-2 py-1 text-xs font-semibold text-zinc-400 transition hover:text-zinc-100"
+                      className="rounded-full px-2 py-1 text-xs font-semibold text-muted transition hover:text-ink"
                     >
                       {showAllTags ? "less" : `+${(user.interests ?? []).length - 3} more`}
                     </button>
@@ -522,19 +522,19 @@ function EditProfileModal({
   }
 
   const inputClass =
-    "w-full rounded-lg border border-[#262626] bg-[#121216] px-3 py-2.5 text-sm text-white outline-none focus:border-zinc-600";
+    "w-full rounded-lg border border-hairline bg-surface px-3 py-2.5 text-sm text-white outline-none focus:border-hairline-strong";
 
   return (
     <Modal open={open} onClose={onClose} title="Edit profile">
       <div className="space-y-4">
-        <div className="flex items-center gap-3 rounded-lg border border-[#262626] bg-[#121216] p-3">
+        <div className="flex items-center gap-3 rounded-lg border border-hairline bg-surface p-3">
           <Avatar
             user={{ id: user.id, username: user.username, displayName: displayName || user.displayName, avatarUrl: avatarUrl || null }}
             size={52}
           />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-white">{displayName || user.displayName}</p>
-            <p className="truncate text-xs text-zinc-500">@{user.username}</p>
+            <p className="truncate text-xs text-muted">@{user.username}</p>
           </div>
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15">
             <ImageIcon size={13} strokeWidth={1.75} /> Avatar
@@ -551,13 +551,13 @@ function EditProfileModal({
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-zinc-400">Display name</span>
+          <span className="mb-1 block text-xs font-medium text-muted">Display name</span>
           <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} className={inputClass} />
         </label>
 
         <div className="grid gap-3 sm:grid-cols-[7rem_1fr]">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-zinc-400">Age</span>
+            <span className="mb-1 block text-xs font-medium text-muted">Age</span>
             <input
               value={age}
               onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))}
@@ -566,7 +566,7 @@ function EditProfileModal({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-zinc-400">Avatar image URL</span>
+            <span className="mb-1 block text-xs font-medium text-muted">Avatar image URL</span>
             <input
               value={avatarUrl.startsWith("data:") ? "" : avatarUrl}
               onChange={(e) => setAvatarUrl(e.target.value)}
@@ -576,14 +576,14 @@ function EditProfileModal({
           </label>
         </div>
 
-        <div className="flex items-center gap-3 rounded-lg border border-[#262626] bg-[#121216] p-3">
+        <div className="flex items-center gap-3 rounded-lg border border-hairline bg-surface p-3">
           <span className="h-12 w-20 shrink-0 overflow-hidden rounded-md" style={{ backgroundImage: bannerUrl ? undefined : meshGradient(user.username) }}>
             {bannerUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={bannerUrl} alt="" className="h-full w-full object-cover"  loading="lazy" decoding="async" />
             ) : null}
           </span>
-          <span className="min-w-0 flex-1 text-xs text-zinc-500">Cover banner — leave empty for an auto gradient</span>
+          <span className="min-w-0 flex-1 text-xs text-muted">Cover banner — leave empty for an auto gradient</span>
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15">
             <UploadCloud size={13} strokeWidth={1.75} /> Banner
             <input
@@ -599,12 +599,12 @@ function EditProfileModal({
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-zinc-400">Bio</span>
+          <span className="mb-1 block text-xs font-medium text-muted">Bio</span>
           <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} maxLength={300} className={cx(inputClass, "resize-none")} />
         </label>
 
         <div>
-          <span className="mb-1.5 block text-xs font-medium text-zinc-400">Interests</span>
+          <span className="mb-1.5 block text-xs font-medium text-muted">Interests</span>
           <div className="flex flex-wrap gap-1.5">
             {INTEREST_OPTIONS.map((interest) => {
               const active = interests.includes(interest);
@@ -615,7 +615,7 @@ function EditProfileModal({
                   onClick={() => setInterests((prev) => (active ? prev.filter((i) => i !== interest) : [...prev, interest]))}
                   className={cx(
                     "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition",
-                    active ? "bg-white text-black" : "bg-[#121216] text-zinc-400 hover:text-zinc-200",
+                    active ? "bg-white text-black" : "bg-surface text-muted hover:text-ink/90",
                   )}
                 >
                   {active ? <Check size={12} strokeWidth={2.5} /> : null}
@@ -729,8 +729,8 @@ function SettingsPanel({
             label="Private profile"
             hint="Only approved followers can see your posts"
           />
-          <div className="border-b border-[#262626] py-3.5">
-            <p className="text-sm font-medium text-zinc-100">Who can message me</p>
+          <div className="border-b border-hairline py-3.5">
+            <p className="text-sm font-medium text-ink">Who can message me</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {MESSAGE_SCOPES.map((scope) => (
                 <button
@@ -742,7 +742,7 @@ function SettingsPanel({
                   }}
                   className={cx(
                     "rounded-full px-3 py-1 text-xs font-medium transition",
-                    settings.whoCanMessage === scope.key ? "bg-white text-black" : "bg-[#121216] text-zinc-400 hover:text-zinc-200",
+                    settings.whoCanMessage === scope.key ? "bg-white text-black" : "bg-surface text-muted hover:text-ink/90",
                   )}
                 >
                   {scope.label}
@@ -776,7 +776,7 @@ function SettingsPanel({
       <SectionCard className="mb-4">
         <SectionTitle icon={<Palette size={15} strokeWidth={1.75} />} title="Appearance" />
         <div className="mt-3">
-          <p className="text-sm font-medium text-zinc-100">Accent color</p>
+          <p className="text-sm font-medium text-ink">Accent color</p>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {ACCENT_LIST.map((accent) => (
               <button
@@ -788,11 +788,11 @@ function SettingsPanel({
                 }}
                 className={cx(
                   "rounded-lg border px-3 py-2 text-left transition",
-                  settings.accent === accent.key ? "border-white" : "border-[#262626] hover:border-zinc-600",
+                  settings.accent === accent.key ? "border-white" : "border-hairline hover:border-hairline-strong",
                 )}
               >
                 <span className="block h-2 w-full rounded-full" style={{ background: accent.gradient }} />
-                <span className="mt-1.5 block text-xs font-medium text-zinc-100">{accent.label}</span>
+                <span className="mt-1.5 block text-xs font-medium text-ink">{accent.label}</span>
               </button>
             ))}
           </div>
@@ -833,13 +833,13 @@ function SettingsPanel({
       </SectionCard>
 
       <SectionCard className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs text-zinc-500">
+        <div className="flex items-center gap-2 text-xs text-muted">
           <Shield size={13} strokeWidth={1.75} /> Passwords are hashed. Sessions are httpOnly.
         </div>
         <button
           type="button"
           onClick={() => void logOut()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#ff3040] transition hover:bg-white/15"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[var(--like)] transition hover:bg-white/15"
         >
           <LogOut size={13} strokeWidth={1.75} /> Log out
         </button>
@@ -851,7 +851,7 @@ function SettingsPanel({
 function SectionTitle({ icon, title }: { icon: React.ReactNode; title: string }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-zinc-400">{icon}</span>
+      <span className="text-muted">{icon}</span>
       <h3 className="text-sm font-semibold text-white">{title}</h3>
     </div>
   );
@@ -859,9 +859,9 @@ function SectionTitle({ icon, title }: { icon: React.ReactNode; title: string })
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg bg-[#0d0d10] px-3 py-2">
-      <span className="text-xs text-zinc-500">{label}</span>
-      <span className="truncate text-xs font-medium text-zinc-200">{value}</span>
+    <div className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2">
+      <span className="text-xs text-muted">{label}</span>
+      <span className="truncate text-xs font-medium text-ink/90">{value}</span>
     </div>
   );
 }

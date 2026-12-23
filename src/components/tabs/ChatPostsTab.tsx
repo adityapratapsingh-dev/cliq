@@ -19,10 +19,11 @@ import {
 import { useCliq } from "@/components/CliqProvider";
 import { Avatar, EmptyState, IconButton, Modal, SkeletonCard } from "@/components/ui/Primitives";
 import { CommentThread, HashtagText, VoteBar } from "@/components/ui/FeedBits";
-import { CliqNotes } from "@/components/CliqNotes";
+import { StoryNotesBar } from "@/components/stories/StoryNotesBar";
 import { QuotedPostEmbed } from "@/components/tabs/QuotedPostEmbed";
 import { ShareSheet } from "@/components/ShareSheet";
 import { matchesSearch, prependPost, useComments, useFeed } from "@/components/tabs/useFeed";
+import { useScrollDirection } from "@/lib/use-scroll-direction";
 import { usePostActions } from "@/components/tabs/usePostActions";
 import { api } from "@/lib/api-client";
 import { FLAIRS } from "@/lib/constants";
@@ -35,6 +36,7 @@ export function ChatPostsTab({ search, onOpenProfile }: { search: string; onOpen
   const { posts, loading } = useFeed("chat");
   const { setCreateOpen, followingIds } = useCliq();
   const [mode, setMode] = useState<FeedMode>("for-you");
+  const appBarHidden = useScrollDirection();
 
   const matched = posts.filter((p) => matchesSearch(p, search));
   const visible =
@@ -43,7 +45,13 @@ export function ChatPostsTab({ search, onOpenProfile }: { search: string; onOpen
   return (
     <div className="min-h-[60dvh]">
       {/* Sticky header: For you / Following */}
-      <div className="sticky top-14 z-30 flex h-[53px] border-b border-[#262626] bg-black md:top-0">
+      <div
+        className={cx(
+          "sticky z-30 flex h-12 border-b border-hairline bg-black/95 backdrop-blur-xl transition-[top] duration-200",
+          appBarHidden ? "top-0" : "top-14",
+          "md:top-0",
+        )}
+      >
         {(
           [
             { key: "for-you", label: "For you" },
@@ -54,21 +62,20 @@ export function ChatPostsTab({ search, onOpenProfile }: { search: string; onOpen
             key={key}
             type="button"
             onClick={() => setMode(key)}
-            className="relative flex flex-1 items-center justify-center transition hover:bg-zinc-900/60"
+            aria-pressed={mode === key}
+            className="relative flex flex-1 items-center justify-center transition-colors duration-150 active:bg-white/[0.03]"
           >
-            <span className={cx("text-sm", mode === key ? "font-semibold text-white" : "font-normal text-zinc-500")}>
+            <span className={cx("text-[15px]", mode === key ? "font-semibold text-white" : "font-normal text-muted")}>
               {label}
             </span>
-            {mode === key ? (
-              <span className="absolute bottom-0 h-[3px] w-14 rounded-full bg-white" />
-            ) : null}
+            {mode === key ? <span className="absolute inset-x-0 bottom-0 mx-auto h-0.5 w-10 rounded-full bg-white" /> : null}
           </button>
         ))}
       </div>
 
-      {/* Cliq Notes — Instagram-style 24h status bubbles */}
-      <div className="border-b border-[#262626] px-3 py-3">
-        <CliqNotes bare onOpenProfile={onOpenProfile} />
+      {/* Stories ring bar + 24h notes, in one hairline-bounded strip. */}
+      <div className="border-b border-hairline px-4 py-2.5">
+        <StoryNotesBar bare onOpenProfile={onOpenProfile} />
       </div>
 
       <Composer />
@@ -146,17 +153,17 @@ function Composer() {
       <button
         type="button"
         onClick={() => setExpanded(true)}
-        className="flex w-full items-center gap-3 border-b border-[#262626] px-4 py-3 text-left transition active:bg-[#121212]"
+        className="flex w-full items-center gap-3 border-b border-hairline px-4 py-3 text-left transition-colors duration-150 active:bg-white/[0.04]"
       >
         {user ? <Avatar user={user} size={36} /> : null}
-        <span className="flex-1 text-[15px] text-zinc-500">What&apos;s on your mind?</span>
-        <span className="rounded-full bg-[#121212] px-3 py-1 text-xs font-semibold text-zinc-300">Post</span>
+        <span className="flex-1 text-[15px] text-muted">What&apos;s on your mind?</span>
+        <span className="rounded-full border border-hairline px-3 py-1 text-xs font-semibold text-ink/70">Post</span>
       </button>
     );
   }
 
   return (
-    <div className="flex gap-3 border-b border-[#262626] p-4">
+    <div className="flex gap-3 border-b border-hairline p-4">
       {user ? <Avatar user={user} size={40} /> : null}
       <div className="min-w-0 flex-1">
         <textarea
@@ -166,7 +173,7 @@ function Composer() {
           maxLength={500}
           autoFocus
           placeholder="What's on your mind?"
-          className="w-full resize-none bg-transparent py-1.5 text-[15px] text-white outline-none placeholder:text-zinc-500"
+          className="w-full resize-none bg-transparent py-1.5 text-[15px] text-white outline-none placeholder:text-muted"
         />
 
         {/* Flairs only appear once the composer is open. */}
@@ -180,7 +187,7 @@ function Composer() {
                 "shrink-0 rounded-full px-2.5 py-1 text-xs transition",
                 flair.label === f.label
                   ? "bg-zinc-100 font-semibold text-black"
-                  : "bg-[#121212] text-zinc-400 hover:text-zinc-200",
+                  : "bg-surface text-muted hover:text-ink/90",
               )}
             >
               {f.label}
@@ -196,14 +203,14 @@ function Composer() {
                 value={opt}
                 onChange={(e) => setOptions((prev) => prev.map((p, idx) => (idx === i ? e.target.value : p)))}
                 placeholder={`Option ${i + 1}`}
-                className="w-full rounded-lg border border-[#262626] bg-[#121216] px-3 py-2 text-sm text-white outline-none focus:border-zinc-600"
+                className="w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-white outline-none focus:border-hairline-strong"
               />
             ))}
             {options.length < 4 ? (
               <button
                 type="button"
                 onClick={() => setOptions((prev) => [...prev, ""])}
-                className="text-xs font-semibold text-[#4f46e5] hover:underline"
+                className="text-xs font-semibold text-[var(--accent)] hover:underline"
               >
                 Add option
               </button>
@@ -211,8 +218,8 @@ function Composer() {
           </div>
         ) : null}
 
-        <div className="mt-3 flex items-center justify-between border-t border-[#262626] pt-3">
-          <div className="flex items-center gap-1 text-zinc-500">
+        <div className="mt-3 flex items-center justify-between border-t border-hairline pt-3">
+          <div className="flex items-center gap-1 text-muted">
             <IconButton icon={<ImageIcon size={18} strokeWidth={1.75} />} title="Media" />
             <button
               type="button"
@@ -220,7 +227,7 @@ function Composer() {
               title="Poll"
               className={cx(
                 "grid h-8 w-8 place-items-center rounded-full transition",
-                pollMode ? "text-[#4f46e5]" : "text-zinc-500 hover:text-zinc-200",
+                pollMode ? "text-[var(--accent)]" : "text-muted hover:text-ink/90",
               )}
             >
               <BarChart2 size={18} strokeWidth={1.75} />
@@ -271,14 +278,14 @@ function PostRow({ post, onOpenProfile }: { post: Post; onOpenProfile: (id: stri
   }
 
   return (
-    <article className="flex gap-3 border-b border-[#262626] px-4 py-3.5 transition-colors hover:bg-[#080808]">
+    <article className="flex gap-3 border-b border-hairline px-4 py-3.5 transition-colors hover:bg-white/[0.03]">
       <button
         type="button"
         onClick={() => post.author && onOpenProfile(post.author.id)}
         className="shrink-0 self-start rounded-full transition hover:opacity-90"
         aria-label="Open profile"
       >
-        {post.author ? <Avatar user={post.author} size={40} /> : <span className="h-10 w-10 rounded-full bg-zinc-800" />}
+        {post.author ? <Avatar user={post.author} size={40} /> : <span className="h-10 w-10 rounded-full bg-white/10" />}
       </button>
 
       <div className="min-w-0 flex-1">
@@ -290,73 +297,22 @@ function PostRow({ post, onOpenProfile }: { post: Post; onOpenProfile: (id: stri
           >
             {post.author?.displayName ?? "Cliq User"}
           </button>
-          <span className="truncate text-sm text-[#71717a]">@{post.author?.username ?? "unknown"}</span>
-          <span className="text-sm text-[#71717a]">· {timeAgo(post.createdAt)}</span>
+          <span className="truncate text-sm text-muted">@{post.author?.username ?? "unknown"}</span>
+          <span className="text-sm text-muted">· {timeAgo(post.createdAt)}</span>
           {post.pinned ? (
-            <span className="ml-1 inline-flex items-center gap-1 text-[11px] text-zinc-500">
+            <span className="ml-1 inline-flex items-center gap-1 text-[11px] text-muted">
               <Pin size={11} strokeWidth={1.75} /> Pinned
             </span>
           ) : null}
 
-          <div className="relative ml-auto shrink-0">
-            <button
-              type="button"
-              aria-label="Post options"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="grid h-8 w-8 place-items-center rounded-full text-zinc-500 transition hover:bg-zinc-800 hover:text-zinc-200"
-            >
-              <MoreHorizontal size={18} strokeWidth={1.75} />
-            </button>
-            {menuOpen ? (
-              <>
-                <button
-                  type="button"
-                  aria-label="Close menu"
-                  onClick={() => setMenuOpen(false)}
-                  className="fixed inset-0 z-10 cursor-default"
-                />
-                <div className="cliq-pop absolute right-0 top-9 z-20 w-48 overflow-hidden rounded-xl border border-[#262626] bg-[#121216] py-1 shadow-2xl">
-                  <MenuItem
-                    icon={<Quote size={15} strokeWidth={1.75} />}
-                    label="Quote repost"
-                    onClick={() => {
-                      setQuoteOpen(true);
-                      setMenuOpen(false);
-                    }}
-                  />
-                  {mine ? (
-                    <>
-                      <MenuItem
-                        icon={<Pencil size={15} strokeWidth={1.75} />}
-                        label="Edit post"
-                        onClick={() => {
-                          setEditOpen(true);
-                          setMenuOpen(false);
-                        }}
-                      />
-                      <MenuItem
-                        icon={<Pin size={15} strokeWidth={1.75} />}
-                        label={post.pinned ? "Unpin" : "Pin to profile"}
-                        onClick={() => {
-                          void pinPost(post.id, !post.pinned);
-                          setMenuOpen(false);
-                        }}
-                      />
-                      <MenuItem
-                        icon={<Trash2 size={15} strokeWidth={1.75} />}
-                        label="Delete"
-                        danger
-                        onClick={() => {
-                          void remove(post.id);
-                          setMenuOpen(false);
-                        }}
-                      />
-                    </>
-                  ) : null}
-                </div>
-              </>
-            ) : null}
-          </div>
+          <button
+            type="button"
+            aria-label="Post options"
+            onClick={() => setMenuOpen(true)}
+            className="ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted transition-transform duration-150 hover:bg-white/[0.06] hover:text-ink active:scale-90"
+          >
+            <MoreHorizontal size={18} strokeWidth={1.75} />
+          </button>
         </header>
 
         {post.content ? (
@@ -379,24 +335,24 @@ function PostRow({ post, onOpenProfile }: { post: Post; onOpenProfile: (id: stri
                   onClick={() => void votePoll(post.id, opt.id, post)}
                   className={cx(
                     "relative w-full overflow-hidden rounded-lg border px-3 py-2 text-left transition",
-                    voted ? "border-[#4f46e5]" : "border-[#262626] hover:border-zinc-700",
+                    voted ? "border-[var(--accent)]" : "border-hairline hover:border-hairline-strong",
                   )}
                 >
                   <span className="absolute inset-y-0 left-0 bg-white/10 transition-[width] duration-500" style={{ width: `${pct}%` }} />
                   <span className="relative flex items-center justify-between text-sm text-white">
                     <span className="truncate">{opt.text}</span>
-                    <span className="tabular-nums text-zinc-300">{pct}%</span>
+                    <span className="tabular-nums text-ink/70">{pct}%</span>
                   </span>
                 </button>
               );
             })}
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted">
               {pollTotal} vote{pollTotal === 1 ? "" : "s"} · {post.poll.votedOptionId ? "You voted" : "Tap to vote"}
             </p>
           </div>
         ) : null}
 
-        <div className="mt-3 flex max-w-[420px] items-center justify-between text-[#71717a]">
+        <div className="mt-3 flex max-w-[420px] items-center justify-between text-muted">
           <VoteBar
             score={hideCounts ? 0 : score}
             vote={vote}
@@ -430,15 +386,19 @@ function PostRow({ post, onOpenProfile }: { post: Post; onOpenProfile: (id: stri
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="rounded-full p-1.5 transition hover:text-zinc-200"
+            className="grid h-9 w-9 place-items-center rounded-full transition-colors duration-150 hover:text-ink/90"
             aria-label="Share post"
           >
             <Share size={18} strokeWidth={1.75} />
           </button>
         </div>
 
-        {commentsOpen ? (
-          <div className="mt-3 border-t border-[#262626] pt-3">
+          <Modal
+            open={commentsOpen}
+            onClose={() => setCommentsOpen(false)}
+            title={`Comments · ${post.commentCount}`}
+            maxWidth="max-w-lg"
+          >
             <CommentThread
               comments={comments}
               loading={loading}
@@ -446,7 +406,7 @@ function PostRow({ post, onOpenProfile }: { post: Post; onOpenProfile: (id: stri
               canInteract={Boolean(user)}
               toxicFilter={settings.toxicFilter}
             />
-            <div className="mt-3 flex items-center gap-2">
+            <div className="sticky bottom-0 -mx-5 -mb-4 mt-3 flex items-center gap-2 border-t border-hairline bg-surface px-4 py-3">
               <input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
@@ -456,8 +416,8 @@ function PostRow({ post, onOpenProfile }: { post: Post; onOpenProfile: (id: stri
                     setDraft("");
                   }
                 }}
-                placeholder="Post your reply"
-                className="min-w-0 flex-1 rounded-lg border border-[#262626] bg-[#121216] px-3 py-2 text-sm text-white outline-none focus:border-zinc-600"
+                placeholder="Add a comment…"
+                className="min-w-0 flex-1 rounded-full border border-hairline bg-black/40 px-4 py-2.5 text-sm text-white outline-none placeholder:text-muted focus:border-hairline-strong"
               />
               <button
                 type="button"
@@ -468,15 +428,56 @@ function PostRow({ post, onOpenProfile }: { post: Post; onOpenProfile: (id: stri
                   }
                 }}
                 disabled={!draft.trim()}
-                className="grid h-8 w-8 place-items-center rounded-full bg-[#4f46e5] text-white disabled:opacity-40"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-white transition-transform duration-150 disabled:opacity-30 active:scale-90"
                 aria-label="Send reply"
               >
-                <Send size={15} strokeWidth={1.75} />
+                <Send size={16} strokeWidth={1.75} />
               </button>
             </div>
-          </div>
-        ) : null}
+          </Modal>
       </div>
+
+      <Modal open={menuOpen} onClose={() => setMenuOpen(false)} title="Post" maxWidth="max-w-sm">
+        <div className="-mx-5 -my-4 divide-y divide-hairline">
+          <MenuItem
+            icon={<Quote size={16} strokeWidth={1.75} />}
+            label="Quote repost"
+            onClick={() => {
+              setQuoteOpen(true);
+              setMenuOpen(false);
+            }}
+          />
+          {mine ? (
+            <>
+              <MenuItem
+                icon={<Pencil size={16} strokeWidth={1.75} />}
+                label="Edit post"
+                onClick={() => {
+                  setEditOpen(true);
+                  setMenuOpen(false);
+                }}
+              />
+              <MenuItem
+                icon={<Pin size={16} strokeWidth={1.75} />}
+                label={post.pinned ? "Unpin from profile" : "Pin to profile"}
+                onClick={() => {
+                  void pinPost(post.id, !post.pinned);
+                  setMenuOpen(false);
+                }}
+              />
+              <MenuItem
+                icon={<Trash2 size={16} strokeWidth={1.75} />}
+                label="Delete post"
+                danger
+                onClick={() => {
+                  void remove(post.id);
+                  setMenuOpen(false);
+                }}
+              />
+            </>
+          ) : null}
+        </div>
+      </Modal>
 
       <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} post={post} />
 
@@ -526,8 +527,8 @@ function MenuItem({
       type="button"
       onClick={onClick}
       className={cx(
-        "flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-zinc-800",
-        danger ? "text-[#ff3040]" : "text-zinc-200",
+        "flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-white/10",
+        danger ? "text-[var(--like)]" : "text-ink/90",
       )}
     >
       {icon} {label}
@@ -557,10 +558,10 @@ function EditPostModal({
         rows={3}
         maxLength={500}
         onChange={(e) => setText(e.target.value)}
-        className="w-full resize-none rounded-lg border border-[#262626] bg-black p-3 text-sm text-white outline-none focus:border-zinc-600"
+        className="w-full resize-none rounded-lg border border-hairline bg-black p-3 text-sm text-white outline-none focus:border-hairline-strong"
       />
       <div className="mt-3 flex items-center justify-between">
-        <span className="text-xs text-zinc-500">{text.length}/500</span>
+        <span className="text-xs text-muted">{text.length}/500</span>
         <button
           type="button"
           onClick={async () => {
@@ -603,7 +604,7 @@ function QuoteRepostModal({
         maxLength={500}
         onChange={(e) => setText(e.target.value)}
         placeholder="Add a comment"
-        className="w-full resize-none rounded-lg border border-[#262626] bg-black p-3 text-sm text-white outline-none focus:border-zinc-600"
+        className="w-full resize-none rounded-lg border border-hairline bg-black p-3 text-sm text-white outline-none focus:border-hairline-strong"
       />
       <div className="mt-3">
         <QuotedPostEmbed
