@@ -358,7 +358,13 @@ Neon Postgres + Cloudflare D1 + in-memory, all behind `getStore()`
   commits authored by the repo owner deploy. Does not block merging (PR can be
   `mergeable:true` with a blocked Vercel status). See
   `2026-10-17-vercel-git-author.md`; merge detail in `2026-10-18.md`.
-- Full detail in `.openhands/memory/2026-10-17.md` and `2026-10-18.md`.
+- **Reels sizing**: phones get `h-[calc(100dvh-7.75rem)]` full-bleed (56px top
+  bar + 68px `main` padding); desktop keeps the 9:16 card. `next start` snapshots
+  `public/` at boot, so test videos 404 until restart. Re-check `gh pr view`
+  before pushing — #19 merged mid-session and the commit had to be cherry-picked
+  onto a fresh branch (#20).
+- Full detail in `.openhands/memory/2026-10-17.md`, `2026-10-18.md` and
+  `2026-12-21.md`.
 
 ## Mobile "real app" pages (2026-12-21)
 - Phones use **pushed pages**: a conversation / group room / notifications page
