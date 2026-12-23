@@ -57,7 +57,7 @@ export function StoryBar({
       className={
         inline
           ? "no-scrollbar flex shrink-0 items-center gap-3.5 overflow-x-auto"
-          : "no-scrollbar flex gap-3 overflow-x-auto px-3 py-2 md:gap-3.5 md:px-1 md:py-3"
+          : "no-scrollbar flex gap-3 overflow-x-auto py-1 md:gap-3.5"
       }
     >
       {/* Your own story ring */}
@@ -77,7 +77,7 @@ export function StoryBar({
       {loading
         ? [0, 1, 2].map((i) => (
             <div key={i} className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 md:w-[72px]">
-              <Skeleton className="h-[58px] w-[58px] rounded-full" />
+              <Skeleton className="h-[58px] w-[58px] rounded-full md:h-[62px] md:w-[62px]" />
               <Skeleton className="h-2.5 w-12" />
             </div>
           ))
@@ -130,22 +130,21 @@ function StoryRing({
   onOpen: () => void;
   onAdd?: () => void;
 }) {
-  // Unseen: a thin accent ring. Seen: a quiet hairline. Yours with nothing
-  // live: an empty hairline that reads as "add".
-  const ringClass = (mine ? hasStory : !viewed)
-    ? "ring-[1.5px] ring-[var(--accent)]"
-    : "ring-1 ring-ink/12";
+  // Unseen: the 2px amber→rose→fuchsia gradient. Seen: a flat hairline.
+  const unseen = mine ? hasStory : !viewed;
 
   return (
-    <div className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 md:w-[72px]">
+    <div className="flex w-[64px] shrink-0 flex-col items-center gap-1.5">
       <button type="button" onClick={onOpen} className="relative transition active:scale-95" aria-label={label}>
         <span
           className={cx(
-            "grid h-[58px] w-[58px] place-items-center rounded-full ring-offset-2 ring-offset-canvas transition-shadow duration-200 md:h-14 md:w-14",
-            ringClass,
+            "grid h-[58px] w-[58px] place-items-center rounded-full md:h-[62px] md:w-[62px]",
+            unseen ? "cliq-story-ring" : "cliq-story-seen",
           )}
         >
-          <Avatar user={user} size={56} />
+          <span className="cliq-story-ring-inner grid h-full w-full place-items-center rounded-full">
+            <Avatar user={user} size={50} />
+          </span>
         </span>
         {mine ? (
           <span

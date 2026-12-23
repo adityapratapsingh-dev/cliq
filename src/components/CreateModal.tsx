@@ -170,29 +170,29 @@ export function CreateModal() {
   }
 
   const tabs: { key: PostType; label: string; icon: typeof Film }[] = [
-    { key: "video", label: "Video", icon: Film },
+    { key: "video", label: "Reel", icon: Film },
     { key: "photo", label: "Photo", icon: ImageIcon },
-    { key: "chat", label: "Chat Post", icon: MessageSquare },
+    { key: "chat", label: "Text", icon: MessageSquare },
   ];
 
   return (
     <Modal
       open={createOpen}
       onClose={close}
-      title="Create on Cliq"
-      subtitle="Uploads go straight to Cloudinary — fast, even on mobile data"
+      title="New post"
+      subtitle={type === "chat" ? "Share a thought with your Cliq" : "Uploads go straight to Cloudinary"}
       maxWidth="max-w-xl"
       mobileFull
     >
-      <div className="mb-4 grid grid-cols-3 gap-2 rounded-2xl border border-hairline bg-surface-2 p-1">
+      <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-[var(--input)] p-1">
         {tabs.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             type="button"
             onClick={() => setType(key)}
             className={cx(
-              "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition",
-              type === key ? "bg-[var(--accent-grad)] text-[var(--on-accent)]" : "text-muted hover:text-ink",
+              "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[12.5px] font-semibold transition",
+              type === key ? "bg-surface text-ink shadow-sm" : "text-muted",
             )}
           >
             <Icon size={14} /> {label}
@@ -202,8 +202,8 @@ export function CreateModal() {
 
       {typeForTab && typeForTab !== type ? (
         <p className="mb-3 rounded-xl border border-hairline bg-surface-2 px-3 py-2 text-[11px] text-muted">
-          You&apos;re on the {tab === "videos" ? "Videos" : tab === "photos" ? "Photos" : "Chat Posts"} tab — this
-          will post there.
+          You&apos;re on the {tab === "videos" ? "Reels" : tab === "photos" ? "Explore" : "Home"} tab — this will post
+          there.
         </p>
       ) : null}
 

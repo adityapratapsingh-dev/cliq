@@ -27,8 +27,8 @@ import { cx } from "@/lib/utils";
  * screen; the fixed caps only kick in once there is room for them.
  */
 const CENTER_WIDTH: Record<string, string> = {
-  chatposts: "md:max-w-[540px]",
-  photos: "md:max-w-[640px]",
+  chatposts: "md:max-w-[470px]",
+  photos: "md:max-w-[935px]",
   videos: "md:max-w-[640px]",
   friends: "md:max-w-[1080px]",
   profile: "md:max-w-[935px]",
@@ -100,7 +100,7 @@ export function CliqApp() {
 
   return (
     <div
-      style={{ ...accentVars(settings.accent), "--rail-w": railOpen ? "240px" : "68px" } as CSSProperties}
+      style={{ ...accentVars(settings.accent), "--rail-w": railOpen ? "240px" : "72px" } as CSSProperties}
       className="min-h-dvh bg-canvas text-ink"
     >
       <LeftRail
@@ -109,17 +109,17 @@ export function CliqApp() {
         onOpenSearch={() => setSearchOpen(true)}
         onOpenNotifications={() => setBellOpen(true)}
       />
-      {tab !== "friends" ? (
-        /* The Chats screen ships its own phone header (title + bell + find people),
-           so the global logo bar would only eat 56px of the list. */
-        <MobileTopBar onOpenSearch={() => setSearchOpen(true)} onOpenNotifications={() => setBellOpen(true)} />
+      {tab !== "friends" && tab !== "videos" ? (
+        /* Chats and Reels ship their own phone chrome, so the global logo bar
+           would only eat 48px of the screen. */
+        <MobileTopBar onOpenNotifications={() => setBellOpen(true)} />
       ) : null}
 
       <div className="cliq-shell flex w-full justify-center md:min-h-dvh">
         <main
           className={cx(
-            "cliq-scroll min-w-0 w-full flex-1 pb-[68px] md:pb-0",
-            tab !== "friends" && "md:py-4",
+            "cliq-scroll min-w-0 w-full flex-1 pb-[58px] md:pb-0",
+            tab !== "friends" && tab !== "videos" && "md:py-4",
             centerWidth,
           )}
         >

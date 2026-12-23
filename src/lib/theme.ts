@@ -14,19 +14,20 @@ export interface AccentDef {
 /**
  * Accent palettes.
  *
- * `violet` is the default and resolves to Cliq Indigo-Violet — the single brand
- * accent used for primary actions (`+ Create`, Post, Cliq Up, Publish, active
- * states). The others remain available from Settings for personalisation.
+ * `violet` is the stored default key and resolves to Cliq Blue — the single brand
+ * accent used for primary actions (`+ Create`, Post, Follow, Publish, links and
+ * unread dots). The key keeps its historical name so saved settings still load.
+ * The others remain available from Settings for personalisation.
  */
 export const ACCENTS: Record<AccentKey, AccentDef> = {
   violet: {
     key: "violet",
-    label: "Cliq Indigo",
-    accent: "#4f46e5",
-    accent2: "#6366f1",
-    accent3: "#818cf8",
-    gradient: "#4f46e5",
-    soft: "rgba(79, 70, 229, 0.16)",
+    label: "Cliq Blue",
+    accent: "#0095f6",
+    accent2: "#1aa1ff",
+    accent3: "#4cb5ff",
+    gradient: "#0095f6",
+    soft: "rgba(0, 149, 246, 0.14)",
   },
   cyan: {
     key: "cyan",

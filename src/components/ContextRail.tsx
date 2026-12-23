@@ -78,18 +78,42 @@ export function RightSidebar({
   );
 
   return (
-    <aside className="no-scrollbar sticky top-0 hidden h-dvh w-[320px] shrink-0 flex-col gap-4 overflow-y-auto px-6 pt-6 pb-10 min-[1100px]:flex">
+    <aside className="no-scrollbar sticky top-0 hidden h-dvh w-[280px] shrink-0 flex-col gap-5 overflow-y-auto px-4 pt-5 pb-10 lg:flex">
+      {user ? (
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onOpenProfile(user.id)}
+            aria-label="Your profile"
+            className="shrink-0 rounded-full"
+          >
+            <Avatar user={user} size={44} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13.5px] font-semibold text-ink">{user.username}</p>
+            <p className="truncate text-[12.5px] text-muted">{user.displayName}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            className="text-[12.5px] font-semibold text-[var(--accent)]"
+          >
+            Switch
+          </button>
+        </div>
+      ) : null}
+
       <button
         type="button"
         onClick={onOpenSearch}
-        className="flex w-full items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-sm text-muted transition hover:border-hairline-strong"
+        className="flex h-9 w-full items-center gap-2 rounded-xl bg-[var(--input)] px-3 text-[13px] text-muted transition"
       >
-        <Search size={16} strokeWidth={1.75} />
+        <Search size={15} strokeWidth={2} />
         <span>Search</span>
       </button>
 
       {/* People to Cliq With */}
-      <section className="rounded-2xl border border-hairline bg-surface p-4">
+      <section className="px-0.5">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-ink">People to Cliq With</h2>
           <button
@@ -165,7 +189,7 @@ export function RightSidebar({
       </section>
 
       {/* Trending on Cliq */}
-      <section className="rounded-2xl border border-hairline bg-surface p-4">
+      <section className="px-0.5">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
           <TrendingUp size={15} strokeWidth={1.75} className="text-muted" /> Trending on Cliq
         </h2>
@@ -199,7 +223,7 @@ export function RightSidebar({
       </section>
 
       {/* Online in Your Cliq */}
-      <section className="rounded-2xl border border-hairline bg-surface p-4">
+      <section className="px-0.5">
         <h2 className="text-sm font-semibold text-ink">Online in Your Cliq</h2>
         {friends.length === 0 ? (
           <p className="mt-2 text-xs text-muted">Follow people to see them here for quick chats.</p>
