@@ -16,9 +16,9 @@ export function ToastHost() {
           className={cx(
             "cliq-toast pointer-events-auto inline-flex max-w-sm items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold shadow-2xl",
             t.tone === "success"
-              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+              ? "border-[var(--up)]/40 bg-[var(--up)]/15 text-[var(--up)]"
               : t.tone === "danger"
-                ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
+                ? "border-[var(--like)]/40 bg-[var(--like)]/15 text-[var(--like)]"
                 : "border-hairline-strong/70 bg-surface text-ink",
           )}
         >

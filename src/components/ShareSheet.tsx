@@ -154,7 +154,7 @@ export function ShareSheet({
             friends.map((friend) => {
               const sent = sentTo.includes(friend.id);
               return (
-                <div key={friend.id} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10/50">
+                <div key={friend.id} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-ink/10/50">
                   <Avatar user={friend} size={38} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-bold text-ink">{friend.displayName}</p>
@@ -167,8 +167,8 @@ export function ShareSheet({
                     className={cx(
                       "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold transition disabled:opacity-60",
                       sent
-                        ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                        : "bg-[var(--accent)] text-white hover:bg-[var(--accent-2)]",
+                        ? "border border-[var(--up)]/40 bg-[var(--up)]/15 text-[var(--up)]"
+                        : "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-2)]",
                     )}
                   >
                     {sent ? (
@@ -193,9 +193,9 @@ export function ShareSheet({
           <button
             type="button"
             onClick={() => void copyLink()}
-            className="flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface-2 px-4 py-3 text-sm font-semibold text-ink/90 transition hover:border-[var(--accent)] hover:bg-white/[0.04]"
+            className="flex w-full items-center gap-3 rounded-2xl border border-hairline bg-surface-2 px-4 py-3 text-sm font-semibold text-ink/90 transition hover:border-[var(--accent)] hover:bg-ink/[0.04]"
           >
-            {copied ? <Check size={16} className="text-emerald-400" /> : <Link2 size={16} />}
+            {copied ? <Check size={16} className="text-[var(--up)]" /> : <Link2 size={16} />}
             {copied ? "Link copied" : "Copy Link"}
           </button>
           <p className="truncate px-1 text-[10px] text-faint">{url}</p>

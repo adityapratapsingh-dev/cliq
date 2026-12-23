@@ -34,10 +34,10 @@ export function ActivityPill({ onOpen }: { onOpen: () => void }) {
   if (!visible || total === 0) return null;
 
   const items = [
-    { icon: <Heart size={11} className="fill-current" />, count: breakdown.like, className: "text-rose-400" },
+    { icon: <Heart size={11} className="fill-current" />, count: breakdown.like, className: "text-[var(--like)]" },
     { icon: <MessageCircle size={11} />, count: breakdown.comment, className: "text-cyan-400" },
-    { icon: <Rocket size={11} />, count: breakdown.upgrade, className: "text-emerald-400" },
-    { icon: <Zap size={11} className="fill-current" />, count: breakdown.cliqp, className: "text-violet-400" },
+    { icon: <Rocket size={11} />, count: breakdown.upgrade, className: "text-[var(--up)]" },
+    { icon: <Zap size={11} className="fill-current" />, count: breakdown.cliqp, className: "text-[var(--accent)]" },
   ].filter((i) => i.count > 0);
 
   return (

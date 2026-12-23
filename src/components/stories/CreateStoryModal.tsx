@@ -117,7 +117,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
             onClick={() => setMode(key)}
             className={cx(
               "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition",
-              mode === key ? "bg-[var(--accent)] text-white" : "text-muted hover:text-ink",
+              mode === key ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-muted hover:text-ink",
             )}
           >
             <Icon size={14} /> {label}
@@ -132,12 +132,12 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
           <img src={mediaUrl || localUrl || ""} alt="" className="h-full w-full object-cover"  loading="lazy" decoding="async" />
         ) : mode === "text" ? (
           <div className="grid h-full w-full place-items-center p-5 text-center" style={{ background: storyGradient(bgStyle) }}>
-            <p className="text-lg font-black leading-snug text-white drop-shadow">
+            <p className="text-lg font-black leading-snug text-ink drop-shadow">
               {caption.trim() || "Your story text..."}
             </p>
           </div>
         ) : (
-          <div className="grid h-full w-full place-items-center bg-zinc-950 text-center text-[11px] text-faint">
+          <div className="grid h-full w-full place-items-center bg-canvas text-center text-[11px] text-faint">
             <span>
               <ImagePlus className="mx-auto mb-2" size={22} />
               Your photo preview
@@ -146,13 +146,13 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
         )}
 
         {mode === "photo" && caption.trim() ? (
-          <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-8 text-center text-[11px] font-semibold text-white">
+          <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-8 text-center text-[11px] font-semibold text-ink">
             {caption}
           </p>
         ) : null}
 
         {uploading ? (
-          <div className="absolute inset-0 grid place-items-center bg-black/60 text-white">
+          <div className="absolute inset-0 grid place-items-center bg-black/60 text-ink">
             <Spinner />
           </div>
         ) : null}
@@ -168,7 +168,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
                 if (localUrl) URL.revokeObjectURL(localUrl);
                 setLocalUrl(null);
               }}
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-300 transition hover:text-rose-200"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--like)] transition hover:text-[var(--like)]"
             >
               <X size={12} /> Remove photo
             </button>
@@ -188,7 +188,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
                 }}
                 className={cx(
                   "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border p-6 text-center transition-colors duration-150",
-                  dragging ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-hairline bg-white/[0.02] hover:border-hairline-strong hover:bg-white/[0.04]",
+                  dragging ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-hairline bg-ink/[0.02] hover:border-hairline-strong hover:bg-ink/[0.04]",
                 )}
               >
                 <span className="grid h-11 w-11 place-items-center rounded-2xl border border-hairline text-ink/80">
@@ -241,7 +241,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
                   aria-label={style.label}
                   className={cx(
                     "h-9 w-9 rounded-full border-2 transition",
-                    bgStyle === style.key ? "border-white scale-110" : "border-transparent",
+                    bgStyle === style.key ? "border-ink scale-110" : "border-transparent",
                   )}
                   style={{ background: style.gradient }}
                 />
@@ -269,7 +269,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
           type="button"
           onClick={() => void publish()}
           disabled={busy || uploading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 py-3 text-sm font-bold text-white transition hover:bg-[var(--accent-2)] active:scale-[0.99] disabled:opacity-40"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-4 py-3 text-sm font-bold text-[var(--on-accent)] transition hover:bg-[var(--accent-2)] active:scale-[0.99] disabled:opacity-40"
         >
           {busy ? "Sharing..." : <><Sparkles size={16} /> Share story</>}
         </button>

@@ -57,7 +57,7 @@ export function StoryBar({
       className={
         inline
           ? "no-scrollbar flex shrink-0 items-center gap-3.5 overflow-x-auto"
-          : "no-scrollbar flex gap-3.5 overflow-x-auto px-1 py-3"
+          : "no-scrollbar flex gap-3 overflow-x-auto px-3 py-2 md:gap-3.5 md:px-1 md:py-3"
       }
     >
       {/* Your own story ring */}
@@ -76,8 +76,8 @@ export function StoryBar({
 
       {loading
         ? [0, 1, 2].map((i) => (
-            <div key={i} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
-              <Skeleton className="h-[62px] w-[62px] rounded-full" />
+            <div key={i} className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 md:w-[72px]">
+              <Skeleton className="h-[58px] w-[58px] rounded-full" />
               <Skeleton className="h-2.5 w-12" />
             </div>
           ))
@@ -134,14 +134,14 @@ function StoryRing({
   // live: an empty hairline that reads as "add".
   const ringClass = (mine ? hasStory : !viewed)
     ? "ring-[1.5px] ring-[var(--accent)]"
-    : "ring-1 ring-white/12";
+    : "ring-1 ring-ink/12";
 
   return (
-    <div className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+    <div className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 md:w-[72px]">
       <button type="button" onClick={onOpen} className="relative transition active:scale-95" aria-label={label}>
         <span
           className={cx(
-            "grid h-14 w-14 place-items-center rounded-full ring-offset-2 ring-offset-canvas transition-shadow duration-200",
+            "grid h-[58px] w-[58px] place-items-center rounded-full ring-offset-2 ring-offset-canvas transition-shadow duration-200 md:h-14 md:w-14",
             ringClass,
           )}
         >
@@ -162,12 +162,12 @@ function StoryRing({
                 onAdd?.();
               }
             }}
-            className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full border-2 border-canvas bg-[var(--accent)] text-white transition-transform duration-150 hover:bg-[var(--accent-2)] active:scale-90"
+            className="absolute -bottom-0.5 -right-0.5 grid h-6 w-6 place-items-center rounded-full border-2 border-canvas bg-[var(--accent)] text-[var(--on-accent)] transition-transform duration-150 hover:bg-[var(--accent-2)] active:scale-90"
           >
             <Plus size={13} strokeWidth={3} />
           </span>
         ) : count && count > 1 ? (
-          <span className="absolute -bottom-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-canvas bg-white/10 px-1 text-[10px] font-semibold tabular-nums text-ink/90">
+          <span className="absolute -bottom-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-canvas bg-ink/10 px-1 text-[10px] font-semibold tabular-nums text-ink/90">
             {count}
           </span>
         ) : null}

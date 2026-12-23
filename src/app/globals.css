@@ -1,12 +1,16 @@
 @import "tailwindcss";
 
 /*
- * Cliq design tokens — authentic OLED-black social theme.
+ * Theme tokens.
  *
- * Pure flat black canvas, elevated charcoal surfaces, hairline dividers, and a
- * small set of semantic action colours. No neon gradients, no background blobs.
+ * `dark` is the default (OLED black). `light` is pure white. Every component
+ * reads semantic utilities (`bg-canvas`, `text-ink`, `border-hairline`, …) which
+ * resolve to these variables, so a theme swap never touches component code.
  */
-:root {
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
   /* Brand accent: Cliq Indigo (overridable from Settings). Reserved for active
      states, unread dots and the single primary CTA on a screen. */
   --accent: #5b5bd6;
@@ -15,16 +19,25 @@
   --accent-grad: #5b5bd6;
   --accent-soft: rgba(91, 91, 214, 0.14);
 
-  /* Surfaces: OLED canvas, one elevated step for sheets/inputs. */
-  --background: #000000;
-  --surface: #0c0c0e;
-  --surface-2: #141417;
-  --border: rgba(255, 255, 255, 0.08);
+  /* Surfaces */
+  --canvas: #000000;
+  --surface: #0f0f11;
+  --surface-2: #18181b;
+  --chrome: rgba(0, 0, 0, 0.86);
 
-  /* Text hierarchy */
-  --foreground: #f5f5f7;
-  --text-2: #8a8a8e;
-  --text-3: #6b6b70;
+  /* Text */
+  --ink: #f5f5f7;
+  --muted: #8e8e93;
+  --faint: #6b6b70;
+
+  /* Lines and fills */
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --fill: rgba(255, 255, 255, 0.06);
+  --fill-2: rgba(255, 255, 255, 0.1);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --cover-fade: rgba(0, 0, 0, 0.5);
+  --on-accent: #ffffff;
 
   /* Semantic action colours */
   --like: #ff3040;
@@ -34,23 +47,58 @@
   --online: #34d399;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f2f2f4;
+  --chrome: rgba(255, 255, 255, 0.88);
+
+  --ink: #09090b;
+  --muted: #71717a;
+  --faint: #8b8b93;
+
+  --hairline: rgba(0, 0, 0, 0.08);
+  --hairline-strong: rgba(0, 0, 0, 0.14);
+  --fill: rgba(0, 0, 0, 0.04);
+  --fill-2: rgba(0, 0, 0, 0.07);
+  --scrim: rgba(0, 0, 0, 0.35);
+  --cover-fade: rgba(255, 255, 255, 0.45);
+  --on-accent: #ffffff;
+
+  --accent-soft: rgba(91, 91, 214, 0.12);
+
+  /* Darker action colours: on white these are also used as text. */
+  --like: #d81b31;
+  --up: #047857;
+  --down: #a15c07;
+  --unread: #4f46e5;
+  --online: #059669;
+}
+
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
   /* Semantic palette — prefer these over raw hex/zinc in components. */
-  --color-canvas: #000000;
-  --color-surface: #0c0c0e;
-  --color-surface-2: #141417;
-  --color-hairline: rgba(255, 255, 255, 0.08);
-  --color-hairline-strong: rgba(255, 255, 255, 0.14);
-  --color-ink: #f5f5f7;
-  --color-muted: #8a8a8e;
-  --color-faint: #6b6b70;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-fill: var(--fill);
+  --color-fill-2: var(--fill-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
+  --color-like: var(--like);
+  --color-up: var(--up);
+  --color-down: var(--down);
 }
 
 * {
@@ -59,13 +107,13 @@
 
 html,
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 body {
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  background: var(--background);
+  background: var(--canvas);
   font-feature-settings: "cv11", "ss01";
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -86,6 +134,57 @@ label,
 [role="switch"] {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Native app feel.
+ *
+ * Chrome (bars, buttons, tabs, icons) is not selectable — dragging a label feels
+ * broken on touch. Article text stays selectable, and images never start a drag
+ * ghost. Every rule is scoped to phones so desktop text editing is untouched.
+ */
+@media (max-width: 767px) {
+  nav,
+  header,
+  footer,
+  button,
+  [role="tab"],
+  [role="button"],
+  [role="switch"],
+  label {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* 16px keeps iOS Safari and Android Chrome from zooming the page on focus. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+img,
+video {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Sheets, drawers and chat panes own their scroll — the page behind never moves. */
+.cliq-sheet,
+.cliq-drawer,
+.cliq-chat-pane,
+[data-scroll-contain] {
+  overscroll-behavior-y: contain;
+}
+
+/* Opt-in press feedback for surfaces that carry no colour change of their own. */
+.tap {
+  transition: transform 0.1s ease, opacity 0.1s ease;
+}
+.tap:active {
+  transform: scale(0.95);
+  opacity: 0.75;
 }
 
 /*
@@ -121,11 +220,11 @@ html {
 
 /* Layered dark surfaces used across the app. */
 .surface-card {
-  background: rgba(18, 18, 22, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
 }
 .hairline {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--hairline);
 }
 
 /*
@@ -315,7 +414,7 @@ html {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+  background: linear-gradient(90deg, transparent, var(--fill-2), transparent);
   animation: cliqShimmer 1.5s infinite;
 }
 
@@ -485,8 +584,8 @@ html {
 /* Faint grid behind the brand panel, faded out with a mask. */
 .cliq-auth-grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    linear-gradient(var(--hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
   background-size: 44px 44px;
   -webkit-mask-image: radial-gradient(70% 60% at 30% 20%, #000 0%, transparent 78%);
   mask-image: radial-gradient(70% 60% at 30% 20%, #000 0%, transparent 78%);

@@ -44,9 +44,9 @@ export function StoryNotesBar({
   return (
     <div className={compact || bare ? "" : "rounded-2xl border border-hairline bg-surface px-2 py-1"}>
       {compact ? (
-        <div className="no-scrollbar flex h-24 items-center gap-3 overflow-x-auto">
+        <div className="no-scrollbar flex h-[76px] items-center gap-3 overflow-x-auto md:h-24">
           {storyBar}
-          <span className="h-10 w-px shrink-0 self-center bg-white/10" />
+          <span className="h-10 w-px shrink-0 self-center bg-ink/10" />
           <CliqNotes inline onOpenProfile={onOpenProfile} />
         </div>
       ) : (

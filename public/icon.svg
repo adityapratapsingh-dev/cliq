@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Cliq">
+  <rect width="512" height="512" rx="112" fill="#000000"/>
+  <text x="118" y="356" font-family="Geist, Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="300" font-weight="600" letter-spacing="-14" fill="#F5F5F7">Cliq</text>
+  <circle cx="428" cy="340" r="26" fill="#5B5BD6"/>
+</svg>

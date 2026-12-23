@@ -23,7 +23,7 @@ export function SharedPostViewer({ postId, onClose }: { postId: string; onClose:
   const post = data?.post;
 
   return (
-    <div className="fixed inset-0 z-[96] flex items-center justify-center bg-black p-4">
+    <div data-theme="dark" className="fixed inset-0 z-[96] flex items-center justify-center bg-black p-4">
       <button type="button" aria-label="Close post" onClick={onClose} className="absolute inset-0 cursor-default" />
 
       <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-hairline bg-surface">
