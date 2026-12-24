@@ -167,7 +167,9 @@ export function Reel({
   }
 
   return (
-    <div ref={slideRef} data-testid="reel-slide" className="relative h-full w-full" onClick={handleTap}>
+    <div ref={slideRef} data-testid="reel-slide" className="relative flex h-full w-full" onClick={handleTap}>
+      {/* The video frame. On desktop the action rail lives in the gutter beside it. */}
+      <div className="relative h-full min-w-0 flex-1 overflow-hidden">
       {post.mediaUrl && !broken ? (
         <video
           ref={videoRef}
@@ -217,8 +219,13 @@ export function Reel({
         </span>
       ) : null}
 
-      {/* Right action rail */}
-      <div className="absolute bottom-8 right-2 z-20 flex flex-col items-center gap-3.5">
+      </div>
+
+      {/*
+        Action rail: overlaid bottom-right on phones, a clean column in the 64px
+        desktop gutter so nothing sits on top of the footage.
+      */}
+      <div className="absolute bottom-8 right-2 z-20 flex flex-col items-center gap-3.5 md:static md:h-full md:w-16 md:shrink-0 md:justify-end md:gap-4 md:pb-8">
         <ActionButton
           label={formatCount(post.likesCount)}
           aria="Like"

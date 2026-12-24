@@ -124,6 +124,18 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/*
+ * iOS zooms the whole page when a focused control is under 16px. Every input,
+ * textarea and select gets 16px on phones regardless of its component class.
+ */
+@media (max-width: 47.999rem) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 html,
 body {
   background: var(--canvas);
@@ -741,6 +753,28 @@ html {
 @media (min-width: 48rem) {
   .cliq-shell {
     padding-left: var(--rail-w, 72px);
+  }
+}
+
+/*
+ * Reels frame.
+ *
+ * Phones: full-bleed, height = viewport minus the top bar and bottom nav.
+ * Desktop: an 88dvh 9:16 frame plus a 64px gutter on the right for the action
+ * rail, so the icons never sit on top of the video.
+ */
+.reel-shell {
+  /* Fill exactly down to the 58px bottom-nav gutter `main` reserves. */
+  height: calc(100dvh - 58px);
+  width: 100%;
+}
+@media (min-width: 48rem) {
+  .reel-shell {
+    --reel-h: min(88dvh, 860px);
+    height: var(--reel-h);
+    width: calc(var(--reel-h) * 0.5625 + 64px);
+    border-radius: 1rem;
+    border: 1px solid var(--hairline);
   }
 }
 

@@ -132,7 +132,7 @@ export function CliqNotes({
           </button>
         ))}
 
-        {withNotes.length === 0 ? (
+        {withNotes.length === 0 && !inline ? (
           <span className="flex items-center px-2 text-[11px] text-muted">
             No notes yet — be the first to drop one.
           </span>

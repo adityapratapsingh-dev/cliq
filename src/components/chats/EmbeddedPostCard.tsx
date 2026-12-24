@@ -4,23 +4,24 @@ import useSWR from "swr";
 import { Heart, MessageCircle, Play } from "lucide-react";
 import { swrFetcher } from "@/lib/api-client";
 import { Avatar, Spinner } from "@/components/ui/Primitives";
+import { MediaThumb } from "@/components/ui/MediaThumb";
 import type { Post } from "@/types/cliq";
-import { cx, formatCount } from "@/lib/utils";
+import { formatCount } from "@/lib/utils";
 
 /**
- * Instagram/Discord-style embedded preview of a shared post.
+ * Instagram-DM-style preview of a shared post.
  *
- * Rendered inside a chat bubble instead of a raw URL. Resolves the post by id
- * from `/api/posts/[id]` and caches it, so scrolling a thread does not refetch.
+ * Rendered as a standalone card inside the thread (never inside a coloured
+ * bubble): compact header, edge-to-edge media, a caption snippet and a quiet
+ * "View Post" affordance along the bottom.
  */
 export function EmbeddedPostCard({
   postId,
-  mine,
   onView,
 }: {
   postId: string;
-  /** Sent messages get a lighter treatment so the card reads on the bubble. */
-  mine: boolean;
+  /** Kept for call-site compatibility; the card is identical in both directions. */
+  mine?: boolean;
   onView?: (postId: string) => void;
 }) {
   const { data, isLoading, error } = useSWR<{ post: Post }>(
@@ -33,15 +34,15 @@ export function EmbeddedPostCard({
 
   if (isLoading) {
     return (
-      <span className="flex items-center gap-2 rounded-2xl border border-hairline bg-surface-2 px-3 py-3 text-[11px] text-ink/70">
-        <Spinner className="h-3 w-3" /> Loading shared post...
+      <span className="flex w-[220px] items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-3 text-[11px] text-ink/60">
+        <Spinner className="h-3 w-3" /> Loading shared post…
       </span>
     );
   }
 
   if (error || !post) {
     return (
-      <span className="block rounded-2xl border border-hairline bg-surface-2 px-3 py-2.5 text-[11px] text-ink/60">
+      <span className="block w-[220px] rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2.5 text-[11px] text-ink/60">
         This post is no longer available.
       </span>
     );
@@ -54,56 +55,45 @@ export function EmbeddedPostCard({
       type="button"
       data-testid="embedded-post-card"
       onClick={() => onView?.(post.id)}
-      className={cx(
-        "block w-full max-w-[280px] overflow-hidden rounded-2xl border border-hairline text-left shadow-lg transition hover:border-ink/25",
-        mine ? "bg-surface-2" : "bg-fill-2",
-      )}
+      className="block w-full max-w-[260px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] text-left transition hover:border-hairline-strong active:scale-[0.99]"
     >
-      {/* Author row */}
-      <span className="flex items-center gap-2 px-3 py-2">
-        {post.author ? <Avatar user={post.author} size={24} /> : null}
+      <span className="flex items-center gap-2 px-2.5 py-2">
+        {post.author ? <Avatar user={post.author} size={22} /> : null}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[11px] font-bold text-ink">
+          <span className="block truncate text-[11.5px] font-semibold text-ink">
             @{post.author?.username ?? "unknown"}
           </span>
-          <span className="block text-[9px] font-semibold uppercase tracking-wider text-ink/50">{label}</span>
+          <span className="block text-[9px] font-medium uppercase tracking-wide text-faint">{label}</span>
         </span>
       </span>
 
-      {/* Media or quote */}
       {post.mediaUrl && post.type !== "chat" ? (
-        <span className="relative block h-36 w-full overflow-hidden bg-black">
+        <span className="relative block aspect-[4/3] w-full overflow-hidden bg-[var(--media-backdrop)]">
+          <MediaThumb url={post.mediaUrl} type={post.type} alt="" badge={false} />
           {post.type === "video" ? (
-            <>
-              <video src={post.mediaUrl} className="h-full w-full object-cover" muted playsInline preload="metadata" />
-              <span className="pointer-events-none absolute inset-0 grid place-items-center">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-black/50 text-white">
-                  <Play size={14} className="ml-0.5" fill="currentColor" />
-                </span>
+            <span className="pointer-events-none absolute inset-0 grid place-items-center">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white">
+                <Play size={12} fill="currentColor" className="ml-px" />
               </span>
-            </>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={post.mediaUrl} alt="" className="h-full w-full object-cover"  loading="lazy" decoding="async" />
-          )}
+            </span>
+          ) : null}
         </span>
       ) : (
-        <span className="block border-y border-hairline bg-surface-2 px-3 py-3">
-          <span className="line-clamp-3 text-[11px] leading-relaxed text-ink/80">
+        <span className="block border-t border-[var(--border)] px-2.5 py-3">
+          <span className="line-clamp-3 text-[11.5px] leading-relaxed text-ink/80">
             {post.content || "No caption"}
           </span>
         </span>
       )}
 
-      {/* Caption + engagement */}
       {post.mediaUrl && post.content ? (
-        <span className="block px-3 pt-2">
-          <span className="line-clamp-2 text-[11px] leading-snug text-ink/80">{post.content}</span>
+        <span className="block px-2.5 pt-1.5">
+          <span className="line-clamp-2 text-[11px] leading-snug text-ink/70">{post.content}</span>
         </span>
       ) : null}
 
-      <span className="flex items-center justify-between px-3 py-2">
-        <span className="flex items-center gap-3 text-[10px] font-semibold text-ink/60">
+      <span className="flex items-center justify-between px-2.5 py-2">
+        <span className="flex items-center gap-2.5 text-[10px] font-medium text-faint">
           <span className="inline-flex items-center gap-1">
             <Heart size={11} /> {formatCount(post.likesCount)}
           </span>
@@ -111,7 +101,7 @@ export function EmbeddedPostCard({
             <MessageCircle size={11} /> {formatCount(post.commentCount)}
           </span>
         </span>
-        <span className="rounded-full bg-ink/15 px-2 py-0.5 text-[9px] font-bold text-ink">View Post</span>
+        <span className="text-[11px] font-semibold text-[var(--accent)]">View Post</span>
       </span>
     </button>
   );

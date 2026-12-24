@@ -27,6 +27,7 @@ import { api } from "@/lib/api-client";
 import { parseSharedPost } from "@/lib/shared-post";
 import { EmbeddedPostCard } from "@/components/chats/EmbeddedPostCard";
 import { SharedPostViewer } from "@/components/chats/SharedPostViewer";
+import { CliqNotes } from "@/components/CliqNotes";
 import { uploadMedia } from "@/lib/cloudinary";
 import { refreshNotifications } from "@/components/notifications/useNotificationCenter";
 import { Avatar, EmptyState, Skeleton, Spinner, TypingDots } from "@/components/ui/Primitives";
@@ -72,8 +73,13 @@ export function FriendsTab({
      * independently because the page does not.
      */
     <div className="flex min-h-[calc(100dvh-4.25rem)] flex-col md:h-dvh md:min-h-0">
-      {/* Mobile page header — one title for the whole screen. */}
-      <div className={cx("flex items-center justify-between px-4 pb-1 pt-3 md:hidden", openPartner && "hidden")}>
+      {/* Title row first, filters under it — on every breakpoint. */}
+      <div
+        className={cx(
+          "flex h-[52px] shrink-0 items-center justify-between border-b border-hairline px-4 md:px-5",
+          openPartner && "hidden md:flex",
+        )}
+      >
         <h1 className="text-[22px] font-bold leading-tight text-ink">
           {mode === "chats" ? "Messages" : mode === "discover" ? "Discover People" : "Groups"}
         </h1>
@@ -105,7 +111,7 @@ export function FriendsTab({
       {/* Mode switcher: Messages / Discover / Groups */}
       <div
         className={cx(
-          "no-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-hairline px-3 py-2",
+          "no-scrollbar flex shrink-0 items-center gap-1 overflow-x-auto border-b border-hairline px-3 py-2 md:px-5",
           openPartner && "hidden md:flex",
         )}
       >
@@ -401,16 +407,9 @@ function Chats({
           openPartner && "hidden md:flex",
         )}
       >
-        <div className="hidden h-[60px] shrink-0 items-center justify-between border-b border-hairline px-5 md:flex">
-          <span className="text-base font-bold text-ink">Messages</span>
-          <button
-            type="button"
-            onClick={() => setOpenPartner(null)}
-            aria-label="New message"
-            className="text-muted transition hover:text-ink"
-          >
-            <UserPlus size={20} strokeWidth={1.75} />
-          </button>
+        {/* Notes strip sits above the inbox, like Instagram DMs. */}
+        <div className="shrink-0 border-b border-hairline px-2 py-2">
+          <CliqNotes inline onOpenProfile={onOpenProfile} />
         </div>
 
         <div className="shrink-0 px-5 py-2.5">
@@ -1005,9 +1004,9 @@ function dayLabel(iso: string) {
 function previewFor(message: Message | null): string {
   if (!message) return "No messages yet";
   const prefix = message.fromMe ? "You: " : "";
-  if (parseSharedPost(message.content)) return prefix + "\u{1F517} Shared a post";
+  if (parseSharedPost(message.content)) return prefix + "Shared a post";
   if (message.mediaUrl) {
-    return prefix + (isAudioUrl(message.mediaUrl) ? "\u{1F3A4} Voice note" : "\u{1F4F7} Photo");
+    return prefix + (isAudioUrl(message.mediaUrl) ? "Voice note" : "Photo");
   }
   return prefix + (message.content || "No messages yet");
 }
@@ -1055,47 +1054,51 @@ function MessageBubble({
           </div>
         ) : null}
 
-        <div
-          className={cx(
-            "px-4 py-2.5 text-[15px]",
-            mine
-              ? cx("bg-[var(--accent)] text-[var(--on-accent)]", showMeta ? "rounded-[18px] rounded-br-[6px]" : "rounded-[18px] rounded-r-[6px]")
-              : cx("bg-[var(--input)] text-[var(--ink)]", showMeta ? "rounded-[18px] rounded-bl-[6px]" : "rounded-[18px] rounded-l-[6px]"),
-          )}
-        >
-          {sharedRef ? (
-            /* A shared Cliq post renders as a rich card, never a raw URL. */
+        {sharedRef ? (
+          /* Shared posts stand alone as a card — no coloured bubble around them. */
+          <div className="max-w-[260px] text-left">
             <EmbeddedPostCard postId={sharedRef.postId} mine={mine} onView={onViewPost} />
-          ) : message.mediaUrl ? (
-            isAudioUrl(message.mediaUrl) ? (
-              <VoiceNote url={message.mediaUrl} mine={mine} />
-            ) : (
-              /* Sleek media container with a timestamp pill. */
-              <button
-                type="button"
-                onClick={() => onViewMedia?.(message.mediaUrl as string)}
-                className="relative mb-1.5 block overflow-hidden rounded-2xl border border-hairline shadow-lg"
-                aria-label="Open image"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={message.mediaUrl}
-                  alt="Shared media"
-                  className="max-h-64 w-full max-w-xs object-cover sm:max-w-sm"
-                 loading="lazy" decoding="async" />
-                <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-ink">
-                  {clockTime(message.createdAt)}
-                </span>
-              </button>
-            )
-          ) : null}
-          {message.content && !sharedRef ? (
-            <p className="whitespace-pre-wrap break-words">{message.content}</p>
-          ) : null}
-          {sharedRef?.note ? (
-            <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] opacity-90">{sharedRef.note}</p>
-          ) : null}
-        </div>
+            {sharedRef.note ? (
+              <p className="mt-1.5 whitespace-pre-wrap break-words px-1 text-[13px] text-ink/80">{sharedRef.note}</p>
+            ) : null}
+          </div>
+        ) : (
+          <div
+            className={cx(
+              "px-4 py-2.5 text-[15px]",
+              mine
+                ? cx("bg-[var(--accent)] text-[var(--on-accent)]", showMeta ? "rounded-[18px] rounded-br-[6px]" : "rounded-[18px] rounded-r-[6px]")
+                : cx("bg-[var(--input)] text-[var(--ink)]", showMeta ? "rounded-[18px] rounded-bl-[6px]" : "rounded-[18px] rounded-l-[6px]"),
+            )}
+          >
+            {message.mediaUrl ? (
+              isAudioUrl(message.mediaUrl) ? (
+                <VoiceNote url={message.mediaUrl} mine={mine} />
+              ) : (
+                /* Sleek media container with a timestamp pill. */
+                <button
+                  type="button"
+                  onClick={() => onViewMedia?.(message.mediaUrl as string)}
+                  className="relative mb-1.5 block overflow-hidden rounded-2xl border border-hairline shadow-lg"
+                  aria-label="Open image"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={message.mediaUrl}
+                    alt="Shared media"
+                    className="max-h-64 w-full max-w-xs object-cover sm:max-w-sm"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-ink">
+                    {clockTime(message.createdAt)}
+                  </span>
+                </button>
+              )
+            ) : null}
+            {message.content ? <p className="whitespace-pre-wrap break-words">{message.content}</p> : null}
+          </div>
+        )}
 
         {message.reactions.length > 0 ? (
           <div className={cx("mt-1 flex flex-wrap gap-1", mine ? "justify-end" : "justify-start")}>

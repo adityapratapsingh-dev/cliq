@@ -200,7 +200,7 @@ export function SearchPanel({
                       className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline px-3 text-xs font-medium text-ink/80 transition-colors duration-150 hover:bg-ink/[0.06] active:scale-95"
                     >
                       {t.label}
-                      <span className="text-[10px] tabular-nums text-faint">{t.count}</span>
+                      {t.count > 0 ? <span className="text-[10px] tabular-nums text-faint">{t.count}</span> : null}
                     </button>
                   ))}
                 </div>

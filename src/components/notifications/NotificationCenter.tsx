@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useCliq } from "@/components/CliqProvider";
 import { Avatar, Spinner } from "@/components/ui/Primitives";
+import { MediaThumb } from "@/components/ui/MediaThumb";
 import { useNotificationCenter } from "@/components/notifications/useNotificationCenter";
 import { enableBrowserNotifications, browserNotificationsEnabled } from "@/lib/browser-notify";
 import type { CliqNotification, NotificationKind, TabKey } from "@/types/cliq";
@@ -328,8 +329,9 @@ export function NotificationCenter({
                             aria-label="Open post"
                           >
                             {n.post.mediaUrl && n.post.type !== "chat" ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img src={n.post.mediaUrl} alt="" className="h-11 w-11 rounded-md object-cover"  loading="lazy" decoding="async" />
+                              <span className="block h-11 w-11 overflow-hidden rounded-md">
+                                <MediaThumb url={n.post.mediaUrl} type={n.post.type} alt="" />
+                              </span>
                             ) : (
                               <span className="grid h-11 w-11 place-items-center rounded-md border border-hairline p-1">
                                 <span className="line-clamp-2 text-[8px] leading-tight text-muted">

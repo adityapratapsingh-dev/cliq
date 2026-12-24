@@ -97,14 +97,6 @@ export function StoryBar({
                 }}
               />
             ))}
-
-      {!loading && groups.length <= 1 ? (
-        <div className="flex items-center pr-2 text-[11px] leading-tight text-faint">
-          Friends&apos; stories appear
-          <br />
-          here for 24 hours.
-        </div>
-      ) : null}
     </div>
   );
 }
