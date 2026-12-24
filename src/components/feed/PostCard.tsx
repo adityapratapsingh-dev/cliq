@@ -9,6 +9,7 @@ import {
   MoreHorizontal,
   Pencil,
   Pin,
+  Play,
   Quote,
   Send,
   Share2,
@@ -18,6 +19,7 @@ import {
 import { useCliq } from "@/components/CliqProvider";
 import { Avatar, Modal } from "@/components/ui/Primitives";
 import { CommentThread, HashtagText } from "@/components/ui/FeedBits";
+import { MediaThumb } from "@/components/ui/MediaThumb";
 import { QuotedPostEmbed } from "@/components/tabs/QuotedPostEmbed";
 import { ShareSheet } from "@/components/ShareSheet";
 import { prependPost, useComments } from "@/components/tabs/useFeed";
@@ -119,6 +121,82 @@ export function PostCard({
     }
   }
 
+  const textBody = caption ? (
+    <div className="px-3 pb-2">
+      <p
+        className={cx(
+          "whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink",
+          !expanded && caption.length > 140 && "cliq-clamp-2",
+        )}
+      >
+        <HashtagText text={caption} />
+      </p>
+      {caption.length > 140 ? (
+        <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-0.5 text-[13px] text-muted">
+          {expanded ? "less" : "more"}
+        </button>
+      ) : null}
+    </div>
+  ) : null;
+
+  const photoCaption = caption ? (
+    <div className="text-[13.5px] leading-[1.45] text-ink">
+      <button
+        type="button"
+        onClick={() => post.author && onOpenProfile(post.author.id)}
+        className="mr-1.5 font-semibold hover:opacity-80"
+      >
+        {post.author?.username ?? "unknown"}
+      </button>
+      <span className={cx(!expanded && caption.length > 110 && "cliq-clamp-2")}>
+        <HashtagText text={caption} />
+      </span>
+      {caption.length > 110 ? (
+        <button type="button" onClick={() => setExpanded((v) => !v)} className="ml-1 text-muted">
+          {expanded ? "less" : "more"}
+        </button>
+      ) : null}
+    </div>
+  ) : null;
+
+  const extras =
+    post.quotedPost || post.poll ? (
+      <>
+        {post.quotedPost ? <QuotedPostEmbed post={post.quotedPost} /> : null}
+        {post.poll ? (
+          <div className="space-y-2 pt-1">
+            {post.poll.options.map((opt) => {
+              const pct = pollTotal > 0 ? Math.round((opt.votes / pollTotal) * 100) : 0;
+              const voted = post.poll?.votedOptionId === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => void votePoll(post.id, opt.id, post)}
+                  className={cx(
+                    "relative w-full overflow-hidden rounded-xl border px-3 py-2 text-left transition",
+                    voted ? "border-[var(--accent)]" : "border-[var(--border)] hover:border-hairline-strong",
+                  )}
+                >
+                  <span
+                    className="absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-500"
+                    style={{ width: `${pct}%` }}
+                  />
+                  <span className="relative flex items-center justify-between text-[13px] text-ink">
+                    <span className="truncate">{opt.text}</span>
+                    <span className="tabular-nums text-muted">{pct}%</span>
+                  </span>
+                </button>
+              );
+            })}
+            <p className="text-[11.5px] text-muted">
+              {pollTotal} vote{pollTotal === 1 ? "" : "s"} · {post.poll.votedOptionId ? "You voted" : "Tap to vote"}
+            </p>
+          </div>
+        ) : null}
+      </>
+    ) : null;
+
   return (
     <article
       className={cx(
@@ -218,18 +296,22 @@ export function PostCard({
           className="cliq-media-well relative block aspect-[9/16] max-h-[585px] w-full overflow-hidden"
           aria-label="Play video"
         >
-          {post.mediaUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={post.mediaUrl}
-              alt={post.content || "Cliq video"}
-              className="h-full w-full object-cover"
-              loading="lazy"
-              decoding="async"
-            />
-          ) : null}
+          <MediaThumb url={post.mediaUrl} type={post.type} alt={post.content || "Cliq video"} badge={false} />
+          <span className="pointer-events-none absolute inset-0 grid place-items-center">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm">
+              <Play size={18} fill="currentColor" className="ml-0.5" />
+            </span>
+          </span>
         </button>
       ) : null}
+
+      {/*
+        Text and poll posts read top-down like Threads: author, words, poll,
+        then the action row. Photo posts keep Instagram's order (media, actions,
+        likes, caption).
+      */}
+      {!isPhoto ? textBody : null}
+      {!isPhoto && extras ? <div className="space-y-2 px-3 pb-1.5">{extras}</div> : null}
 
       <div className="flex items-center px-3 pb-1.5 pt-2.5">
         <div className="flex items-center gap-4">
@@ -299,83 +381,8 @@ export function PostCard({
           </div>
         )}
 
-        {caption ? (
-          <div className="text-[13.5px] leading-[1.45] text-ink">
-            {isPhoto ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => post.author && onOpenProfile(post.author.id)}
-                  className="mr-1.5 font-semibold hover:opacity-80"
-                >
-                  {post.author?.username ?? "unknown"}
-                </button>
-                <span className={cx(!expanded && caption.length > 110 && "cliq-clamp-2")}>
-                  <HashtagText text={caption} />
-                </span>
-                {caption.length > 110 ? (
-                  <button type="button" onClick={() => setExpanded((v) => !v)} className="ml-1 text-muted">
-                    {expanded ? "less" : "more"}
-                  </button>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <p
-                  className={cx(
-                    "whitespace-pre-wrap break-words text-[15px] leading-[1.45]",
-                    !expanded && caption.length > 140 && "cliq-clamp-2",
-                  )}
-                >
-                  <HashtagText text={caption} />
-                </p>
-                {caption.length > 140 ? (
-                  <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-0.5 text-[13px] text-muted">
-                    {expanded ? "less" : "more"}
-                  </button>
-                ) : null}
-              </>
-            )}
-          </div>
-        ) : null}
-
-        {post.quotedPost ? (
-          <div className="pt-1">
-            <QuotedPostEmbed post={post.quotedPost} />
-          </div>
-        ) : null}
-
-        {post.poll ? (
-          <div className="space-y-2 pt-1">
-            {post.poll.options.map((opt) => {
-              const pct = pollTotal > 0 ? Math.round((opt.votes / pollTotal) * 100) : 0;
-              const voted = post.poll?.votedOptionId === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => void votePoll(post.id, opt.id, post)}
-                  className={cx(
-                    "relative w-full overflow-hidden rounded-xl border px-3 py-2 text-left transition",
-                    voted ? "border-[var(--accent)]" : "border-[var(--border)] hover:border-hairline-strong",
-                  )}
-                >
-                  <span
-                    className="absolute inset-y-0 left-0 bg-[var(--accent-soft)] transition-[width] duration-500"
-                    style={{ width: `${pct}%` }}
-                  />
-                  <span className="relative flex items-center justify-between text-[13px] text-ink">
-                    <span className="truncate">{opt.text}</span>
-                    <span className="tabular-nums text-muted">{pct}%</span>
-                  </span>
-                </button>
-              );
-            })}
-            <p className="text-[11.5px] text-muted">
-              {pollTotal} vote{pollTotal === 1 ? "" : "s"} · {post.poll.votedOptionId ? "You voted" : "Tap to vote"}
-            </p>
-          </div>
-        ) : null}
+        {isPhoto ? photoCaption : null}
+        {isPhoto ? extras : null}
 
         {isPhoto && post.commentCount > 0 ? (
           <button type="button" onClick={() => setCommentsOpen(true)} className="block text-[13px] text-muted">

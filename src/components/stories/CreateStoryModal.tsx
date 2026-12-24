@@ -46,7 +46,7 @@ export function CreateStoryModal({ open, onClose, onCreated }: { open: boolean; 
 
   async function handleFile(file: File) {
     if (mediaUnconfigured) {
-   toast("Media uploads need Cloudinary env vars. Paste a URL instead.","danger");
+   toast("Uploads are unavailable right now. Paste a direct link instead.", "danger");
       return;
     }
     if (!file.type.startsWith("image/")) {

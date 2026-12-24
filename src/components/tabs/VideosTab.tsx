@@ -11,12 +11,8 @@ import { cx } from "@/lib/utils";
 
 type FeedMode = "forYou" | "following";
 
-/**
- * Phones: full-bleed, edge to edge, height = viewport minus the 56px top bar and
- * the 68px bottom-nav gutter that `main` reserves. Desktop: a centred 9:16 card.
- */
-const SHELL =
-  "h-[calc(100dvh-7.75rem)] w-full md:aspect-[9/16] md:h-[calc(100dvh-7.5rem)] md:max-h-[860px] md:w-auto md:rounded-2xl md:border md:border-hairline";
+/** Sizing lives in `.reel-shell` so the desktop gutter and the 9:16 frame stay in sync. */
+const SHELL = "reel-shell";
 
 /**
  * Vertical 9:16 Reels player.
@@ -82,11 +78,11 @@ export function VideosTab({ search, onOpenProfile }: { search: string; onOpenPro
 
   return (
     <div className="flex w-full justify-center md:py-4">
-      <div data-theme="dark" className={cx(SHELL, "relative overflow-hidden bg-black")}>
+      <div data-theme="dark" className={cx(SHELL, "relative overflow-hidden rounded-2xl bg-black md:rounded-2xl")}>
         {/* Scrim keeps the switcher and mute readable over bright footage. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-black/45 to-transparent" />
         {/* Feed switcher floats centred over the video, mute sits beside it. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-center p-3">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-center p-3 md:pr-[72px]">
           <div className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-black/40 p-1 backdrop-blur-md">
             {(
               [
@@ -116,7 +112,7 @@ export function VideosTab({ search, onOpenProfile }: { search: string; onOpenPro
           type="button"
           aria-label={muted ? "Unmute" : "Mute"}
           onClick={() => setMuted((m) => !m)}
-          className="absolute right-3 top-3 z-30 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-ink backdrop-blur-md transition active:scale-90"
+          className="absolute right-3 top-3 z-30 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-ink backdrop-blur-md transition active:scale-90 md:right-[76px]"
         >
           {muted ? <VolumeX size={18} strokeWidth={1.75} /> : <Volume2 size={18} strokeWidth={1.75} />}
         </button>

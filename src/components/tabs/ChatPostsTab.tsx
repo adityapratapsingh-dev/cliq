@@ -75,8 +75,9 @@ export function ChatPostsTab({ search, onOpenProfile }: { search: string; onOpen
         ))}
       </div>
 
+      {/* Stories only. Notes live at the top of the Chats inbox, like Instagram. */}
       <div className="border-b border-hairline px-3 py-2">
-        <StoryNotesBar compact onOpenProfile={onOpenProfile} />
+        <StoryNotesBar compact notes={false} onOpenProfile={onOpenProfile} />
       </div>
 
       <Composer onCreate={() => setCreateOpen(true)} />

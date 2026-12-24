@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, Clapperboard, Heart, Image as ImageIcon, Search, X } from "lucide-react";
+import { Bookmark, Heart, Image as ImageIcon, Search, X } from "lucide-react";
 import { useCliq } from "@/components/CliqProvider";
 import { Avatar, EmptyState, Modal, Skeleton } from "@/components/ui/Primitives";
 import { CommentThread, HashtagText } from "@/components/ui/FeedBits";
+import { MediaThumb } from "@/components/ui/MediaThumb";
 import { PostCard } from "@/components/feed/PostCard";
 import { matchesSearch, useComments, useFeed } from "@/components/tabs/useFeed";
 import type { Post, PublicUser } from "@/types/cliq";
@@ -195,33 +196,11 @@ export function PhotosTab({ search, onOpenProfile }: { search: string; onOpenPro
 
 /** Square tile with a hover overlay (engagement on desktop, icons always on mobile). */
 function GridTile({ post, onOpen, onOpenComments }: { post: Post; onOpen: () => void; onOpenComments: () => void }) {
-  const [broken, setBroken] = useState(false);
-
   return (
     <div className="group relative aspect-square overflow-hidden bg-[var(--media-backdrop)]">
       <button type="button" onClick={onOpen} className="block h-full w-full" aria-label="Open post">
-        {post.mediaUrl && !broken ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={post.mediaUrl}
-            alt={post.content || "Post"}
-            className="h-full w-full object-cover"
-            loading="lazy"
-            decoding="async"
-            onError={() => setBroken(true)}
-          />
-        ) : (
-          <span className="grid h-full w-full place-items-center text-faint">
-            <ImageIcon size={20} strokeWidth={1.5} />
-          </span>
-        )}
+        <MediaThumb url={post.mediaUrl} type={post.type} alt={post.content || "Post"} />
       </button>
-
-      {post.type === "video" ? (
-        <span className="pointer-events-none absolute right-1.5 top-1.5 text-white drop-shadow">
-          <Clapperboard size={14} strokeWidth={2} />
-        </span>
-      ) : null}
 
       <button
         type="button"
@@ -274,7 +253,16 @@ export function PhotoLightbox({
       </div>
 
       <div className="flex min-h-0 flex-1 items-center justify-center px-0 pb-2">
-        {post.mediaUrl ? (
+        {post.mediaUrl && post.type === "video" ? (
+          <video
+            src={post.mediaUrl}
+            className="max-h-full max-w-full object-contain"
+            controls
+            autoPlay
+            loop
+            playsInline
+          />
+        ) : post.mediaUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={post.mediaUrl} alt={post.content || "Photo"} className="max-h-full max-w-full object-contain" decoding="async" />
         ) : null}

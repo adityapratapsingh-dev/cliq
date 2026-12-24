@@ -30,6 +30,7 @@ import {
   enableBrowserNotifications,
 } from "@/lib/browser-notify";
 import { Avatar, EmptyState, Modal, SectionCard, Toggle } from "@/components/ui/Primitives";
+import { MediaThumb } from "@/components/ui/MediaThumb";
 import { ACCENT_LIST } from "@/lib/theme";
 import { INTEREST_OPTIONS, MESSAGE_SCOPES } from "@/lib/constants";
 import { UserListModal } from "@/components/UserListModal";
@@ -186,7 +187,6 @@ function ProfileTabs({ active, onChange }: { active: ProfileSection; onChange: (
 /** Edge-to-edge 3-column grid: square for photos, 9:16 for reels. */
 function MediaGrid({ posts, kind }: { posts: Post[]; kind: "photos" | "reels" }) {
   const [preview, setPreview] = useState<Post | null>(null);
-  const [broken, setBroken] = useState<string[]>([]);
 
   if (posts.length === 0) {
     return (
@@ -212,21 +212,7 @@ function MediaGrid({ posts, kind }: { posts: Post[]; kind: "photos" | "reels" })
               kind === "reels" ? "aspect-[9/16]" : "aspect-square",
             )}
           >
-            {post.mediaUrl && !broken.includes(post.id) ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={post.mediaUrl}
-                alt={post.content || "Post"}
-                className="h-full w-full object-cover"
-                loading="lazy"
-                decoding="async"
-                onError={() => setBroken((prev) => [...prev, post.id])}
-              />
-            ) : (
-              <span className="grid h-full w-full place-items-center text-faint">
-                <ImageIcon size={20} strokeWidth={1.5} />
-              </span>
-            )}
+            <MediaThumb url={post.mediaUrl} type={post.type} alt={post.content || "Post"} />
 
             {kind === "reels" ? (
               <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-white drop-shadow">
@@ -245,7 +231,9 @@ function MediaModal({ post, onClose }: { post: Post; onClose: () => void }) {
   return (
     <Modal open onClose={onClose} title="Post" maxWidth="max-w-2xl">
       <div className="cliq-media-well -mx-5 -mt-4 flex items-center justify-center">
-        {post.mediaUrl ? (
+        {post.mediaUrl && post.type === "video" ? (
+          <video src={post.mediaUrl} className="max-h-[70dvh] w-full object-contain" controls autoPlay loop playsInline />
+        ) : post.mediaUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={post.mediaUrl} alt={post.content || "Post"} className="max-h-[70dvh] w-full object-contain" decoding="async" />
         ) : null}

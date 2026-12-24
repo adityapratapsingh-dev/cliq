@@ -25,12 +25,9 @@ import { cx } from "@/lib/utils";
 export function RightSidebar({
   onOpenProfile,
   onOpenSearch,
-  onCreateWithFlair,
 }: {
   onOpenProfile: (id: string) => void;
   onOpenSearch: () => void;
-  /** Opens the composer pre-filled with a hashtag (used by empty trends). */
-  onCreateWithFlair: (flair: string) => void;
 }) {
   const { user, followingIds, toggleFollow, openChat, setSearch, toast, sendWave } = useCliq();
 
@@ -78,7 +75,7 @@ export function RightSidebar({
   );
 
   return (
-    <aside className="no-scrollbar sticky top-0 hidden h-dvh w-[280px] shrink-0 flex-col gap-5 overflow-y-auto px-4 pt-5 pb-10 lg:flex">
+    <aside className="no-scrollbar sticky top-0 hidden h-dvh w-[320px] shrink-0 flex-col gap-5 overflow-y-auto pl-1 pr-4 pt-5 pb-10 lg:flex">
       {user ? (
         <div className="flex items-center gap-3">
           <button
@@ -198,24 +195,15 @@ export function RightSidebar({
             <li key={trend.label}>
               <button
                 type="button"
-                onClick={() => {
-                  if (trend.count === 0) {
-                    // Nothing to filter to yet — open the composer pre-filled.
-                    onCreateWithFlair(trend.label);
-                    return;
-                  }
-                  setSearch(trend.label);
-                }}
-                className="flex w-full items-center justify-between rounded-lg px-2 py-2 text-left transition hover:bg-ink/10/60"
+                onClick={() => setSearch(trend.label)}
+                className="flex w-full items-center justify-between rounded-lg px-2 py-2 text-left transition hover:bg-ink/[0.06]"
               >
                 <span className="text-sm font-semibold text-ink/90">{trend.label}</span>
-                {trend.count === 0 ? (
-                  <span className="text-[10px] font-medium text-faint">Be first to post →</span>
-                ) : (
+                {trend.count > 0 ? (
                   <span className="text-[11px] tabular-nums text-muted">
                     {trend.count} {trend.count === 1 ? "post" : "posts"}
                   </span>
-                )}
+                ) : null}
               </button>
             </li>
           ))}

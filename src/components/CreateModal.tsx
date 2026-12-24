@@ -80,7 +80,7 @@ export function CreateModal() {
   /** Upload straight to Cloudinary so Vercel never sees the bytes. */
   async function handleFile(file: File) {
     if (mediaUnconfigured) {
-   toast("Media uploads need Cloudinary env vars set. You can paste a URL instead.","danger");
+   toast("Uploads are unavailable right now. Paste a direct link instead.", "danger");
       return;
     }
 
@@ -180,7 +180,7 @@ export function CreateModal() {
       open={createOpen}
       onClose={close}
       title="New post"
-      subtitle={type === "chat" ? "Share a thought with your Cliq" : "Uploads go straight to Cloudinary"}
+      subtitle="Share a reel, photo, or thought"
       maxWidth="max-w-xl"
       mobileFull
     >
@@ -293,10 +293,7 @@ export function CreateModal() {
               <span className="text-sm font-bold text-ink">
                 {dragging ? "Drop it here" : `Tap to select ${type === "video" ? "a video" : "a photo"}`}
               </span>
-              <span className="text-[11px] text-muted">
-                Drag &amp; drop, or pick from your gallery
-                {type !== "video" ? " · images are optimised automatically" : " · videos are compressed on device"}
-              </span>
+              <span className="text-[11px] text-muted">Drag &amp; drop or choose from gallery</span>
             </button>
 
             <input
@@ -368,8 +365,7 @@ export function CreateModal() {
 
             {mediaUnconfigured ? (
               <p className="mt-2 text-[11px] leading-relaxed text-faint">
-                Direct uploads are off until NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and
-                NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET are set. Pasting a URL still works.
+                Uploads are unavailable right now — paste a direct link instead.
               </p>
             ) : null}
           </div>

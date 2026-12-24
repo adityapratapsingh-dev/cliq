@@ -35,8 +35,7 @@ const CENTER_WIDTH: Record<string, string> = {
 };
 
 export function CliqApp() {
-  const { user, loading, settings, tab, setTab, refreshUser, bump, markTabSeen, search, setSearch, setCreateOpen, createOpen } =
-    useCliq();
+  const { user, loading, settings, tab, setTab, refreshUser, bump, markTabSeen, search, createOpen } = useCliq();
   const [searchOpen, setSearchOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   // Rail starts collapsed so the server and first client paint agree; the
@@ -115,7 +114,7 @@ export function CliqApp() {
         <MobileTopBar onOpenNotifications={() => setBellOpen(true)} />
       ) : null}
 
-      <div className="cliq-shell flex w-full justify-center md:min-h-dvh">
+      <div className="cliq-shell flex w-full justify-center md:min-h-dvh md:gap-6 lg:gap-8">
         <main
           className={cx(
             "cliq-scroll min-w-0 w-full flex-1 pb-[58px] md:pb-0",
@@ -142,20 +141,12 @@ export function CliqApp() {
         </main>
 
         {/*
-          Right rail only on large desktop (>1100px). Hiding it in CSS rather than
-          with a resize listener keeps this out of the render path entirely — the
-          element is simply `display:none` on smaller screens.
+          The contextual rail belongs to the home feed only — Explore, Reels and
+          Profile are clean, centred canvases. It hides itself in CSS below `lg`.
         */}
-        {tab !== "friends" ? <RightSidebar
-          onOpenProfile={openProfile}
-          onOpenSearch={() => setSearchOpen(true)}
-          onCreateWithFlair={(flair) => {
-            // Jump to Chat Posts with the hashtag applied, then open the composer.
-            setSearch(flair);
-            setTab("chatposts");
-            setCreateOpen(true);
-          }}
-        /> : null}
+        {tab === "chatposts" ? (
+          <RightSidebar onOpenProfile={openProfile} onOpenSearch={() => setSearchOpen(true)} />
+        ) : null}
       </div>
 
       <BottomNav />

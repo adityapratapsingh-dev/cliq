@@ -36,8 +36,7 @@ export function parseSharedPost(content: string | undefined | null): SharedPostR
 
 /** Short label for the conversation-list preview. */
 export function sharedPostPreviewLabel(type: string | null | undefined): string {
-  if (type === "photo") return "📷 Shared a photo";
-  if (type === "video") return "🎬 Shared a reel";
-  if (type === "chat") return "💬 Shared a post";
-  return "🔗 Shared a post";
+  if (type === "photo") return "Shared a photo";
+  if (type === "video") return "Shared a reel";
+  return "Shared a post";
 }

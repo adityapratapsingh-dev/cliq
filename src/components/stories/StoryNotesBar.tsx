@@ -19,11 +19,14 @@ export function StoryNotesBar({
   onOpenProfile,
   compact = false,
   bare = false,
+  notes = true,
 }: {
   onOpenProfile: (id: string) => void;
   compact?: boolean;
   /** Drop the card chrome — the host section already provides a hairline. */
   bare?: boolean;
+  /** Set false for a stories-only strip (the home feed moved Notes to Chats). */
+  notes?: boolean;
 }) {
   const { user } = useCliq();
   const [viewer, setViewer] = useState<{ groups: StoryGroup[]; startIndex: number } | null>(null);
@@ -40,6 +43,32 @@ export function StoryNotesBar({
       onCompose={() => setComposeOpen(true)}
     />
   );
+
+  if (!notes) {
+    return (
+      <div>
+        {storyBar}
+        {composeOpen ? (
+          <CreateStoryModal open onClose={() => setComposeOpen(false)} onCreated={() => setBump((b) => b + 1)} />
+        ) : null}
+        {viewer ? (
+          <StoryViewer
+            groups={viewer.groups}
+            startIndex={viewer.startIndex}
+            onClose={() => {
+              setViewer(null);
+              setBump((b) => b + 1);
+            }}
+            onOpenProfile={(id) => {
+              setViewer(null);
+              onOpenProfile(id);
+            }}
+            onReplied={() => setBump((b) => b + 1)}
+          />
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className={compact || bare ? "" : "rounded-2xl border border-hairline bg-surface px-2 py-1"}>
